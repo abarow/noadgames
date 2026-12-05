@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3e0">
+  <title>Meslek Kostümleri</title>
+  <meta name="description" content="Doktor, itfaiyeci, aşçı, astronot, pilot, ressam: görev kartına göre doğru başlık, kıyafet ve aleti seç.">
+  <link rel="canonical" href="https://abarow.com/noadgames/meslek-kostumleri/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Meslek Kostümleri · Mini Oyunlar">
+  <meta property="og:description" content="Doktor, itfaiyeci, aşçı, astronot, pilot, ressam: görev kartına göre doğru başlık, kıyafet ve aleti seç.">
+  <meta property="og:url" content="https://abarow.com/noadgames/meslek-kostumleri/">
+  <style>
+    :root {
+      --bg1: #fff3e0; --bg2: #e8f4ff;
+      --card: #ffffff; --text: #33304a; --muted: #85809c;
+      --accent: #f97316; --accent-soft: #ffedd5; --gold: #f5b301; --green: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; color: var(--text); background: linear-gradient(160deg, var(--bg1), var(--bg2)); background-color: var(--bg1); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 14px 16px 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: clamp(22px, 5vw, 32px); font-weight: 800; }
+    h1 span { color: var(--accent); }
+    .hud { display: flex; align-items: center; gap: 8px; }
+    .pill { background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 700; box-shadow: 0 2px 8px rgba(120, 80, 40, .1); white-space: nowrap; }
+    .pill .star { color: var(--gold); }
+    .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; box-shadow: 0 2px 8px rgba(120, 80, 40, .1); }
+    .icon-btn svg { width: 22px; height: 22px; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .layout { display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 16px; align-items: start; }
+    .left { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .task { width: 100%; background: var(--card); border-radius: 18px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+    .task .em { font-size: 38px; line-height: 1; }
+    .task .text { flex: 1; font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .speak { border: 0; background: var(--accent-soft); border-radius: 12px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; flex: none; }
+    .stage { position: relative; width: min(100%, calc((100dvh - 170px) * 300 / 520)); aspect-ratio: 300 / 520; background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 8px 30px rgba(120, 80, 40, .15); }
+    .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .panel { background: var(--card); border-radius: 24px; padding: 14px; box-shadow: 0 8px 30px rgba(120, 80, 40, .12); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab { border: 0; border-radius: 16px; padding: 10px 4px; cursor: pointer; background: #faf6f1; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+    .tab .em { font-size: 28px; line-height: 1.1; }
+    .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .tab .check { position: absolute; top: 6px; right: 8px; font-size: 14px; }
+    .section-title { margin: 4px 2px 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+    .item { border: 3px solid transparent; border-radius: 18px; padding: 4px; cursor: pointer; background: #faf6f1; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; font-size: 12px; font-weight: 600; color: var(--text); transition: border-color .15s, transform .1s; }
+    .item svg { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; }
+    .item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .item:active { transform: scale(.95); }
+    .ready { width: 100%; margin-top: 16px; border: 0; border-radius: 999px; padding: 16px; cursor: pointer; font: inherit; font-weight: 800; font-size: 20px; color: #fff; background: var(--green); box-shadow: 0 6px 18px rgba(22, 163, 74, .3); }
+    .ready:active { transform: scale(.98); }
+    .modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(40, 30, 20, .45); z-index: 10; animation: fade .2s ease-out; }
+    .modal.hidden { display: none; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .sheet { background: var(--card); border-radius: 28px; padding: 22px; width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+    .sheet h2 { margin: 0; font-size: 26px; }
+    .big-stars { font-size: 48px; letter-spacing: 6px; color: var(--gold); }
+    .big-stars .dim { color: #ece8e2; }
+    .tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; width: 100%; }
+    .tips li { background: #faf6f1; border-radius: 14px; padding: 10px 12px; font-size: 15px; line-height: 1.35; }
+    .tips li.fact { background: #e8f4ff; }
+    .tips li.good { background: #e8f8ee; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .btn { border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; color: var(--text); background: #f3efe9; text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(249, 115, 22, .35); }
+    .muted { color: var(--muted); margin: 0; }
+    .intro-em { font-size: 48px; letter-spacing: 4px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .left { position: relative; top: 0; }
+      .stage { aspect-ratio: auto; width: 100%; height: 46vh; height: 46dvh; }
+      .items { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .wrap { padding-top: 8px; padding-bottom: 12px; } header { margin-bottom: 6px; } h1 { font-size: 22px; }
+      .layout { grid-template-columns: minmax(170px, 36%) 1fr; gap: 12px; }
+      .stage { position: sticky; top: 6px; height: calc(100dvh - 150px); width: 100%; max-height: none; aspect-ratio: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .modal { animation: none; } .item { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Meslek <span>Kostümleri</span></h1>
+    <div class="hud">
+      <span class="pill" id="hudRound">Görev 1/6</span>
+      <span class="pill"><span class="star">★</span> <span id="hudStars">0</span></span>
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnMute" title="Ses" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="left">
+      <div class="task" aria-live="polite">
+        <div class="em" id="tEm">🏥</div>
+        <div class="text" id="tText"></div>
+        <button class="speak" id="btnSpeakTask" title="Sesli oku" aria-label="Görevi sesli oku">🔊</button>
+      </div>
+      <div class="stage" id="stage" aria-label="Bebek"></div>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="section-title" id="itemsTitle"></div>
+      <div class="items" id="items"></div>
+      <button class="ready" id="btnReady">Göreve hazırım! ✔</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="sheet">
+    <div class="intro-em" aria-hidden="true">🩺🚒🍳🚀✈️🎨</div>
+    <h2 id="introTitle">Meslek Kostümleri</h2>
+    <p class="muted">Görev kartını oku, bebeğe o mesleğin <strong>başlığını</strong>, <strong>kıyafetini</strong> ve <strong>aletini</strong> seç. 6 meslek seni bekliyor!</p>
+    <button class="btn primary" id="btnStart">Başla</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+  <div class="sheet">
+    <h2 id="resTitle">Harika!</h2>
+    <div class="big-stars" id="resStars">★★★</div>
+    <ul class="tips" id="resTips"></ul>
+    <div class="row">
+      <button class="btn" id="btnSpeakResult">🔊 Dinle</button>
+      <button class="btn" id="btnRetry">Tekrar dene</button>
+      <button class="btn primary" id="btnNext">Sonraki görev ➜</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="sheet">
+    <h2 id="endTitle">Tüm görevler bitti! 🎉</h2>
+    <div class="big-stars" id="endStars"></div>
+    <p class="muted" id="endText"></p>
+    <div class="row">
+      <a class="btn" href="../index.html">Tüm oyunlar</a>
+      <button class="btn primary" id="btnAgain">Tekrar oyna</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- SVG yardımcıları ----------
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+    r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  const P = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" ${extra}/>`;
+  const C = (cx, cy, r, fill, extra = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+  const E = (cx, cy, rx, ry, fill, extra = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+  const S = (d, stroke, w, extra = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const R = (x, y, w, h, fill, rx = 0, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+  function star(cx, cy, Ro, ri, fill) {
+    let d = "";
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : Ro; d += (i ? "L" : "M") + (cx + Math.cos(a) * rr).toFixed(1) + " " + (cy + Math.sin(a) * rr).toFixed(1); }
+    return P(d + "Z", fill);
+  }
+
+  // ---------- Saç ----------
+  const BANGS = (c) => P("M94 112 Q92 50 150 48 Q208 50 206 112 Q198 86 178 76 Q168 90 150 84 Q132 92 120 78 Q102 88 94 112 Z", c);
+  const SIDE_BANGS = (c) => P("M94 114 Q90 46 150 46 Q210 46 206 114 Q204 80 176 70 Q140 70 112 92 Q100 100 94 114 Z", c);
+  const SHORT_BACK = (c) => P("M90 112 Q86 42 150 42 Q214 42 210 112 Q211 138 196 146 L104 146 Q89 138 90 112 Z", c);
+  const HAIR = {
+    long: { back: (c) => P("M88 112 Q84 40 150 40 Q216 40 212 112 L218 300 Q184 316 150 306 Q116 316 82 300 Z", c), front: SIDE_BANGS },
+    bob: { back: (c) => P("M88 112 Q84 40 150 40 Q216 40 212 112 L214 172 Q196 180 184 170 L116 170 Q104 180 86 172 Z", c), front: BANGS },
+    pony: { back: (c) => SHORT_BACK(c) + P("M196 64 Q252 70 248 150 Q246 210 222 250 Q226 200 214 160 Q206 120 196 96 Z", c), front: SIDE_BANGS },
+    curly: {
+      back: (c) => [[92, 100], [86, 135], [90, 170], [102, 202], [208, 100], [214, 135], [210, 170], [198, 202], [110, 58], [150, 42], [190, 58]].map(([x, y]) => C(x, y, 23, c)).join(""),
+      front: (c) => [[108, 76], [128, 62], [150, 58], [172, 62], [192, 76]].map(([x, y]) => C(x, y, 18, c)).join(""),
+    },
+  };
+  const SKINS = ["#ffe0c7", "#f6c9a8", "#e0a57e", "#b9784f", "#8a5536"];
+  const HAIR_COLORS = ["#2b1d16", "#6b4226", "#a0652e", "#e7c46a", "#c2502a"];
+  const LONG_SLEEVES = (c, w = 24) => S("M120 190 Q100 230 98 280", c, w) + S("M180 190 Q200 230 202 280", c, w);
+
+  // ---------- Meslekler ----------
+  const PROF = {
+    doctor: { name: "Doktor", em: "🏥", task: "Hastanede hastalar bekliyor! Bir doktor lazım.", fact: "Doktorlar stetoskopla kalbimizi dinler ve hastaları iyileştirir. 🩺", hat: "surgeon", suit: "labcoat", tool: "stethoscope", bg: "hospital" },
+    fire: { name: "İtfaiyeci", em: "🚒", task: "Bir kedi ağaçta kaldı! Bir itfaiyeci lazım.", fact: "İtfaiyeciler yangınları söndürür ve zor durumda kalanları kurtarır. 🚒", hat: "helmet", suit: "fireCoat", tool: "hose", bg: "fire" },
+    chef: { name: "Aşçı", em: "🍳", task: "Restoran açılıyor! Bir aşçı lazım.", fact: "Aşçılar mutfakta lezzetli ve sağlıklı yemekler pişirir. 🍲", hat: "toque", suit: "chefCoat", tool: "pan", bg: "kitchen" },
+    astro: { name: "Astronot", em: "🚀", task: "Roket uzaya kalkmak üzere! Bir astronot lazım.", fact: "Astronotlar uzaya gider ve Dünya'yı yukarıdan görür. 🌍", hat: "spaceHelmet", suit: "spaceSuit", tool: "rocket", bg: "space" },
+    pilot: { name: "Pilot", em: "✈️", task: "Yolcular uçakta bekliyor! Bir pilot lazım.", fact: "Pilotlar uçakları güvenle uçurur ve yolcuları uzak şehirlere götürür. ✈️", hat: "pilotCap", suit: "pilotJacket", tool: "bag", bg: "airport" },
+    painter: { name: "Ressam", em: "🎨", task: "Okul duvarına kocaman bir resim yapılacak! Bir ressam lazım.", fact: "Ressamlar renkleri karıştırarak güzel resimler yapar. 🖌️", hat: "beret", suit: "smock", tool: "palette", bg: "atelier" },
+  };
+
+  const ITEMS = {
+    hat: {
+      surgeon: { name: "Cerrah bonesi", msg: "Doktorlar cerrah bonesi takar 🩺", draw: () => P("M94 98 Q94 40 150 38 Q206 40 206 98 Q150 84 94 98 Z", "#8fd3ff") + S("M96 96 Q150 82 204 96", "#5bb8ee", 4) },
+      helmet: { name: "İtfaiye kaskı", msg: "İtfaiyeciler başlarını korumak için kask takar ⛑️", draw: () => E(150, 100, 74, 11, "#b5121b") + P("M92 100 Q92 30 150 28 Q208 30 208 100 Z", "#e63946") + S("M150 30 L150 96", "#c1121f", 4) + C(150, 66, 11, "#facc15") + star(150, 66, 7, 3, "#e63946") },
+      toque: { name: "Aşçı şapkası", msg: "Aşçılar uzun beyaz aşçı şapkası takar 👨‍🍳", draw: () => C(124, 30, 20, "#fff", 'stroke="#e5e5e5" stroke-width="2"') + C(150, 18, 22, "#fff", 'stroke="#e5e5e5" stroke-width="2"') + C(176, 30, 20, "#fff", 'stroke="#e5e5e5" stroke-width="2"') + R(110, 34, 80, 34, "#fff", 4, 'stroke="#e5e5e5" stroke-width="2"') },
+      spaceHelmet: { name: "Uzay kaskı", msg: "Astronotlar uzayda nefes almak için uzay kaskı takar 👩‍🚀", draw: () => E(150, 178, 50, 11, "#c8cfdb") + C(150, 108, 76, "rgba(190,225,255,.28)", 'stroke="#f2f5fa" stroke-width="6"') + S("M98 72 Q114 46 142 40", "rgba(255,255,255,.8)", 6) },
+      pilotCap: { name: "Pilot şapkası", msg: "Pilotlar kaptan şapkası takar ✈️", draw: () => P("M98 76 Q100 36 150 34 Q200 36 202 76 Z", "#1e3a8a") + E(150, 78, 58, 9, "#111827") + R(126, 50, 48, 8, "#facc15", 3) + C(150, 54, 6, "#facc15") },
+      beret: { name: "Ressam beresi", msg: "Ressamlar yumuşak bir bere takar 🎨", draw: () => E(142, 58, 62, 20, "#c1121f", 'transform="rotate(-8 142 58)"') + R(146, 32, 6, 10, "#c1121f", 3) },
+    },
+    suit: {
+      labcoat: { name: "Doktor önlüğü", msg: "Doktorlar beyaz önlük giyer 🥼", draw: () => LONG_SLEEVES("#fafafa", 26) + P("M114 182 Q150 172 186 182 L194 334 L106 334 Z", "#fafafa", 'stroke="#dcdcdc" stroke-width="2"') + P("M136 182 L150 214 L164 182 Z", "#8fd3ff") + S("M150 214 L150 332", "#dcdcdc", 2) + R(162, 236, 18, 16, "#eee", 2) + S("M166 236 L166 228", "#3b82f6", 3) },
+      fireCoat: { name: "İtfaiye ceketi", msg: "İtfaiyeciler ateşe dayanıklı, parlak şeritli ceket giyer 🧯", draw: () => LONG_SLEEVES("#4b4b4b", 28) + P("M112 182 Q150 172 188 182 L192 314 Q150 320 108 314 Z", "#4b4b4b") + R(110, 256, 80, 10, "#facc15") + R(108, 292, 84, 10, "#facc15") + S("M96 262 L104 262 M196 262 L204 262", "#facc15", 8) + S("M150 186 L150 314", "#2f2f2f", 3) },
+      chefCoat: { name: "Aşçı ceketi", msg: "Aşçılar düğmeli beyaz aşçı ceketi giyer 🍽️", draw: () => LONG_SLEEVES("#ffffff", 24) + P("M116 182 Q150 172 184 182 L186 296 Q150 302 114 296 Z", "#fff", 'stroke="#e2e2e2" stroke-width="2"') + [206, 230, 254].map((y) => C(140, y, 3.5, "#9ca3af") + C(160, y, 3.5, "#9ca3af")).join("") + P("M136 180 L150 200 L164 180 Z", "#ef4444") },
+      spaceSuit: { name: "Uzay giysisi", msg: "Astronotlar uzayda onları koruyan özel bir giysi giyer 🚀", draw: () => P("M120 262 L150 262 L150 440 L120 440 Z", "#eef2f7", 'stroke="#cbd5e1" stroke-width="2"') + P("M150 262 L180 262 L180 440 L150 440 Z", "#eef2f7", 'stroke="#cbd5e1" stroke-width="2"') + R(116, 418, 36, 36, "#94a3b8", 8) + R(148, 418, 36, 36, "#94a3b8", 8) + LONG_SLEEVES("#eef2f7", 30) + P("M112 182 Q150 172 188 182 L186 276 L114 276 Z", "#eef2f7", 'stroke="#cbd5e1" stroke-width="2"') + R(114, 266, 72, 10, "#94a3b8") + R(132, 206, 36, 26, "#60a5fa", 4) + C(142, 214, 3, "#ef4444") + C(158, 214, 3, "#facc15") + C(124, 196, 7, "#3b82f6") },
+      pilotJacket: { name: "Pilot ceketi", msg: "Pilotlar sırmalı lacivert ceket giyer 👨‍✈️", draw: () => LONG_SLEEVES("#1e3a8a", 26) + S("M87 266 L109 268 M87 273 L109 275 M191 268 L213 266 M191 275 L213 273", "#facc15", 2.5) + P("M114 182 Q150 172 186 182 L188 300 Q150 306 112 300 Z", "#1e3a8a") + P("M138 182 L150 212 L162 182 Z", "#fff") + P("M148 196 L152 196 L154 222 L150 228 L146 222 Z", "#111827") + R(160, 202, 16, 5, "#facc15", 2) + [236, 260].map((y) => C(150, y, 3, "#facc15")).join("") },
+      smock: { name: "Ressam önlüğü", msg: "Ressamlar boya bulaşmasın diye önlük giyer 🖌️", draw: () => LONG_SLEEVES("#f5e6c8", 24) + P("M114 182 Q150 172 186 182 L198 330 Q150 338 102 330 Z", "#f5e6c8") + [[130, 230, "#ef4444"], [170, 250, "#3b82f6"], [140, 290, "#facc15"], [176, 306, "#22c55e"], [124, 318, "#a855f7"]].map(([x, y, c]) => C(x, y, 6, c) + C(x + 7, y + 5, 3, c)).join("") },
+    },
+    tool: {
+      stethoscope: { name: "Stetoskop", msg: "Doktorlar kalbi stetoskopla dinler 🩺", draw: () => S("M132 182 Q124 232 146 244", "#374151", 3.5) + S("M168 182 Q176 232 154 244", "#374151", 3.5) + C(150, 250, 8, "#cbd5e1", 'stroke="#374151" stroke-width="3"') },
+      hose: { name: "Yangın hortumu", msg: "İtfaiyeciler yangını hortumla söndürür 💦", draw: () => S("M202 292 Q236 300 232 330 Q226 356 200 350 Q178 344 186 322 Q194 304 216 312", "#e63946", 7) + R(196, 278, 12, 22, "#d4a017", 3) + S("M202 276 L196 262 M204 274 L206 258 M200 276 L190 268", "#7cc7ff", 3) },
+      pan: { name: "Tava", msg: "Aşçılar tavada yemek pişirir 🍳", draw: () => S("M204 288 L224 266", "#4b5563", 6) + E(244, 256, 26, 11, "#374151") + E(244, 253, 20, 7, "#1f2937") + E(242, 252, 10, 5, "#fff") + C(242, 252, 4, "#facc15") },
+      rocket: { name: "Roket maketi", msg: "Astronotlar roketle uzaya gider 🚀", draw: () => `<g transform="translate(-16 40)">` + P("M214 236 Q214 206 226 192 Q238 206 238 236 Z", "#f8fafc", 'stroke="#cbd5e1" stroke-width="2"') + P("M214 222 L206 240 L214 238 Z M238 222 L246 240 L238 238 Z", "#ef4444") + P("M220 200 Q226 190 232 200 Z", "#ef4444") + C(226, 214, 5, "#60a5fa") + P("M219 238 L226 252 L233 238 Z", "#fb923c") + `</g>` },
+      bag: { name: "Uçuş çantası", msg: "Pilotlar uçuş belgelerini çantada taşır 🧳", draw: () => S("M196 290 Q210 266 224 290", "#3f2a16", 4) + R(186, 288, 48, 36, "#5b3a1e", 6) + R(186, 300, 48, 4, "#3f2a16") + C(210, 306, 3.5, "#facc15") },
+      palette: { name: "Palet ve fırça", msg: "Ressamlar palet ve fırçayla boyar 🎨", draw: () => E(78, 292, 26, 17, "#d9b38c") + C(70, 298, 5, "#fff") + [[66, 284, "#ef4444"], [80, 282, "#3b82f6"], [92, 290, "#facc15"], [86, 302, "#22c55e"]].map(([x, y, c]) => C(x, y, 4, c)).join("") + S("M204 290 L228 248", "#a0652e", 4) + S("M228 248 L234 238", "#a855f7", 6) },
+    },
+  };
+
+  const SLOTS = [
+    { id: "hat", name: "Başlık", em: "⛑️", crop: "40 -20 220 220" },
+    { id: "suit", name: "Kıyafet", em: "🥼", crop: "50 150 200 300" },
+    { id: "tool", name: "Alet", em: "🧰", crop: "40 170 230 200" },
+  ];
+
+  // ---------- Mekânlar ----------
+  const BG = {
+    neutral: () => R(0, 0, 300, 520, "#f3eefc") + R(0, 400, 300, 120, "#e2d8f3"),
+    hospital: () => R(0, 0, 300, 520, "#e6f4ff") + R(0, 400, 300, 120, "#cfe3f0") + R(24, 50, 60, 60, "#fff", 8) + R(48, 58, 12, 44, "#ef4444") + R(32, 74, 44, 12, "#ef4444") + R(200, 60, 80, 90, "#fff", 6) + R(206, 66, 68, 78, "#bfe6ff") + R(230, 330, 50, 80, "#22c55e", 20),
+    fire: () => R(0, 0, 300, 520, "#c4553f") + [60, 100, 140, 180, 220, 260, 300, 340].map((y) => R(0, y, 300, 2, "#a8432f")).join("") + R(20, 200, 260, 200, "#6b7280", 6) + [220, 250, 280, 310, 340, 370].map((y) => R(20, y, 260, 3, "#4b5563")).join("") + R(0, 400, 300, 120, "#4b5563") + R(110, 30, 80, 30, "#fff", 4) + `<text x="150" y="52" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#c1121f">112</text>`,
+    kitchen: () => R(0, 0, 300, 520, "#fff") + [40, 80, 120, 160, 200, 240, 280, 320, 360].map((y) => R(0, y, 300, 2, "#d6ecff")).join("") + [50, 100, 150, 200, 250].map((x) => R(x, 0, 2, 380, "#d6ecff")).join("") + R(0, 360, 300, 40, "#c7a17a") + R(0, 400, 300, 120, "#e5d3bd") + R(20, 330, 60, 30, "#9ca3af", 4) + R(220, 320, 50, 40, "#6b7280", 4),
+    space: () => R(0, 0, 300, 520, "#14143a") + [[30, 40], [80, 120], [250, 60], [200, 160], [40, 260], [270, 300], [150, 30], [110, 200], [230, 230]].map(([x, y]) => C(x, y, 2, "#fff")).join("") + C(240, 110, 28, "#f59e0b") + E(240, 110, 46, 8, "none", 'stroke="#fcd34d" stroke-width="3"') + P("M0 420 Q150 390 300 420 L300 520 L0 520 Z", "#9ca3af") + C(60, 460, 10, "#6b7280") + C(220, 480, 14, "#6b7280"),
+    airport: () => R(0, 0, 300, 520, "#a7d8ff") + P("M60 110 L200 100 L230 92 L236 100 L200 112 L150 116 L120 140 L108 140 L124 118 L60 120 Z", "#fff") + R(0, 400, 300, 120, "#6b7280") + [20, 100, 180, 260].map((x) => R(x, 456, 40, 6, "#fff")).join("") + E(70, 60, 30, 10, "#fff"),
+    atelier: () => R(0, 0, 300, 520, "#fff4e0") + R(0, 400, 300, 120, "#d6a273") + S("M220 400 L240 200 L260 400 M240 200 L240 410", "#8b5a2b", 5) + R(205, 210, 70, 90, "#fff", 2, 'stroke="#8b5a2b" stroke-width="3"') + C(230, 240, 14, "#facc15") + P("M210 290 Q230 260 250 280 Q260 270 270 290 Z", "#22c55e") + C(255, 235, 8, "#ef4444"),
+  };
+
+  // ---------- Durum ----------
+  let looks, profKey, outfit, rounds, idx, totalStars, slot = SLOTS[0], mood = "normal", last;
+  let best = parseInt(load("meslek.best"), 10) || 0;
+
+  function face(m, skin) {
+    let o = C(95, 120, 10, skin) + C(205, 120, 10, skin) + C(150, 110, 56, skin);
+    o += E(130, 120, 7, 9, "#2d2d3a") + E(170, 120, 7, 9, "#2d2d3a") + C(132.5, 116, 2.6, "#fff") + C(172.5, 116, 2.6, "#fff");
+    o += E(116, 138, 9, 5, "#ff9eb5", 'opacity=".6"') + E(184, 138, 9, 5, "#ff9eb5", 'opacity=".6"');
+    o += m === "happy" ? P("M138 140 Q150 158 162 140 Z", "#c4506a") : m === "unsure" ? S("M140 146 L160 144", "#c4506a", 3) : S("M140 142 Q150 152 160 142", "#c4506a", 3);
+    return o;
+  }
+
+  function dollSVG(o, viewBox = "0 0 300 520", m = "normal", bg = PROF[profKey].bg) {
+    const skin = SKINS[looks.skin];
+    let s = BG[bg]();
+    s += E(150, 458, 62, 10, "rgba(0,0,0,.12)");
+    s += HAIR[looks.hair].back(looks.hairColor);
+    s += S("M138 272 L136 440", skin, 20) + S("M162 272 L164 440", skin, 20);
+    s += R(141, 158, 18, 26, shade(skin, -0.12));
+    // Temel kıyafet: gri tişört, lacivert pantolon, siyah ayakkabı
+    s += P("M121 262 L150 262 L149 432 L123 432 Z", "#475569") + P("M150 262 L179 262 L177 432 L151 432 Z", "#475569");
+    s += [134, 166].map((x) => E(x, 447, 15, 8, "#1f2937")).join("");
+    s += S("M120 190 Q100 230 98 285", skin, 16) + S("M180 190 Q200 230 202 285", skin, 16) + C(98, 290, 9, skin) + C(202, 290, 9, skin);
+    s += P("M120 186 Q104 196 100 220 L116 226 Q120 210 126 204 Z", "#cbd5e1") + P("M180 186 Q196 196 200 220 L184 226 Q180 210 174 204 Z", "#cbd5e1") + P("M120 184 Q150 176 180 184 L182 272 Q150 278 118 272 Z", "#cbd5e1");
+    if (o.suit) s += ITEMS.suit[o.suit].draw();
+    if (o.suit !== "spaceSuit") s += C(98, 290, 9, skin) + C(202, 290, 9, skin);
+    else s += C(98, 290, 11, "#94a3b8") + C(202, 290, 11, "#94a3b8");
+    if (o.tool === "stethoscope") s += ITEMS.tool.stethoscope.draw();
+    s += face(m, skin);
+    s += HAIR[looks.hair].front(looks.hairColor);
+    if (o.hat) s += ITEMS.hat[o.hat].draw();
+    if (o.tool && o.tool !== "stethoscope") s += ITEMS.tool[o.tool].draw();
+    if (m === "happy") s += star(60, 120, 9, 3.5, "#facc15") + star(240, 170, 8, 3, "#facc15");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load("meslek.muted") === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(f, d, { vol = 0.05, delay = 0, type = "sine" } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfx = { pick: () => tone(880 + Math.random() * 200, 0.08), stars: (n) => { for (let i = 0; i < n; i++) tone(660 * Math.pow(1.26, i), 0.18, { delay: i * 0.18 }); }, end: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, { delay: i * 0.1 })) };
+  function setMuted(m) { muted = m; save("meslek.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); if (m && canSpeak) speechSynthesis.cancel(); }
+  const canSpeak = "speechSynthesis" in window;
+  function speak(text) {
+    if (!canSpeak || muted) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ""));
+      u.lang = "tr-TR"; u.rate = 0.95;
+      const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith("tr"));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch { /* yoksay */ }
+  }
+  if (!canSpeak) { $("btnSpeakTask").style.display = "none"; $("btnSpeakResult").style.display = "none"; }
+
+  // ---------- Arayüz ----------
+  function renderDoll() { $("stage").innerHTML = dollSVG(outfit, "0 0 300 520", mood); }
+  function renderTask() {
+    const p = PROF[profKey];
+    $("tEm").textContent = p.em; $("tText").textContent = p.task;
+    $("hudRound").textContent = `Görev ${idx + 1}/${rounds.length}`; $("hudStars").textContent = totalStars;
+  }
+  function renderTabs() {
+    const tabs = $("tabs"); tabs.innerHTML = "";
+    for (const sl of SLOTS) {
+      const b = document.createElement("button");
+      b.className = "tab"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", sl === slot);
+      b.innerHTML = `<span class="em" aria-hidden="true">${sl.em}</span>${sl.name}${outfit[sl.id] ? '<span class="check" aria-label="seçildi">✔</span>' : ""}`;
+      b.addEventListener("click", () => { slot = sl; ensureAudio(); renderTabs(); renderItems(); });
+      tabs.appendChild(b);
+    }
+  }
+  function renderItems() {
+    $("itemsTitle").textContent = `${slot.name} seç`;
+    const box = $("items"); box.innerHTML = "";
+    for (const [id, it] of Object.entries(ITEMS[slot.id])) {
+      const preview = { ...outfit, [slot.id]: id };
+      const b = document.createElement("button");
+      b.className = "item"; b.setAttribute("aria-pressed", outfit[slot.id] === id);
+      b.innerHTML = dollSVG(preview, slot.crop, "normal", "neutral") + `<span>${it.name}</span>`;
+      b.addEventListener("click", () => {
+        ensureAudio();
+        outfit[slot.id] = outfit[slot.id] === id ? null : id;
+        mood = "normal"; sfx.pick(); renderDoll(); renderTabs(); renderItems();
+        // Seçimden sonra sıradaki boş bölmeye geç
+        if (outfit[slot.id]) { const next = SLOTS.find((s) => !outfit[s.id]); if (next) setTimeout(() => { slot = next; renderTabs(); renderItems(); }, 250); }
+      });
+      box.appendChild(b);
+    }
+  }
+
+  function startRound() {
+    profKey = rounds[idx];
+    outfit = { hat: null, suit: null, tool: null }; mood = "normal"; slot = SLOTS[0];
+    renderTask(); renderDoll(); renderTabs(); renderItems();
+  }
+  function newGame() {
+    looks = { skin: Math.floor(Math.random() * SKINS.length), hair: pick(Object.keys(HAIR)), hairColor: pick(HAIR_COLORS) };
+    rounds = Object.keys(PROF).sort(() => Math.random() - 0.5);
+    idx = 0; totalStars = 0;
+    startRound();
+  }
+
+  function evaluate() {
+    const p = PROF[profKey];
+    let correct = 0; const tips = [];
+    for (const sl of SLOTS) {
+      const want = p[sl.id];
+      if (outfit[sl.id] === want) correct++;
+      else tips.push((outfit[sl.id] ? "" : `${sl.name} seçmeyi unuttun! `) + ITEMS[sl.id][want].msg);
+    }
+    return { stars: Math.max(1, correct), correct, tips };
+  }
+
+  function onReady() {
+    ensureAudio();
+    last = evaluate();
+    mood = last.correct === 3 ? "happy" : "unsure";
+    renderDoll();
+    setTimeout(showResult, reducedMotion ? 0 : 500);
+  }
+  function showResult() {
+    const p = PROF[profKey];
+    $("resTitle").textContent = last.correct === 3 ? `Süper ${p.name}! 🎉` : last.correct === 2 ? "Neredeyse oldu! 🙂" : "Bir daha bakalım 🤔";
+    $("resStars").innerHTML = "★".repeat(last.stars) + `<span class="dim">${"★".repeat(3 - last.stars)}</span>`;
+    const ul = $("resTips"); ul.innerHTML = "";
+    if (last.correct === 3) { const li = document.createElement("li"); li.className = "good"; li.textContent = `Tüm parçalar doğru! ${p.name} göreve hazır.`; ul.appendChild(li); }
+    for (const t of last.tips) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+    const fact = document.createElement("li"); fact.className = "fact"; fact.textContent = "Biliyor muydun? " + p.fact; ul.appendChild(fact);
+    $("btnRetry").style.display = last.correct < 3 ? "" : "none";
+    $("btnNext").textContent = idx + 1 < rounds.length ? "Sonraki görev ➜" : "Sonuçları gör ➜";
+    $("resultModal").classList.remove("hidden");
+    $("btnNext").focus();
+    sfx.stars(last.stars);
+  }
+
+  $("btnStart").addEventListener("click", () => { ensureAudio(); $("introModal").classList.add("hidden"); newGame(); });
+  $("btnReady").addEventListener("click", onReady);
+  $("btnRetry").addEventListener("click", () => { $("resultModal").classList.add("hidden"); mood = "normal"; renderDoll(); });
+  $("btnNext").addEventListener("click", () => {
+    $("resultModal").classList.add("hidden");
+    if (canSpeak) speechSynthesis.cancel();
+    totalStars += last.stars; idx++;
+    if (idx < rounds.length) { startRound(); return; }
+    const max = rounds.length * 3, isRecord = totalStars > best;
+    if (isRecord) { best = totalStars; save("meslek.best", best); }
+    const shown = Math.round((totalStars / max) * 5);
+    $("endStars").innerHTML = "★".repeat(shown) + `<span class="dim">${"★".repeat(5 - shown)}</span>`;
+    $("endText").textContent = `${max} yıldızdan ${totalStars} tanesini topladın!` + (isRecord ? " Yeni rekor! 🏆" : ` En iyi: ${best}`);
+    $("hudStars").textContent = totalStars;
+    $("endModal").classList.remove("hidden");
+    sfx.end();
+  });
+  $("btnAgain").addEventListener("click", () => { $("endModal").classList.add("hidden"); newGame(); });
+  $("btnSpeakTask").addEventListener("click", () => speak(PROF[profKey].task));
+  $("btnSpeakResult").addEventListener("click", () => speak([$("resTitle").textContent, ...[...$("resTips").children].map((li) => li.textContent)].join(". ")));
+  $("btnMute").addEventListener("click", () => { ensureAudio(); setMuted(!muted); });
+
+  setMuted(muted);
+  looks = { skin: 1, hair: "long", hairColor: "#6b4226" }; profKey = "doctor"; rounds = ["doctor"]; idx = 0; totalStars = 0;
+  outfit = { hat: "surgeon", suit: "labcoat", tool: "stethoscope" };
+  renderTask(); renderDoll(); renderTabs(); renderItems();
+})();
+</script>
+</body>
+</html>

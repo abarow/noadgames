@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6ec3f4">
+  <title>Bulut Basamakları</title>
+  <meta name="description" content="Zıpzıp kendi kendine zıplar, sen yön ver: bulutlardan bulutlara hep yukarı! Kırılan, kayan, silik bulutlar, gökkuşağı yayı, kuşlar ve rüzgâr.">
+  <link rel="canonical" href="https://abarow.com/noadgames/bulut-basamaklari/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Bulut Basamakları · Mini Oyunlar">
+  <meta property="og:description" content="Zıpzıp kendi kendine zıplar, sen yön ver: bulutlardan bulutlara hep yukarı! Kırılan, kayan, silik bulutlar, gökkuşağı yayı, kuşlar ve rüzgâr.">
+  <meta property="og:url" content="https://abarow.com/noadgames/bulut-basamaklari/">
+  <style>
+    :root { --panel:rgba(255,255,255,.18); --panel-hover:rgba(255,255,255,.28); --text:#fff; --accent:#ff9f43; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:#3b82c4; color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
+    #cv { position:fixed; inset:0; width:100%; height:100%; display:block; }
+    .hud { position:fixed; left:0; right:0; top:0; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); pointer-events:none; z-index:5; }
+    .hud > * { pointer-events:auto; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+    .score { flex:1; text-align:center; font-weight:900; font-size:22px; text-shadow:0 2px 6px rgba(0,0,0,.3); font-variant-numeric:tabular-nums; pointer-events:none !important; }
+    .score small { display:block; font-size:11px; font-weight:700; opacity:.8; }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; font:inherit; padding:0; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+    .hidden { display:none !important; }
+    @media (max-width:400px) { .back span { display:none; } }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(20,40,80,.55); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:440px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; background:rgba(15,30,60,.55); padding:20px; border-radius:22px; box-shadow:0 10px 40px rgba(0,0,0,.25); }
+    .title { margin:0; font-size:36px; font-weight:900; line-height:1.1; text-shadow:0 3px 0 rgba(0,0,0,.15); }
+    .title .accent { color:#ffd166; }
+    .sub { margin:-4px 0 0; color:#dbeafe; font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:#dbeafe; line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:#fff; }
+    .btn { border:0; border-radius:999px; padding:.7em 2.2em; font:inherit; font-weight:900; font-size:1.1em; color:#4a2300; background:var(--accent); cursor:pointer; box-shadow:0 4px 0 #c46a12, 0 8px 20px rgba(0,0,0,.2); }
+    .btn:active { transform:translateY(2px); box-shadow:0 2px 0 #c46a12; }
+    .btn.secondary { background:rgba(255,255,255,.15); color:#fff; box-shadow:none; font-size:.95em; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .big { font-size:52px; font-weight:900; line-height:1; }
+    .tog { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:12px; padding:8px 12px; background:rgba(255,255,255,.1); color:#fff; font:inherit; text-align:left; cursor:pointer; }
+    .tog .tl { flex:1; display:flex; flex-direction:column; } .tog .tl b { font-size:14.5px; } .tog .tl small { color:#cbd5e1; font-size:12px; }
+    .sw { flex:none; width:40px; height:23px; border-radius:999px; background:rgba(255,255,255,.25); position:relative; transition:background .2s; }
+    .sw::after { content:""; position:absolute; left:3px; top:3px; width:17px; height:17px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .tog[aria-pressed="true"] .sw { background:var(--accent); }
+    .tog[aria-pressed="true"] .sw::after { transform:translateX(17px); }
+    @media (max-height:520px) { .title { font-size:26px; } .card { gap:7px; padding:14px; } .help { font-size:12.5px; gap:3px; } .big { font-size:40px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+</head>
+<body>
+<canvas id="cv" aria-label="Oyun alanı"></canvas>
+<header class="hud">
+  <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+  <div class="score" id="score">0 m<small id="bestLbl"></small></div>
+  <div class="actions">
+    <button class="icon-btn" id="btnPause" title="Durdur (P)" aria-label="Durdur"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+      <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1 class="title">Bulut <span class="accent">Basamakları</span></h1>
+    <p class="sub">Zıpzıp kendi kendine zıplar, sen yön ver. Bulutlardan bulutlara, hep yukarı!</p>
+    <ul class="help">
+      <li>👆 Ekranın <b>sol</b> ya da <b>sağ</b> yarısına bas (klavyede <b>← →</b> ya da <b>A D</b>). Bir kenardan çıkan öbür kenardan girer.</li>
+      <li>☁️ <b>Gri</b> bulut basınca dağılır. <b>Mavi</b> bulut kayar. <b>Silik</b> bulut bir kez taşır. <b>Gökkuşağı</b> yayı seni fırlatır.</li>
+      <li>🐦 Kuşlara yandan çarpma, ama <b>üstlerine basabilirsin</b>. Yükseklerde rüzgâr seni yana iter.</li>
+      <li>⭐ Yıldız topla, 🎈 balona tutun: bir süre uçarsın!</li>
+    </ul>
+    <button class="tog hidden" id="togTilt" aria-pressed="false"><span class="tl"><b>Eğerek oyna</b><small>Telefonu sağa sola eğerek yön ver</small></span><span class="sw"></span></button>
+    <div class="row"><button class="btn" id="btnStart">Başla</button></div>
+  </div>
+</div>
+<div class="overlay hidden" id="pauseScreen"><div class="card" style="max-width:320px"><h2 class="title">Durdu</h2><div class="row"><button class="btn" id="btnResume">Devam</button><button class="btn secondary" id="btnQuit">Menü</button></div></div></div>
+<div class="overlay hidden" id="overScreen">
+  <div class="card" style="max-width:360px">
+    <h2 class="title" id="overTitle">Düştün!</h2>
+    <div class="big" id="overScore">0 m</div>
+    <p class="sub" id="overSub"></p>
+    <div class="row"><button class="btn" id="btnAgain">Yeniden</button><button class="btn secondary" id="btnOverMenu">Menü</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, SC = 1, VW = 360, VH = 640, OX = 0;
+const WW = 360; // dünya genişliği
+function resize() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * DPR; cv.height = H * DPR;
+  SC = Math.min(W / WW, H / (W > H ? 480 : 560));
+  VH = H / SC; OX = (W - WW * SC) / 2;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- Ses ---------- */
+let actx = null, muted = store.get('bulut.mute', false);
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, d = 0.1, type = 'sine', v = 0.12, when = 0, f2) {
+  if (muted) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const sJump = () => tone(320, 0.14, 'sine', 0.1, 0, 640);
+const sSpring = () => tone(260, 0.35, 'triangle', 0.13, 0, 1200);
+const sBreak = () => tone(200, 0.15, 'sawtooth', 0.06, 0, 80);
+const sStar = () => { tone(1320, 0.08, 'triangle', 0.1); tone(1760, 0.12, 'triangle', 0.1, 0.06); };
+const sStomp = () => tone(500, 0.12, 'square', 0.07, 0, 250);
+const sFall = () => tone(600, 0.8, 'sine', 0.12, 0, 90);
+const sBalloon = () => [523, 659, 784].forEach((f, k) => tone(f, 0.15, 'triangle', 0.1, k * 0.07));
+
+/* ---------- Oyun ---------- */
+const GRAV = 1500, JUMP = 760, SPRING = 1350, MOVE = 330;
+let P = null, plats = [], items = [], birds = [], parts = [], camY = 0, maxH = 0, stars = 0, state = 'menu', lastT = 0, genY = 0, rng = Math.random, windT = 0, windDir = 1;
+let best = store.get('bulut.best', 0), tilt = store.get('bulut.tilt', false), tiltX = 0;
+function reset() {
+  P = { x: WW / 2, y: 0, vx: 0, vy: -JUMP, w: 30, h: 30, face: 1, squash: 0, balloon: 0, dead: false };
+  plats = []; items = []; birds = []; parts = []; camY = -VH * 0.6; maxH = 0; stars = 0; genY = 40; windT = 0;
+  plats.push({ x: WW / 2 - 50, y: 40, w: 100, type: 'n' });
+  while (genY > camY - VH * 1.5) gen();
+}
+function diff() { return Math.min(1, maxH / 2500); }
+function gen() {
+  const d = diff(), gap = Math.min(165, 55 + d * 60 + Math.random() * (30 + d * 25));
+  genY -= gap;
+  const r = Math.random();
+  let type = 'n';
+  const h = -genY / 10;
+  if (h > 60 && r < 0.1 + d * 0.15) type = 'b';
+  else if (h > 120 && r < 0.25 + d * 0.15) type = 'm';
+  else if (h > 200 && r < 0.33 + d * 0.12) type = 'v';
+  else if (r > 0.95) type = 's';
+  const w = Math.max(56, 86 - d * 26);
+  const p = { x: Math.random() * (WW - w), y: genY, w, type, vx: type === 'm' ? (40 + d * 70) * (Math.random() < 0.5 ? -1 : 1) : 0, gone: 0 };
+  plats.push(p);
+  // kırılan bulut yolu kapatmasın: hemen yanına sağlam bir bulut daha
+  if (type === 'b') { const w2 = w; plats.push({ x: (p.x + WW / 2) % (WW - w2), y: genY - 25, w: w2, type: 'n' }); genY -= 25; }
+  if (type !== 'b' && Math.random() < 0.12) items.push({ x: p.x + p.w / 2, y: p.y - 26, k: 'star', on: p });
+  else if (type === 'n' && h > 150 && Math.random() < 0.025) items.push({ x: p.x + p.w / 2, y: p.y - 34, k: 'balloon', on: p });
+  if (h > 250 && Math.random() < 0.05 + d * 0.08) birds.push({ x: Math.random() < 0.5 ? -30 : WW + 30, y: genY - 30 - Math.random() * 30, vx: (60 + d * 80) * (Math.random() < 0.5 ? 1 : -1), ph: Math.random() * 6, dead: false });
+}
+let keyL = false, keyR = false, touchDir = 0;
+const touches = new Map();
+function input() {
+  let dir = (keyR ? 1 : 0) - (keyL ? 1 : 0);
+  if (!dir) dir = touchDir;
+  if (tilt && !dir) dir = Math.max(-1, Math.min(1, tiltX / 18));
+  return dir;
+}
+function step(dt) {
+  const dir = input();
+  P.vx += (dir * MOVE - P.vx) * Math.min(1, dt * 10);
+  if (dir) P.face = Math.sign(dir);
+  // rüzgâr
+  const h = maxH;
+  if (h > 600) { windT -= dt; if (windT < -6) { windT = 3 + Math.random() * 3; windDir = Math.random() < 0.5 ? -1 : 1; } }
+  const windOn = windT > 0;
+  if (windOn) P.vx += windDir * 160 * dt * 3;
+  if (P.balloon > 0) { P.balloon -= dt; P.vy = -560; if (P.balloon <= 0) P.vy = -JUMP * 0.6; }
+  else P.vy += GRAV * dt;
+  const oy = P.y;
+  P.x += P.vx * dt; P.y += P.vy * dt;
+  if (P.x < -P.w / 2) P.x += WW; if (P.x > WW + P.w / 2 - 0.01) P.x -= WW;
+  P.squash *= Math.pow(0.001, dt);
+  // bulutlar
+  for (const p of plats) {
+    if (p.type === 'm') { p.x += p.vx * dt; if (p.x < 0) { p.x = 0; p.vx *= -1; } if (p.x + p.w > WW) { p.x = WW - p.w; p.vx *= -1; } }
+    if (p.gone) { p.gone += dt; p.y += 300 * dt * (p.type === 'b' ? 1 : 0); continue; }
+    if (P.dead || P.balloon > 0 || P.vy <= 0) continue;
+    const feet = P.y + P.h / 2, oldFeet = oy + P.h / 2;
+    if (oldFeet <= p.y + 4 && feet >= p.y && P.x + P.w * 0.35 > p.x && P.x - P.w * 0.35 < p.x + p.w) {
+      if (p.type === 'b') { p.gone = 0.001; sBreak(); puff(P.x, p.y, '#9ca3af', 10); continue; }
+      P.y = p.y - P.h / 2; P.squash = 1;
+      if (p.type === 's') { P.vy = -SPRING; sSpring(); puff(P.x, p.y, '#f472b6', 12); }
+      else { P.vy = -JUMP; sJump(); puff(P.x, p.y, '#ffffff', 5); }
+      if (p.type === 'v') { p.gone = 0.001; }
+    }
+  }
+  // eşyalar
+  for (const it of items) {
+    if (it.got) continue;
+    if (it.on && it.on.type === 'm') it.x = it.on.x + it.on.w / 2;
+    if (Math.abs(it.x - P.x) < 24 && Math.abs(it.y - P.y) < 26) {
+      it.got = true;
+      if (it.k === 'star') { stars++; sStar(); puff(it.x, it.y, '#fde047', 8); }
+      else { P.balloon = 2.6; sBalloon(); }
+    }
+  }
+  // kuşlar
+  for (const b of birds) {
+    b.x += b.vx * dt; b.ph += dt * 12;
+    if (b.dead) { b.y += 400 * dt; continue; }
+    if (b.x < -40) b.x = WW + 40; if (b.x > WW + 40) b.x = -40;
+    if (P.dead || P.balloon > 0) continue;
+    if (Math.abs(b.x - P.x) < 26 && Math.abs(b.y - P.y) < 22) {
+      if (P.vy > 0 && P.y < b.y - 4) { b.dead = true; P.vy = -JUMP * 1.05; sStomp(); puff(b.x, b.y, '#fef3c7', 10); stars++; }
+      else { P.dead = true; P.vy = 120; P.vx = 0; sFall(); }
+    }
+  }
+  // kamera ve puan
+  const target = P.y - VH * 0.42;
+  if (target < camY) camY += (target - camY) * Math.min(1, dt * 8);
+  maxH = Math.max(maxH, Math.round(-P.y / 10));
+  while (genY > camY - VH * 0.5) gen();
+  const cut = camY + VH + 200;
+  plats = plats.filter((p) => p.y < cut && p.gone < 1.2);
+  items = items.filter((i) => i.y < cut && !i.got);
+  birds = birds.filter((b) => b.y < cut);
+  for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.life -= dt * 1.6; }
+  parts = parts.filter((q) => q.life > 0);
+  if (P.y - P.h > camY + VH + 20) gameOver();
+}
+function puff(x, y, col, n) { for (let k = 0; k < n; k++) parts.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 120, life: 1, col }); }
+function score() { return maxH + stars * 10; }
+function gameOver() {
+  if (state !== 'play') return;
+  state = 'over';
+  const s = score(), nb = s > best; if (nb) { best = s; store.set('bulut.best', best); }
+  $('overTitle').textContent = nb ? 'Yeni rekor! 🎉' : (P.dead ? 'Kuşa çarptın!' : 'Düştün!');
+  $('overScore').textContent = s + ' puan';
+  $('overSub').textContent = `${maxH} m yükseklik · ${stars} yıldız (×10) · Rekor ${best}`;
+  setTimeout(() => $('overScreen').classList.remove('hidden'), 350);
+}
+
+/* ---------- Çizim ---------- */
+function skyCols(h) {
+  const stops = [[0, [110, 195, 244], [200, 235, 255]], [700, [255, 160, 120], [255, 214, 165]], [1500, [60, 40, 110], [200, 110, 140]], [2400, [10, 12, 40], [40, 30, 90]], [4000, [2, 2, 10], [15, 10, 40]]];
+  let a = stops[0], b = stops[stops.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) if (h >= stops[i][0] && h < stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
+  const t = h >= stops[stops.length - 1][0] ? 1 : (h - a[0]) / (b[0] - a[0]);
+  const mix = (u, v) => u.map((x, k) => Math.round(x + (v[k] - x) * t));
+  return [mix(a[1], b[1]), mix(a[2], b[2])];
+}
+const SKYSTARS = Array.from({ length: 80 }, () => [Math.random(), Math.random(), Math.random() * 1.5 + 0.3]);
+const FAR = Array.from({ length: 14 }, (_, i) => ({ x: Math.random() * 1.4 - 0.2, y: i * 260 + Math.random() * 100, s: 0.6 + Math.random() * 0.8 }));
+function cloud(x, y, w, col, alpha = 1, h = 18) {
+  cx.globalAlpha = alpha; cx.fillStyle = col;
+  cx.beginPath();
+  const n = Math.max(3, Math.round(w / 22));
+  for (let k = 0; k < n; k++) { const px = x + (k + 0.5) * w / n, r = h * (k === 0 || k === n - 1 ? 0.62 : 0.85); cx.moveTo(px + r, y); cx.arc(px, y - (k % 2 ? 3 : 0), r, 0, Math.PI * 2); }
+  cx.rect(x + 4, y - 2, w - 8, h * 0.6);
+  cx.fill(); cx.globalAlpha = 1;
+}
+function drawPlayer() {
+  const x = P.x, y = P.y, sq = P.squash, sx = 1 + sq * 0.25, sy = 1 - sq * 0.22;
+  for (const dx of [0, WW, -WW]) {
+    const px = x + dx; if (px < -40 || px > WW + 40) continue;
+    cx.save(); cx.translate(px, y + 15); cx.scale(sx * P.face, sy); cx.translate(0, -15);
+    if (P.balloon > 0) { cx.strokeStyle = '#475569'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(0, -12); cx.lineTo(4, -48); cx.stroke(); cx.fillStyle = '#ef4444'; cx.beginPath(); cx.ellipse(4, -62, 15, 18, 0, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(-1, -68, 4, 6, -0.4, 0, 7); cx.fill(); }
+    // gövde
+    const g = cx.createRadialGradient(-5, -6, 3, 0, 0, 18); g.addColorStop(0, '#ffd08a'); g.addColorStop(1, '#ff8c2a');
+    cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 0, 16, 15, 0, 0, 7); cx.fill();
+    // ayaklar
+    cx.fillStyle = '#e8590c'; cx.beginPath(); cx.ellipse(-7, 14, 5, 3, 0, 0, 7); cx.ellipse(7, 14, 5, 3, 0, 0, 7); cx.fill();
+    // yaprak
+    cx.fillStyle = '#22c55e'; cx.beginPath(); cx.moveTo(0, -14); cx.quadraticCurveTo(10, -26, 14, -18); cx.quadraticCurveTo(6, -14, 0, -14); cx.fill();
+    cx.strokeStyle = '#15803d'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(0, -14); cx.lineTo(1, -18); cx.stroke();
+    // yüz
+    const dead = P.dead;
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(2, -3, 5, 6, 0, 0, 7); cx.ellipse(11, -3, 4, 5.5, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#1f2937';
+    if (dead) { cx.strokeStyle = '#1f2937'; cx.lineWidth = 1.6; cx.beginPath(); for (const [ex, r] of [[2, 3], [11, 2.6]]) { cx.moveTo(ex - r, -6); cx.lineTo(ex + r, 0); cx.moveTo(ex + r, -6); cx.lineTo(ex - r, 0); } cx.stroke(); }
+    else { const look = P.vy < 0 ? -1.5 : 1; cx.beginPath(); cx.arc(3.5, -3 + look, 2.5, 0, 7); cx.arc(12, -3 + look, 2.2, 0, 7); cx.fill(); }
+    cx.fillStyle = 'rgba(244,63,94,.35)'; cx.beginPath(); cx.ellipse(-4, 4, 3.5, 2, 0, 0, 7); cx.fill();
+    cx.strokeStyle = '#7c2d12'; cx.lineWidth = 1.6; cx.beginPath(); if (P.vy < -300 || P.balloon > 0) cx.arc(8, 6, 3, 0, Math.PI); else cx.arc(8, 7, 2.2, Math.PI * 1.1, Math.PI * 1.9); cx.stroke();
+    cx.restore();
+  }
+}
+function draw(now) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const h = Math.max(0, -camY / 10);
+  const [c1, c2] = skyCols(h);
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgb(${c1})`); g.addColorStop(1, `rgb(${c2})`);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // yıldızlar (yükseklerde)
+  const starA = Math.max(0, Math.min(1, (h - 1200) / 800));
+  if (starA > 0) { cx.fillStyle = '#fff'; for (const [sx, sy, r] of SKYSTARS) { cx.globalAlpha = starA * (0.5 + 0.5 * Math.sin(now / 600 + sx * 40)); cx.beginPath(); cx.arc(sx * W, ((sy * H - camY * 0.05) % H + H) % H, r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+  // uzak bulutlar (paralaks)
+  for (const f of FAR) { const y = ((f.y - camY * 0.25) % 3640 + 3640) % 3640 - 200; cloud(f.x * W, y, 140 * f.s, '#ffffff', 0.25 * (1 - starA * 0.7), 22 * f.s); }
+  // tepeler (başlangıç)
+  const hillY = (60 - camY) * SC;
+  if (hillY < H + 200) { cx.fillStyle = '#7ccf6b'; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 20) cx.lineTo(x, hillY + 30 + Math.sin(x / 90) * 20); cx.lineTo(W, H); cx.fill(); cx.fillStyle = '#5cb85c'; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 20) cx.lineTo(x, hillY + 70 + Math.sin(x / 60 + 2) * 16); cx.lineTo(W, H); cx.fill(); }
+  // dünya
+  cx.save(); cx.translate(OX, 0); cx.scale(SC, SC); cx.translate(0, -camY);
+  // oyun sütunu kenarları (geniş ekran)
+  if (OX > 4) { cx.fillStyle = 'rgba(255,255,255,.06)'; cx.fillRect(-2, camY, 2, VH); cx.fillRect(WW, camY, 2, VH); }
+  // rüzgâr çizgileri
+  if (windT > 0 && state === 'play') { cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 2; for (let k = 0; k < 10; k++) { const y = camY + ((k * 97 + now * 0.05) % VH), x = ((now * 0.4 * windDir + k * 131) % (WW + 120) + WW + 120) % (WW + 120) - 60; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + 40 * windDir, y); cx.stroke(); } }
+  for (const p of plats) {
+    if (p.y < camY - 40 || p.y > camY + VH + 40) continue;
+    const a = p.gone ? Math.max(0, 1 - p.gone / (p.type === 'b' ? 0.6 : 0.4)) : 1;
+    if (p.type === 'b') { cloud(p.x, p.y + 8, p.w, '#9ca3af', a); if (!p.gone) { cx.strokeStyle = '#6b7280'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(p.x + p.w * 0.45, p.y - 4); cx.lineTo(p.x + p.w * 0.52, p.y + 4); cx.lineTo(p.x + p.w * 0.46, p.y + 10); cx.stroke(); } }
+    else if (p.type === 'm') { cloud(p.x, p.y + 8, p.w, '#bae6fd', a); cx.fillStyle = '#0ea5e9'; cx.font = '800 12px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText('⇆', p.x + p.w / 2, p.y + 12); }
+    else if (p.type === 'v') { cx.setLineDash([4, 4]); cloud(p.x, p.y + 8, p.w, '#ffffff', 0.45 * a); cx.setLineDash([]); }
+    else { cloud(p.x, p.y + 8, p.w, '#ffffff', a); }
+    if (p.type === 's') { const sx = p.x + p.w / 2; ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6'].forEach((c, k) => { cx.strokeStyle = c; cx.lineWidth = 3; cx.beginPath(); cx.arc(sx, p.y + 2, 16 - k * 3, Math.PI, 0); cx.stroke(); }); }
+  }
+  for (const it of items) {
+    const bob = Math.sin(now / 250 + it.x) * 3;
+    if (it.k === 'star') { cx.save(); cx.translate(it.x, it.y + bob); cx.rotate(now / 900); cx.fillStyle = '#fde047'; cx.strokeStyle = '#ca8a04'; cx.lineWidth = 1.5; cx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 4.5 : 10, a = k * Math.PI / 5 - Math.PI / 2; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); cx.stroke(); cx.restore(); }
+    else { cx.strokeStyle = '#475569'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(it.x, it.y + 14 + bob); cx.lineTo(it.x, it.y + 30); cx.stroke(); cx.fillStyle = '#ef4444'; cx.beginPath(); cx.ellipse(it.x, it.y + bob, 12, 15, 0, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(it.x - 4, it.y - 5 + bob, 3, 5, -0.4, 0, 7); cx.fill(); }
+  }
+  for (const b of birds) {
+    const fl = Math.sin(b.ph) * 8, d = Math.sign(b.vx) || 1;
+    cx.save(); cx.translate(b.x, b.y); cx.scale(d, b.dead ? -1 : 1);
+    cx.fillStyle = '#334155'; cx.beginPath(); cx.ellipse(0, 0, 13, 8, 0, 0, 7); cx.fill();
+    cx.beginPath(); cx.moveTo(-4, -2); cx.quadraticCurveTo(-2, -12 - fl, 6, -4 - fl); cx.lineTo(4, 0); cx.fill();
+    cx.fillStyle = '#f59e0b'; cx.beginPath(); cx.moveTo(12, -1); cx.lineTo(19, 1); cx.lineTo(12, 3); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(7, -2, 2.6, 0, 7); cx.fill(); cx.fillStyle = '#000'; cx.beginPath(); cx.arc(8, -2, 1.3, 0, 7); cx.fill();
+    cx.restore();
+  }
+  for (const q of parts) { cx.globalAlpha = Math.max(0, q.life); cx.fillStyle = q.col; cx.beginPath(); cx.arc(q.x, q.y, 3, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  if (P) drawPlayer();
+  cx.restore();
+  // dokunmatik ipucu
+  if (state === 'play' && maxH < 15 && matchMedia('(hover:none)').matches && !tilt) {
+    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '800 15px system-ui,sans-serif'; cx.textAlign = 'center';
+    cx.fillText('◀ sola bas', W * 0.25, H - 40); cx.fillText('sağa bas ▶', W * 0.75, H - 40);
+  }
+}
+
+/* ---------- Döngü ---------- */
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.033, (t - lastT) / 1000 || 0); lastT = t;
+  if (state === 'play') { let rem = dt; while (rem > 0) { const s = Math.min(rem, 1 / 120); step(s); rem -= s; } }
+  draw(t);
+  $('score').firstChild.nodeValue = (P ? score() : 0) + ' ';
+  $('bestLbl').textContent = best ? `rekor ${best}` : '';
+}
+
+/* ---------- Girdi ---------- */
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keyL = true;
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keyR = true;
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+  else if (e.key === 'm' || e.key === 'M') setMute(!muted);
+  else if ((e.key === ' ' || e.key === 'Enter') && state !== 'play') { if (!$('menu').classList.contains('hidden') || !$('overScreen').classList.contains('hidden')) { e.preventDefault(); start(); } }
+});
+addEventListener('keyup', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keyL = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keyR = false;
+});
+function updTouch() { let d = 0; for (const v of touches.values()) d = v; touchDir = d; }
+cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; ac(); touches.set(e.pointerId, e.clientX < W / 2 ? -1 : 1); updTouch(); try { cv.setPointerCapture(e.pointerId); } catch {} });
+cv.addEventListener('pointermove', (e) => { if (touches.has(e.pointerId)) { touches.set(e.pointerId, e.clientX < W / 2 ? -1 : 1); updTouch(); } });
+const upT = (e) => { touches.delete(e.pointerId); updTouch(); };
+cv.addEventListener('pointerup', upT); cv.addEventListener('pointercancel', upT);
+function onTilt(e) { if (e.gamma == null) return; const land = Math.abs(window.orientation || (screen.orientation && screen.orientation.angle) || 0) === 90; tiltX = land ? (e.beta || 0) * ((window.orientation || screen.orientation.angle) === 90 ? 1 : -1) : e.gamma; }
+async function enableTilt(on) {
+  if (on && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') on = false; } catch { on = false; }
+  }
+  tilt = on; store.set('bulut.tilt', on); $('togTilt').setAttribute('aria-pressed', on);
+  if (on) addEventListener('deviceorientation', onTilt); else removeEventListener('deviceorientation', onTilt);
+}
+if (matchMedia('(hover:none)').matches && 'DeviceOrientationEvent' in window) { $('togTilt').classList.remove('hidden'); $('togTilt').setAttribute('aria-pressed', tilt); if (tilt && typeof DeviceOrientationEvent.requestPermission !== 'function') addEventListener('deviceorientation', onTilt); }
+$('togTilt').onclick = () => enableTilt(!tilt);
+
+/* ---------- Menü ---------- */
+function start() { ac(); reset(); state = 'play'; for (const id of ['menu', 'overScreen', 'pauseScreen']) $(id).classList.add('hidden'); if (tilt && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') enableTilt(true); }
+function togglePause() {
+  if (state === 'play') { state = 'pause'; $('pauseScreen').classList.remove('hidden'); }
+  else if (state === 'pause') { state = 'play'; $('pauseScreen').classList.add('hidden'); lastT = performance.now(); }
+}
+$('btnStart').onclick = start; $('btnAgain').onclick = start;
+$('btnPause').onclick = togglePause; $('btnResume').onclick = togglePause;
+$('btnQuit').onclick = () => { state = 'menu'; $('pauseScreen').classList.add('hidden'); $('menu').classList.remove('hidden'); };
+$('btnOverMenu').onclick = () => { state = 'menu'; $('overScreen').classList.add('hidden'); $('menu').classList.remove('hidden'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+function setMute(m) { muted = m; store.set('bulut.mute', m); $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none'; $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); }
+$('btnMute').onclick = () => setMute(!muted);
+setMute(muted);
+reset();
+requestAnimationFrame(loop);
+window.__bb = { get P() { return P; }, get state() { return state; }, start, set keyR(v) { keyR = v; }, set keyL(v) { keyL = v; }, get plats() { return plats; }, get maxH() { return maxH; }, set maxH(v) { maxH = v; } };
+})();
+</script>
+</body>
+</html>

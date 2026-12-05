@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#161c23">
+  <title>Üç Taş</title>
+  <meta name="description" content="İki kişilik klasik: taşlarını diz, sonra kaydır. Üç taşını bir çizgiye ilk dizen kazanır. Seri maç ve karşılıklı mod.">
+  <link rel="canonical" href="https://abarow.com/noadgames/uc-tas/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Üç Taş · Mini Oyunlar">
+  <meta property="og:description" content="İki kişilik klasik: taşlarını diz, sonra kaydır. Üç taşını bir çizgiye ilk dizen kazanır. Seri maç ve karşılıklı mod.">
+  <meta property="og:url" content="https://abarow.com/noadgames/uc-tas/">
+  <style>
+    :root { --bg:#161c23; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.13); --text:#f1f3f6; --muted:#9aa6b4; --accent:#a5b4fc; --c0:#efe7d6; --c1:#f2735f; --gold:#fde68a; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#2a3542 0%,var(--bg) 65%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:1000px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px; height:40px; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .lvl { flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:700; color:var(--muted); }
+    .lvl b { color:var(--text); }
+    @media (max-width:420px) { .gno { display:none; } }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; padding:0; }
+    .icon-btn:hover:not(:disabled) { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+
+    #main { flex:1 1 0; min-height:0; width:100%; max-width:1000px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:"p2" "board" "p1"; gap:8px; }
+    #boardCell { grid-area:board; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    #cv { display:block; touch-action:none; border-radius:18px; box-shadow:0 14px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05); }
+    .pl { --pc:var(--c0); min-width:0; width:100%; max-width:560px; justify-self:center; align-self:center; border-radius:16px; background:var(--panel); padding:8px 12px; transition:box-shadow .25s, background .25s; }
+    #pl0 { grid-area:p1; } #pl1 { grid-area:p2; --pc:var(--c1); }
+    .pl.on { background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 2px var(--pc), 0 0 24px -6px var(--pc); }
+    .pl-in { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head tray" "st btn"; align-items:center; gap:5px 10px; transition:transform .3s; }
+    .pl.flip .pl-in { transform:rotate(180deg); }
+    .pl-head { grid-area:head; display:flex; align-items:center; gap:8px; min-width:0; }
+    .av { flex:none; width:22px; height:22px; border-radius:50%; box-shadow:0 2px 4px rgba(0,0,0,.4); }
+    .av0, .ms0 { background:radial-gradient(circle at 35% 30%,#fffdf6 0%,#e8e0cf 45%,#a99f88 100%); }
+    .av1, .ms1 { background:radial-gradient(circle at 35% 30%,#ffc0b2 0%,#ec5f4c 45%,#962b1b 100%); }
+    .nm { font-weight:800; font-size:16px; white-space:nowrap; }
+    .pips { display:flex; gap:4px; align-items:center; }
+    .pip { width:9px; height:9px; border-radius:2px; transform:rotate(45deg); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35); }
+    .pip.on { background:var(--pc); box-shadow:0 0 8px var(--pc); }
+    .pl-tray { grid-area:tray; display:flex; gap:5px; justify-self:end; }
+    .ms { width:17px; height:17px; border-radius:50%; transition:opacity .2s, transform .2s; }
+    .ms.used { background:none; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25); transform:scale(.8); }
+    .pl-st { grid-area:st; font-size:13.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .pl.on .pl-st { color:var(--text); font-weight:700; }
+    .pl-btn { grid-area:btn; justify-self:end; }
+    .chip { border:0; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; padding:.42em .85em; border-radius:999px; cursor:pointer; white-space:nowrap; }
+    .chip:hover:not(:disabled) { background:var(--panel-hover); }
+    .chip:disabled { opacity:.35; cursor:default; }
+    .chip[aria-pressed="true"] { background:rgba(165,180,252,.25); box-shadow:inset 0 0 0 1.5px var(--accent); }
+
+    @media (min-aspect-ratio: 5/4) {
+      #main { grid-template-columns:minmax(130px,230px) minmax(0,1fr) minmax(130px,230px); grid-template-rows:minmax(0,1fr); grid-template-areas:"p1 board p2"; }
+      .pl { padding:12px 10px; }
+      .pl-in { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "tray" "st" "btn"; justify-items:center; text-align:center; gap:10px; }
+      .pl-head { flex-direction:column; gap:6px; }
+      .pl-tray, .pl-btn { justify-self:center; }
+      .pl-st { white-space:normal; font-size:14px; }
+      .nm { font-size:18px; }
+      .av { width:30px; height:30px; }
+      .ms { width:20px; height:20px; }
+    }
+    @media (max-height:520px) {
+      .hud { height:36px; }
+      #app { gap:6px; padding-top:max(6px, env(safe-area-inset-top)); padding-bottom:max(6px, env(safe-area-inset-bottom)); }
+    }
+    @media (max-width:400px) { .icon-btn { width:33px; height:34px; } .actions { gap:3px; } .back { padding:0 8px; } .lvl { font-size:13px; } }
+    @media (max-width:340px) { .back span { display:none; } }
+
+    #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:20; }
+    .toast { position:fixed; left:50%; top:58px; transform:translateX(-50%); background:rgba(30,38,48,.96); box-shadow:0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+    .toast.show { opacity:1; }
+
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(10,14,20,.85); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:460px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .card.flip { transform:rotate(180deg); }
+    .title { margin:0; font-size:38px; font-weight:800; line-height:1.1; letter-spacing:.5px; }
+    .title .accent { color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14.5px; text-align:left; }
+    .help b { color:var(--text); }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#14183a; background:var(--accent); cursor:pointer; box-shadow:0 0 22px rgba(165,180,252,.3); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; box-shadow:none; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .menu-grid { display:grid; grid-template-columns:1fr; gap:12px; width:100%; }
+    .mcol { display:flex; flex-direction:column; align-items:center; gap:12px; min-width:0; }
+    #logo { width:150px; height:150px; display:block; }
+    .opts { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; align-items:center; font-size:13.5px; color:var(--muted); }
+    .togs { display:grid; gap:6px; width:100%; }
+    .tog { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:12px; padding:8px 12px; background:var(--panel); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+    .tog:hover { background:var(--panel-hover); }
+    .tog .tl { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .tog .tl b { font-size:14.5px; }
+    .tog .tl small { color:var(--muted); font-size:12px; line-height:1.3; }
+    .sw { flex:none; width:40px; height:23px; border-radius:999px; background:rgba(255,255,255,.18); position:relative; transition:background .2s; }
+    .sw::after { content:""; position:absolute; left:3px; top:3px; width:17px; height:17px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .tog[aria-pressed="true"] .sw { background:var(--accent); }
+    .tog[aria-pressed="true"] .sw::after { transform:translateX(17px); }
+    .big { font-size:46px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+    .big .s0 { color:var(--c0); } .big .s1 { color:var(--c1); }
+    .c0 { color:var(--c0); } .c1 { color:var(--c1); }
+    #ruleNote { color:var(--gold); }
+    @media (min-aspect-ratio: 5/4) and (max-height:620px) {
+      #menuScreen .card { max-width:760px; }
+      .menu-grid { grid-template-columns:1fr 1fr; align-items:center; }
+      #logo { width:110px; height:110px; }
+      .card.wide { max-width:760px; }
+      .help.two { grid-template-columns:1fr 1fr; column-gap:18px; }
+    }
+    @media (max-height:520px) {
+      .title { font-size:30px; } .help { font-size:13px; gap:4px; } .card { gap:8px; } .mcol { gap:8px; }
+      #logo { width:84px; height:84px; }
+      .tog { padding:5px 10px; } .tog .tl small { display:none; }
+      .big { font-size:38px; }
+    }
+    @media (max-height:700px) and (max-aspect-ratio: 5/4) { #logo { width:96px; height:96px; } .tog .tl small { display:none; } .tog { padding:6px 12px; } .card { gap:10px; } .mcol { gap:10px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } .toast, .pl, .pl-in, .sw, .sw::after, .ms { transition:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+    <div class="lvl" id="hudPhase" aria-live="polite"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btnUndo" title="Geri al (U)" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="icon-btn" id="btnNew" title="Yeni oyun" aria-label="Yeni oyun" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="icon-btn" id="btnHelp" title="Nasıl oynanır" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Menü ve ayarlar (Esc)" aria-label="Menü ve ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="pl" id="pl1" data-p="1" aria-label="Kırmızı oyuncu">
+      <div class="pl-in">
+        <div class="pl-head"><span class="av av1"></span><span class="nm c1">Kırmızı</span><span class="pips" id="pips1" title="Seri galibiyetleri"></span></div>
+        <div class="pl-tray" id="tray1" title="Eldeki taşlar"></div>
+        <div class="pl-st" id="st1"></div>
+        <button class="chip pl-btn" id="draw1">Berabere teklif et</button>
+      </div>
+    </section>
+    <div id="boardCell"><canvas id="cv" role="img" aria-label="Üç Taş tahtası"></canvas></div>
+    <section class="pl" id="pl0" data-p="0" aria-label="Beyaz oyuncu">
+      <div class="pl-in">
+        <div class="pl-head"><span class="av av0"></span><span class="nm c0">Beyaz</span><span class="pips" id="pips0" title="Seri galibiyetleri"></span></div>
+        <div class="pl-tray" id="tray0" title="Eldeki taşlar"></div>
+        <div class="pl-st" id="st0"></div>
+        <button class="chip pl-btn" id="draw0">Berabere teklif et</button>
+      </div>
+    </section>
+  </main>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <div class="menu-grid">
+      <div class="mcol">
+        <svg id="logo" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="lg0" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffdf6"/><stop offset=".45" stop-color="#e8e0cf"/><stop offset="1" stop-color="#a99f88"/></radialGradient>
+            <radialGradient id="lg1" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffc0b2"/><stop offset=".45" stop-color="#ec5f4c"/><stop offset="1" stop-color="#962b1b"/></radialGradient>
+          </defs>
+          <rect x="2" y="2" width="96" height="96" rx="12" fill="#11161b"/>
+          <rect x="6" y="6" width="88" height="88" rx="9" fill="#2e3943"/>
+          <g stroke="rgba(240,242,235,.75)" stroke-width="2.2" stroke-linecap="round" fill="none">
+            <path d="M20 20H80M20 50H80M20 80H80M20 20V80M50 20V80M80 20V80M20 20L80 80M80 20L20 80"/>
+          </g>
+          <circle cx="20" cy="80" r="8" fill="url(#lg0)"/><circle cx="50" cy="50" r="8" fill="url(#lg0)"/><circle cx="80" cy="20" r="8" fill="url(#lg0)"/>
+          <circle cx="50" cy="20" r="8" fill="url(#lg1)"/><circle cx="20" cy="50" r="8" fill="url(#lg1)"/><circle cx="80" cy="80" r="8" fill="url(#lg1)"/>
+        </svg>
+        <h1 class="title">Üç <span class="accent">Taş</span></h1>
+        <p class="sub">İki kişilik strateji · aynı cihazda</p>
+        <p class="hint" id="seriesInfo"></p>
+        <div class="row">
+          <button class="btn" id="btnContinue">Devam et</button>
+          <button class="btn" id="btnStart">Yeni seri başlat</button>
+        </div>
+        <div class="row"><button class="btn secondary" id="btnMenuHelp">Nasıl oynanır</button></div>
+      </div>
+      <div class="mcol">
+        <div class="opts" role="group" aria-label="Seri uzunluğu"><span>Seri:</span>
+          <button class="chip" data-target="1">Tek oyun</button>
+          <button class="chip" data-target="3">3 galibiyet</button>
+          <button class="chip" data-target="5">5 galibiyet</button>
+        </div>
+        <div class="togs">
+          <button class="tog" data-set="diag"><span class="tl"><b>Çapraz çizgiler</b><small>Çaprazdan dizmek ve kaydırmak serbest</small></span><span class="sw"></span></button>
+          <button class="tog" data-set="free"><span class="tl"><b>Serbest hareket</b><small>Taş herhangi bir boş noktaya gidebilir</small></span><span class="sw"></span></button>
+          <button class="tog" data-set="centerBan"><span class="tl"><b>İlk hamlede orta yasak</b><small>Başlayan ilk taşını ortaya koyamaz</small></span><span class="sw"></span></button>
+          <button class="tog" data-set="facing"><span class="tl"><b>Karşılıklı mod</b><small>Kırmızının yazıları ters döner (masaya yatırılmış cihaz)</small></span><span class="sw"></span></button>
+        </div>
+        <p class="hint" id="ruleNote"></p>
+        <p class="hint" id="totalInfo"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="helpScreen">
+  <div class="card wide">
+    <h2 class="title">Nasıl oynanır</h2>
+    <ul class="help two">
+      <li>🪨 Her oyuncunun <b>3 taşı</b> var. Önce sırayla <b>boş noktalara taş koyun</b>.</li>
+      <li>↔️ Taşlar bitince sırayla bir taşınızı <b>çizgi boyunca komşu boş noktaya</b> kaydırın. <i>Serbest hareket</i> açıksa herhangi bir boş noktaya.</li>
+      <li>🏆 Kendi 3 taşını <b>düz bir çizgiye</b> (yatay, dikey ya da açıksa çapraz) ilk dizen kazanır — taş koyarken bile.</li>
+      <li>⛔ Sırası geldiğinde <b>hiç hamlesi olmayan</b> oyuncu kaybeder.</li>
+      <li>🤝 Aynı dizilim <b>3. kez</b> oluşursa ya da hareket aşamasında <b>50 hamle</b> dolarsa berabere. Berabere teklif edebilirsiniz; rakip kabul ederse oyun biter.</li>
+      <li>🎯 <i>İlk hamlede orta yasak</i>: başlayan oyuncu ilk taşını ortaya koyamaz. Her oyunda başlayan değişir.</li>
+      <li>👆 Taşa dokun, sonra gideceği noktaya dokun — ya da <b>sürükle</b>. Klavye: <b>1–9</b> noktalar, <b>U</b> geri al, <b>M</b> ses.</li>
+    </ul>
+    <div class="row"><button class="btn" id="btnHelpClose">Tamam</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="confirmScreen">
+  <div class="card" id="confirmCard">
+    <h2 class="title" id="cfTitle" style="font-size:28px"></h2>
+    <p class="hint" id="cfText"></p>
+    <div class="row"><button class="btn" id="cfYes"></button><button class="btn secondary" id="cfNo"></button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultScreen">
+  <div class="card">
+    <h2 class="title" id="resTitle"></h2>
+    <p class="hint" id="resReason"></p>
+    <div class="big" id="resScore"></div>
+    <p class="hint" id="resText"></p>
+    <div class="row"><button class="btn" id="btnNext"></button></div>
+    <div class="row"><button class="btn secondary" id="btnLook">Tahtaya bak</button><button class="btn secondary" id="btnResMenu">Menü</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const loadJSON = (k) => { try { const s = load(k); return s ? JSON.parse(s) : null; } catch { return null; } };
+  const TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const NAMES = ["Beyaz", "Kırmızı"];
+  const PCOL = ["#efe7d6", "#f2735f"];
+  const GLOW = ["#fff3c4", "#ff7a66"];
+  const MOVE_LIMIT = 50;
+
+  // ================= Kurallar (saf mantık) =================
+  // Noktalar: 0 1 2 / 3 4 5 / 6 7 8
+  const ORTH = [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [0, 3], [3, 6], [1, 4], [4, 7], [2, 5], [5, 8]];
+  const DIAG = [[0, 4], [4, 8], [2, 4], [4, 6]];
+  function adjacency(diag) {
+    const a = Array.from({ length: 9 }, () => []);
+    for (const [x, y] of diag ? ORTH.concat(DIAG) : ORTH) { a[x].push(y); a[y].push(x); }
+    a.forEach((l) => l.sort((p, q) => p - q));
+    return a;
+  }
+  const ADJ = [adjacency(false), adjacency(true)];
+  const LINES_O = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8]], LINES_D = [[0, 4, 8], [2, 4, 6]];
+  const winLines = (diag) => (diag ? LINES_O.concat(LINES_D) : LINES_O.slice());
+  const normRules = (r) => ({ diag: !r || r.diag !== false, free: !!(r && r.free), centerBan: !r || r.centerBan !== false });
+  function newGame(rules, starter) {
+    const s = starter === 1 ? 1 : 0;
+    return { rules: normRules(rules), starter: s, board: Array(9).fill(-1), sid: Array(9).fill(-1), turn: s, hand: [3, 3], phase: "place",
+      ply: 0, movePly: 0, rep: {}, over: false, winner: -1, line: null, reason: "", moves: [] };
+  }
+  const posKey = (g) => g.board.map((v) => v + 1).join("") + g.turn;
+  function findLine(g, p) { for (const L of winLines(g.rules.diag)) if (L.every((i) => g.board[i] === p)) return L; return null; }
+  function emptyPts(g) { const r = []; for (let i = 0; i < 9; i++) if (g.board[i] === -1) r.push(i); return r; }
+  function destsFrom(g, f) {
+    if (g.over || g.phase !== "move" || g.board[f] !== g.turn) return [];
+    return g.rules.free ? emptyPts(g) : ADJ[g.rules.diag ? 1 : 0][f].filter((i) => g.board[i] === -1);
+  }
+  function legalMoves(g) {
+    if (g.over) return [];
+    if (g.phase === "place") return emptyPts(g).filter((i) => !(g.rules.centerBan && g.ply === 0 && i === 4)).map((t) => [-1, t]);
+    const out = [];
+    for (let f = 0; f < 9; f++) if (g.board[f] === g.turn) for (const t of destsFrom(g, f)) out.push([f, t]);
+    return out;
+  }
+  const isLegal = (g, m) => legalMoves(g).some((x) => x[0] === m[0] && x[1] === m[1]);
+  // m = [nereden (-1 = elden koy), nereye]; yasal olduğu varsayılır
+  function applyMove(g, m) {
+    const f = m[0], t = m[1], p = g.turn;
+    if (f < 0) { g.sid[t] = 3 - g.hand[p]; g.board[t] = p; g.hand[p]--; }
+    else { g.board[f] = -1; g.board[t] = p; g.sid[t] = g.sid[f]; g.sid[f] = -1; g.movePly++; }
+    g.ply++; g.moves.push([f, t]);
+    const line = findLine(g, p);
+    g.turn = 1 - p;
+    if (g.phase === "place" && g.hand[0] === 0 && g.hand[1] === 0) g.phase = "move";
+    if (line) { g.over = true; g.winner = p; g.line = line; g.reason = "line"; return g; }
+    if (g.phase === "move") {
+      const k = posKey(g); g.rep[k] = (g.rep[k] || 0) + 1;
+      if (!legalMoves(g).length) { g.over = true; g.winner = 1 - g.turn; g.reason = "blocked"; }
+      else if (g.rep[k] >= 3) { g.over = true; g.winner = 2; g.reason = "repetition"; }
+      else if (g.movePly >= MOVE_LIMIT) { g.over = true; g.winner = 2; g.reason = "limit"; }
+    }
+    return g;
+  }
+  function replay(rules, starter, moves) {
+    const g = newGame(rules, starter);
+    if (!Array.isArray(moves)) return null;
+    for (const m of moves) {
+      if (!Array.isArray(m) || !isLegal(g, m)) return null;
+      applyMove(g, [m[0], m[1]]);
+    }
+    return g;
+  }
+
+  // ================= Kayıt =================
+  const DEF_SETTINGS = { diag: true, free: false, centerBan: true, facing: false, target: 3 };
+  function loadSettings() {
+    const s = loadJSON("uctas.settings"), o = { ...DEF_SETTINGS };
+    if (s && typeof s === "object") {
+      for (const k of ["diag", "free", "centerBan", "facing"]) if (typeof s[k] === "boolean") o[k] = s[k];
+      if ([1, 3, 5].includes(s.target)) o.target = s.target;
+    }
+    return o;
+  }
+  function validSeries(s) {
+    if (!s || typeof s !== "object" || ![1, 3, 5].includes(s.target)) return null;
+    const ok = (n) => Number.isInteger(n) && n >= 0 && n < 1e6;
+    if (!Array.isArray(s.score) || !ok(s.score[0]) || !ok(s.score[1]) || !ok(s.draws) || !ok(s.games) || (s.first !== 0 && s.first !== 1)) return null;
+    const r = { target: s.target, score: [s.score[0], s.score[1]], draws: s.draws, games: s.games, first: s.first, rules: normRules(s.rules), over: false };
+    r.over = r.score[0] >= r.target || r.score[1] >= r.target;
+    return r;
+  }
+  let settings = loadSettings();
+  let series = validSeries(loadJSON("uctas.score"));
+  let total = Math.max(0, parseInt(load("uctas.best"), 10) || 0);
+  let game = null, gameNo = 1;
+  {
+    const st = loadJSON("uctas.state");
+    if (st && st.v === 1) {
+      const g = replay(st.rules, st.starter, st.moves);
+      if (g && !g.over) game = g;
+    }
+    if (game && (!series || series.over)) series = { target: settings.target, score: [0, 0], draws: 0, games: 0, first: game.starter, rules: game.rules, over: false };
+    if (series) gameNo = series.games + 1;
+  }
+  const saveSettings = () => store("uctas.settings", JSON.stringify(settings));
+  const saveSeries = () => store("uctas.score", series ? JSON.stringify(series) : null);
+  function saveState() {
+    if (game && !game.over) store("uctas.state", JSON.stringify({ v: 1, rules: game.rules, starter: game.starter, moves: game.moves }));
+    else store("uctas.state", null);
+  }
+
+  // ================= Ses =================
+  let AC = null, muted = load("uctas.muted") === "1";
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, type = "triangle", v = 0.05, delay = 0, f2 = null) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  let noiseBuf = null;
+  function noise(d, v = 0.06, freq = 1200, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+    s.buffer = noiseBuf; fl.type = "bandpass"; fl.frequency.value = freq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(fl).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  const lastSnd = {};
+  const thr = (k, ms) => { const n = performance.now(); if (lastSnd[k] && n - lastSnd[k] < ms) return false; lastSnd[k] = n; return true; };
+  const sfx = {
+    place: (delay = 0) => thr("place", 40) && (noise(0.06, 0.12, 1700, delay), tone(210, 0.07, "sine", 0.07, delay, 120)),
+    slide: () => thr("slide", 40) && noise(0.18, 0.035, 520),
+    select: () => thr("sel", 40) && tone(700, 0.05, "triangle", 0.035),
+    bad: () => thr("bad", 140) && tone(140, 0.13, "square", 0.03),
+    undo: () => thr("undo", 60) && tone(440, 0.08, "sine", 0.04, 0, 280),
+    click: () => thr("click", 40) && tone(620, 0.04, "sine", 0.03),
+    win: () => [0, 4, 7, 12, 16].forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.22, "triangle", 0.055, i * 0.085)),
+    champ: () => [0, 4, 7, 12, 7, 12, 16, 19].forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.22, "triangle", 0.05, i * 0.1)),
+    draw: () => [[0, 0], [5, 0.16], [3, 0.32]].forEach(([n, d]) => tone(392 * Math.pow(2, n / 12), 0.26, "sine", 0.05, d)),
+  };
+  function setMute(m) {
+    muted = m; store("uctas.muted", m ? "1" : "0");
+    $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none";
+    $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat");
+  }
+
+  // ================= Tahta geometrisi ve çizim =================
+  const cv = $("cv"), ctx = cv.getContext("2d"), cell = $("boardCell");
+  let S = 300, DPR = 1, M = 50, D = 100, R = 26;
+  let bgCv = null, sprites = [[], []];
+  const ptXY = (i) => [M + (i % 3) * D, M + Math.floor(i / 3) * D];
+  function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function chalkLine(g, rnd, x1, y1, x2, y2, w, col) {
+    const len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len, ny = (x2 - x1) / len, steps = Math.max(2, Math.round(len / 7));
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (let pass = 0; pass < 4; pass++) {
+      g.strokeStyle = col.replace("A", (0.2 + rnd() * 0.16).toFixed(2)); g.lineWidth = w * (0.55 + rnd() * 0.5);
+      g.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const k = s / steps, j = (rnd() - 0.5) * w * 0.45 + (pass - 1.5) * w * 0.12;
+        const x = x1 + (x2 - x1) * k + nx * j, y = y1 + (y2 - y1) * k + ny * j;
+        s ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+    // tebeşir dokusu: çizgide küçük boşluklar
+    g.fillStyle = "rgba(40,50,60,.55)";
+    const n = Math.round(len / 2.2);
+    for (let i = 0; i < n; i++) {
+      const k = rnd(), j = (rnd() - 0.5) * w * 1.3, x = x1 + (x2 - x1) * k + nx * j, y = y1 + (y2 - y1) * k + ny * j, z = 0.4 + rnd() * w * 0.16;
+      g.fillRect(x, y, z, z);
+    }
+  }
+  function buildBoard() {
+    const c = document.createElement("canvas"); c.width = Math.round(S * DPR); c.height = Math.round(S * DPR);
+    const g = c.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const rnd = mulberry(7), fr = S * 0.035, rad = S * 0.055;
+    // çerçeve: koyu arduvaz
+    const fg = g.createLinearGradient(0, 0, S, S); fg.addColorStop(0, "#232b33"); fg.addColorStop(1, "#0d1116");
+    g.fillStyle = fg; rrect(g, 0, 0, S, S, rad); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1.2; rrect(g, 0.6, 0.6, S - 1.2, S - 1.2, rad); g.stroke();
+    // arduvaz yüzey
+    g.save(); rrect(g, fr, fr, S - 2 * fr, S - 2 * fr, rad * 0.6); g.clip();
+    const sg = g.createRadialGradient(S * 0.45, S * 0.4, S * 0.05, S / 2, S / 2, S * 0.75);
+    sg.addColorStop(0, "#3a4651"); sg.addColorStop(0.6, "#2c3640"); sg.addColorStop(1, "#1f262d");
+    g.fillStyle = sg; g.fillRect(0, 0, S, S);
+    // silinmiş tebeşir lekeleri
+    for (let i = 0; i < 9; i++) {
+      const x = rnd() * S, y = rnd() * S, r = S * (0.1 + rnd() * 0.22);
+      const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(220,228,236,${0.025 + rnd() * 0.035})`); rg.addColorStop(1, "rgba(220,228,236,0)");
+      g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    // silgi izleri
+    g.lineCap = "round";
+    for (let i = 0; i < 5; i++) {
+      g.strokeStyle = `rgba(210,220,230,${0.02 + rnd() * 0.02})`; g.lineWidth = S * (0.05 + rnd() * 0.06);
+      const y = rnd() * S; g.beginPath(); g.moveTo(rnd() * S * 0.3, y); g.bezierCurveTo(S * 0.4, y + (rnd() - 0.5) * S * 0.3, S * 0.6, y + (rnd() - 0.5) * S * 0.3, S * (0.7 + rnd() * 0.3), y + (rnd() - 0.5) * S * 0.2); g.stroke();
+    }
+    // taş dokusu
+    const n = Math.round(S * S / 60);
+    for (let i = 0; i < n; i++) { g.fillStyle = rnd() < 0.5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.08)"; const z = 0.6 + rnd() * 1.4; g.fillRect(rnd() * S, rnd() * S, z, z); }
+    // iç gölge
+    const ig = g.createLinearGradient(0, fr, 0, fr + S * 0.04); ig.addColorStop(0, "rgba(0,0,0,.35)"); ig.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = ig; g.fillRect(0, fr, S, S * 0.04);
+    g.restore();
+    // tebeşir çizgileri
+    const w = Math.max(2, S * 0.012), col = "rgba(240,242,235,A)";
+    const P = (i) => ptXY(i);
+    const segs = [[0, 2], [3, 5], [6, 8], [0, 6], [1, 7], [2, 8]];
+    if (game ? game.rules.diag : settings.diag) segs.push([0, 8], [2, 6]);
+    for (const [a, b] of segs) { const [x1, y1] = P(a), [x2, y2] = P(b); chalkLine(g, rnd, x1, y1, x2, y2, w, col); }
+    // noktalar
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = P(i), r = D * 0.075;
+      g.fillStyle = "#26303a"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      for (let k = 0; k < 3; k++) {
+        g.strokeStyle = `rgba(240,242,235,${0.3 + rnd() * 0.2})`; g.lineWidth = w * (0.5 + rnd() * 0.4);
+        g.beginPath(); g.arc(x + (rnd() - 0.5) * 1.5, y + (rnd() - 0.5) * 1.5, r * (0.9 + rnd() * 0.15), rnd() * TAU, rnd() * TAU + TAU * 0.95); g.stroke();
+      }
+    }
+    bgCv = c;
+    bgDiag = game ? game.rules.diag : settings.diag;
+  }
+  let bgDiag = null;
+  function buildSprites() {
+    const pal = [["#fffdf6", "#e8e0cf", "#a99f88", "rgba(120,110,90,.5)"], ["#ffc0b2", "#ec5f4c", "#962b1b", "rgba(90,20,10,.5)"]];
+    sprites = [[], []];
+    for (let p = 0; p < 2; p++) for (let v = 0; v < 3; v++) {
+      const sz = Math.ceil(R * 2.4), c = document.createElement("canvas"); c.width = Math.round(sz * DPR); c.height = Math.round(sz * DPR);
+      const g = c.getContext("2d"); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.translate(sz / 2, sz / 2);
+      const rnd = mulberry(31 + p * 10 + v), N = 28, ph = rnd() * TAU, amp = 0.035 + rnd() * 0.03;
+      g.beginPath();
+      for (let i = 0; i <= N; i++) { const a = (i / N) * TAU, rr = R * (1 + amp * Math.sin(a * 2 + ph) + 0.02 * Math.sin(a * 3 + ph * 2)); i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.96) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.96); }
+      g.closePath();
+      const [c0, c1, c2, sp] = pal[p];
+      const gr = g.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.05, 0, 0, R * 1.1);
+      gr.addColorStop(0, c0); gr.addColorStop(0.45, c1); gr.addColorStop(1, c2);
+      g.fillStyle = gr; g.fill();
+      g.save(); g.clip();
+      for (let i = 0; i < 40; i++) { g.fillStyle = rnd() < 0.6 ? sp : "rgba(255,255,255,.35)"; const z = 0.5 + rnd() * 1.2; g.fillRect((rnd() - 0.5) * 2 * R, (rnd() - 0.5) * 2 * R, z, z); }
+      g.restore();
+      g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 1; g.stroke();
+      const hg = g.createRadialGradient(-R * 0.38, -R * 0.45, 0, -R * 0.38, -R * 0.45, R * 0.45);
+      hg.addColorStop(0, "rgba(255,255,255,.7)"); hg.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = hg; g.beginPath(); g.arc(-R * 0.38, -R * 0.45, R * 0.45, 0, TAU); g.fill();
+      sprites[p][v] = { c, sz };
+    }
+  }
+
+  // ================= Oyun durumu (arayüz) =================
+  let mode = "menu"; // menu | play | over
+  let sel = -1, hover = -1, press = null, dragPos = null;
+  let anims = {}, ghosts = [], parts = [], winFx = null, resultTimer = 0, resultToken = 0;
+  const now = () => performance.now();
+
+  function startSeries() {
+    const prevFirst = series ? series.first : 1;
+    series = { target: settings.target, score: [0, 0], draws: 0, games: 0, first: 1 - prevFirst, rules: normRules(settings), over: false };
+    saveSeries(); startGame();
+  }
+  function startGame() {
+    if (!series || series.over) { startSeries(); return; }
+    game = newGame(series.rules, (series.first + series.games) % 2);
+    gameNo = series.games + 1;
+    resetFx(); mode = "play"; setOv(null); saveState(); refresh(); ac();
+  }
+  function restartGame() {
+    if (!game) return;
+    game = newGame(game.rules, game.starter);
+    resetFx(); mode = "play"; setOv(null); saveState(); refresh();
+  }
+  function resetFx() { sel = -1; press = null; dragPos = null; anims = {}; ghosts = []; parts = []; winFx = null; clearTimeout(resultTimer); resultToken++; confetti = []; }
+
+  function doMove(m, opts = {}) {
+    const g = game; if (!g || g.over || !isLegal(g, m)) return false;
+    const [f, t] = m, p = g.turn, from = opts.fromXY || (f >= 0 ? ptXY(f) : null);
+    applyMove(g, m); sel = -1; hover = -1;
+    if (f >= 0) {
+      const dist = Math.hypot(from[0] - ptXY(t)[0], from[1] - ptXY(t)[1]);
+      const dur = reducedMotion ? 60 : Math.min(320, 110 + dist * 0.9);
+      anims[t] = { kind: "slide", x0: from[0], y0: from[1], t0: now(), dur };
+      sfx.slide(); sfx.place(dur / 1000);
+      setTimeout(() => dust(t, 6), dur);
+    } else {
+      anims[t] = { kind: "drop", t0: now(), dur: reducedMotion ? 60 : 230 };
+      sfx.place(0.12); setTimeout(() => dust(t, 8), 120);
+    }
+    if (navigator.vibrate && !opts.silent) try { navigator.vibrate(12); } catch { /* yoksay */ }
+    saveState();
+    if (g.over) onGameOver(p);
+    refresh();
+    return true;
+  }
+  function undo() {
+    const g = game; if (!g || g.over || mode !== "play" || !g.moves.length) return false;
+    const last = g.moves[g.moves.length - 1], p = 1 - g.turn;
+    const sidT = g.sid[last[1]];
+    game = replay(g.rules, g.starter, g.moves.slice(0, -1));
+    resetFx();
+    if (last[0] >= 0) { const [x0, y0] = ptXY(last[1]); anims[last[0]] = { kind: "slide", x0, y0, t0: now(), dur: reducedMotion ? 60 : 200 }; }
+    else { const [x, y] = ptXY(last[1]); ghosts.push({ p, v: sidT, x, y, t0: now(), dur: 220 }); }
+    sfx.undo(); saveState(); refresh();
+    return true;
+  }
+  function acceptDraw() {
+    const g = game; if (!g || g.over) return false;
+    g.over = true; g.winner = 2; g.reason = "agreed";
+    onGameOver(-1); refresh();
+    return true;
+  }
+  function onGameOver(mover) {
+    const g = game;
+    series.games++;
+    if (g.winner === 2) series.draws++; else series.score[g.winner]++;
+    if (g.winner !== 2 && series.score[g.winner] >= series.target) series.over = true;
+    total++; store("uctas.best", total);
+    saveSeries(); saveState();
+    mode = "over";
+    const tok = ++resultToken;
+    const lag = mover >= 0 ? (reducedMotion ? 80 : 260) : 0;
+    setTimeout(() => {
+      if (tok !== resultToken) return;
+      if (g.winner === 2) sfx.draw();
+      else {
+        series.over && series.target > 1 ? sfx.champ() : sfx.win();
+        winFx = { p: g.winner, line: g.line, t0: now() };
+        celebrate(g.winner);
+      }
+    }, lag);
+    resultTimer = setTimeout(() => { if (tok === resultToken) showResult(); }, lag + (g.winner === 2 ? 700 : reducedMotion ? 900 : 1500));
+  }
+
+  // ================= Efektler =================
+  function dust(i, n) {
+    if (!game) return;
+    const [x, y] = ptXY(i);
+    if (reducedMotion) n = Math.min(n, 3);
+    for (let k = 0; k < n; k++) { const a = rand(0, TAU), s = rand(0.3, 1) * D * 0.9; parts.push({ x: x + Math.cos(a) * R * 0.8, y: y + Math.sin(a) * R * 0.8, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rand(0.35, 0.7), t0: 0.7, col: "rgba(235,238,232,A)", z: rand(1, 2.4) }); }
+  }
+  const fxCv = $("fx"), fctx = fxCv.getContext("2d");
+  let confetti = [], FW = 0, FH = 0;
+  function resizeFx() {
+    const d = Math.min(2, window.devicePixelRatio || 1); FW = window.innerWidth; FH = window.innerHeight;
+    fxCv.width = Math.round(FW * d); fxCv.height = Math.round(FH * d); fctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function celebrate(p) {
+    if (!winFx || !winFx.line) return;
+    const r = cv.getBoundingClientRect();
+    const cols = [PCOL[p], GLOW[p], "#a5b4fc", "#fde68a", "#ffffff"];
+    for (const i of winFx.line) {
+      const [x, y] = ptXY(i);
+      for (let k = 0; k < (reducedMotion ? 3 : 14); k++) { const a = rand(0, TAU), s = rand(0.4, 1) * D * 1.6; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rand(0.5, 1), t0: 1, col: GLOW[p], hex: true, z: rand(1.5, 3) }); }
+    }
+    if (reducedMotion) return;
+    const n = 110;
+    for (let k = 0; k < n; k++) {
+      const side = k % 2, x = side ? r.right - 10 : r.left + 10, y = r.top + r.height * 0.75;
+      confetti.push({ x, y, vx: (side ? -1 : 1) * rand(80, 420), vy: -rand(380, 900), rot: rand(0, TAU), vr: rand(-10, 10), w: rand(5, 9), h: rand(8, 14), col: cols[k % cols.length], life: rand(1.6, 2.8) });
+    }
+  }
+  function stepFx(dt) {
+    for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.9; q.vy *= 0.9; q.t -= dt; }
+    parts = parts.filter((q) => q.t > 0);
+    if (confetti.length || fxDirty) {
+      fctx.clearRect(0, 0, FW, FH); fxDirty = confetti.length > 0;
+      for (const c of confetti) {
+        c.vy += 900 * dt; c.vx *= 0.99; c.vy = Math.min(c.vy, 260 + Math.sin(c.rot) * 60); c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.life -= dt;
+        fctx.save(); fctx.globalAlpha = Math.min(1, c.life * 1.5); fctx.translate(c.x, c.y); fctx.rotate(c.rot); fctx.scale(1, Math.abs(Math.cos(c.rot * 1.3)) + 0.15);
+        fctx.fillStyle = c.col; fctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); fctx.restore();
+      }
+      confetti = confetti.filter((c) => c.life > 0 && c.y < FH + 40);
+    }
+  }
+  let fxDirty = false;
+
+  // ================= Çizim =================
+  const ease = (k) => 1 - Math.pow(1 - k, 3);
+  function stonePos(i, tm) {
+    if (press && press.drag && press.i === i && dragPos) return [dragPos[0], dragPos[1], 1.1, 1];
+    const [x, y] = ptXY(i), a = anims[i];
+    if (!a) return [x, y, 1, 1];
+    const k = Math.min(1, (tm - a.t0) / a.dur);
+    if (k >= 1) { delete anims[i]; return [x, y, 1, 1]; }
+    if (a.kind === "slide") { const e = ease(k); return [a.x0 + (x - a.x0) * e, a.y0 + (y - a.y0) * e, 1 + 0.08 * Math.sin(k * Math.PI), 1]; }
+    const e = ease(k); return [x, y - (1 - e) * R * 0.6, 1.35 - 0.35 * e, Math.min(1, k * 2.5)];
+  }
+  function drawStone(g, p, v, x, y, sc, al, lift) {
+    const sp = sprites[p][v % 3]; if (!sp) return;
+    g.save(); g.globalAlpha = al;
+    const off = R * (0.14 + (sc - 1) * 1.2 + (lift ? 0.2 : 0));
+    const sg = g.createRadialGradient(x + off * 0.6, y + off, R * 0.3, x + off * 0.6, y + off, R * 1.2 * sc);
+    sg.addColorStop(0, "rgba(0,0,0,.45)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = sg; g.beginPath(); g.arc(x + off * 0.6, y + off, R * 1.2 * sc, 0, TAU); g.fill();
+    const w = sp.sz * sc; g.drawImage(sp.c, x - w / 2, y - w / 2, w, w);
+    g.restore();
+  }
+  function chalkRing(g, x, y, r, col, a, wd, dash) {
+    g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = wd; if (dash) g.setLineDash(dash);
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.restore();
+  }
+  function draw() {
+    const g = ctx, tm = now(), pulse = 0.5 + 0.5 * Math.sin(tm / 260);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.clearRect(0, 0, S, S);
+    const diag = game ? game.rules.diag : settings.diag;
+    if (bgDiag !== diag) buildBoard();
+    if (bgCv) g.drawImage(bgCv, 0, 0, S, S);
+    if (!game) return;
+    const G = game, active = !G.over && mode === "play", pc = GLOW[G.turn];
+    // orta yasağı işareti
+    if (active && G.phase === "place" && G.rules.centerBan && G.ply === 0) {
+      const [x, y] = ptXY(4), r = D * 0.16;
+      g.save(); g.strokeStyle = "rgba(255,140,120,.55)"; g.lineWidth = Math.max(2, S * 0.01); g.lineCap = "round";
+      g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); g.restore();
+    }
+    // son hamle izi
+    const last = G.moves[G.moves.length - 1];
+    if (last && last[0] >= 0 && !anims[last[1]]) {
+      const [x1, y1] = ptXY(last[0]), [x2, y2] = ptXY(last[1]);
+      g.save(); g.globalAlpha = 0.28; g.strokeStyle = "#e8ece6"; g.lineWidth = Math.max(1.5, S * 0.006); g.setLineDash([S * 0.012, S * 0.014]); g.lineCap = "round";
+      const r0 = D * 0.12; const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      g.beginPath(); g.arc(x1, y1, D * 0.11, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(x1 + ux * r0, y1 + uy * r0); g.lineTo(x2 - ux * R * 1.15, y2 - uy * R * 1.15); g.stroke(); g.restore();
+    }
+    // yasal hedefler
+    let targets = [];
+    if (active) {
+      if (G.phase === "place") targets = legalMoves(G).map((m) => m[1]);
+      else if (sel >= 0) targets = destsFrom(G, sel);
+      else if (press && press.drag) targets = destsFrom(G, press.i);
+    }
+    const strong = G.phase === "move" || hover >= 0;
+    for (const t of targets) {
+      const [x, y] = ptXY(t), hov = t === hover || (dragPos && hitPt(dragPos[0], dragPos[1], 0.5) === t);
+      const a = G.phase === "place" ? (hov ? 0.9 : 0.22 + 0.12 * pulse) : (hov ? 1 : 0.5 + 0.35 * pulse);
+      chalkRing(g, x, y, R * (hov ? 1.05 : 0.82 + 0.08 * pulse), pc, a * (strong ? 1 : 0.8), Math.max(2, S * 0.009), hov ? null : [S * 0.018, S * 0.014]);
+      if (G.phase === "move") { g.save(); g.globalAlpha = 0.35 + 0.3 * pulse; g.fillStyle = pc; g.beginPath(); g.arc(x, y, D * 0.05, 0, TAU); g.fill(); g.restore(); }
+    }
+    // hareket edebilen taşlar
+    if (active && G.phase === "move" && sel < 0 && !(press && press.drag)) {
+      for (let i = 0; i < 9; i++) if (G.board[i] === G.turn && destsFrom(G, i).length) {
+        const [x, y] = ptXY(i); chalkRing(g, x, y, R * 1.2, pc, 0.25 + 0.25 * pulse, Math.max(1.5, S * 0.006));
+      }
+    }
+    // hayalet (geri alınan taş)
+    ghosts = ghosts.filter((q) => tm - q.t0 < q.dur);
+    for (const q of ghosts) drawStone(g, q.p, q.v, q.x, q.y, 1 + 0.2 * (tm - q.t0) / q.dur, 1 - (tm - q.t0) / q.dur);
+    // taşlar (sürüklenen en üstte)
+    let top = -1;
+    for (let i = 0; i < 9; i++) {
+      if (G.board[i] < 0) continue;
+      if ((press && press.drag && press.i === i) || anims[i]) { if (top < 0 || (press && press.drag && press.i === i)) top = i; }
+    }
+    for (let i = 0; i < 9; i++) {
+      if (G.board[i] < 0 || i === top) continue;
+      const [x, y, sc, al] = stonePos(i, tm); drawStone(g, G.board[i], G.sid[i], x, y, sc, al);
+    }
+    if (top >= 0) { const [x, y, sc, al] = stonePos(top, tm); drawStone(g, G.board[top], G.sid[top], x, y, sc, al, press && press.drag); }
+    // seçim halkası
+    if (sel >= 0 && G.board[sel] === G.turn && !(press && press.drag)) {
+      const [x, y] = ptXY(sel);
+      g.save(); g.shadowColor = "#a5b4fc"; g.shadowBlur = 14; chalkRing(g, x, y, R * 1.18 + pulse * 2, "#c7d2fe", 0.95, Math.max(2.5, S * 0.011)); g.restore();
+    }
+    // kazanan çizgi
+    if (winFx && winFx.line) {
+      const k = Math.min(1, (tm - winFx.t0) / (reducedMotion ? 1 : 420));
+      const L = winFx.line, [x1, y1] = ptXY(L[0]), [x2, y2] = ptXY(L[2]);
+      const ex = x1 - (x2 - x1) * 0.12, ey = y1 - (y2 - y1) * 0.12, fx2 = x2 + (x2 - x1) * 0.12, fy2 = y2 + (y2 - y1) * 0.12;
+      const gl = 0.65 + 0.35 * Math.sin(tm / 220);
+      g.save(); g.lineCap = "round"; g.globalCompositeOperation = "lighter";
+      g.strokeStyle = GLOW[winFx.p]; g.shadowColor = GLOW[winFx.p]; g.shadowBlur = 24 * gl;
+      g.globalAlpha = 0.45 * gl; g.lineWidth = R * 0.75;
+      g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + (fx2 - ex) * k, ey + (fy2 - ey) * k); g.stroke();
+      g.globalAlpha = 0.9; g.lineWidth = R * 0.18; g.strokeStyle = "#fffbe8";
+      g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + (fx2 - ex) * k, ey + (fy2 - ey) * k); g.stroke();
+      g.restore();
+      for (const i of L) { const [x, y] = ptXY(i); g.save(); g.shadowColor = GLOW[winFx.p]; g.shadowBlur = 20 * gl; chalkRing(g, x, y, R * 1.15, GLOW[winFx.p], 0.9 * gl, Math.max(2.5, S * 0.012)); g.restore(); }
+    }
+    // tebeşir tozu
+    for (const q of parts) {
+      g.globalAlpha = Math.max(0, q.t / q.t0); g.fillStyle = q.hex ? q.col : q.col.replace("A", "0.8");
+      g.fillRect(q.x - q.z / 2, q.y - q.z / 2, q.z, q.z);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ================= Giriş =================
+  function toLocal(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * S / r.width, (e.clientY - r.top) * S / r.height]; }
+  function hitPt(x, y, k = 0.45) {
+    let best = -1, bd = D * k;
+    for (let i = 0; i < 9; i++) { const [px, py] = ptXY(i), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function tapPoint(i) {
+    const g = game;
+    if (!g || g.over || mode !== "play" || curOv()) return false;
+    if (i < 0) { sel = -1; return false; }
+    if (g.phase === "place") {
+      if (isLegal(g, [-1, i])) return doMove([-1, i]);
+      sfx.bad();
+      if (g.board[i] < 0 && i === 4 && g.rules.centerBan && g.ply === 0) toast("İlk hamlede ortaya taş konamaz");
+      else if (g.board[i] >= 0) toast("Bu nokta dolu");
+      return false;
+    }
+    if (sel >= 0 && destsFrom(g, sel).includes(i)) return doMove([sel, i]);
+    if (g.board[i] === g.turn) {
+      if (sel === i) { sel = -1; return false; }
+      if (destsFrom(g, i).length) { sel = i; sfx.select(); }
+      else { sel = -1; sfx.bad(); toast("Bu taşın gidebileceği boş nokta yok"); }
+      return false;
+    }
+    if (g.board[i] === 1 - g.turn) { sfx.bad(); toast(`Sıra ${NAMES[g.turn]} oyuncusunda`); }
+    else if (sel >= 0) { sfx.bad(); }
+    sel = -1;
+    return false;
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    if (curOv()) return;
+    if (mode === "over") { showResult(); return; }
+    if (!game || game.over || mode !== "play") return;
+    ac(); e.preventDefault();
+    const [x, y] = toLocal(e), i = hitPt(x, y);
+    try { cv.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+    if (game.phase === "move" && i >= 0 && game.board[i] === game.turn && destsFrom(game, i).length) {
+      const wasSel = sel === i;
+      if (!wasSel) { sel = i; sfx.select(); }
+      press = { id: e.pointerId, i, x, y, wasSel, drag: false, stone: true };
+    } else press = { id: e.pointerId, i, x, y, stone: false };
+  });
+  cv.addEventListener("pointermove", (e) => {
+    const [x, y] = toLocal(e);
+    if (press && press.id === e.pointerId) {
+      if (press.stone && !press.drag && Math.hypot(x - press.x, y - press.y) > Math.max(8, D * 0.08)) { press.drag = true; delete anims[press.i]; }
+      if (press.drag) dragPos = [x, y];
+      return;
+    }
+    if (e.pointerType === "mouse") {
+      const h = hitPt(x, y); hover = h;
+      let act = false;
+      if (game && mode === "play" && !game.over && h >= 0) act = game.phase === "place" ? isLegal(game, [-1, h]) : (game.board[h] === game.turn || (sel >= 0 && destsFrom(game, sel).includes(h)));
+      cv.style.cursor = act ? "pointer" : "default";
+    }
+  });
+  cv.addEventListener("pointerleave", () => { if (!press) hover = -1; });
+  function endPress(e, cancel) {
+    if (!press || press.id !== e.pointerId) return;
+    const p = press; press = null;
+    if (!game || game.over || mode !== "play") { dragPos = null; return; }
+    if (p.drag) {
+      const pos = dragPos || [p.x, p.y]; dragPos = null;
+      const j = cancel ? -1 : hitPt(pos[0], pos[1], 0.55);
+      if (j >= 0 && destsFrom(game, p.i).includes(j)) { doMove([p.i, j], { fromXY: pos }); return; }
+      if (j !== p.i) { anims[p.i] = { kind: "slide", x0: pos[0], y0: pos[1], t0: now(), dur: reducedMotion ? 50 : 180 }; if (j >= 0 && j !== p.i) sfx.bad(); }
+      sel = p.i;
+      return;
+    }
+    if (cancel) return;
+    const [x, y] = toLocal(e), j = hitPt(x, y);
+    if (p.stone) { if (j === p.i && p.wasSel) sel = -1; return; }
+    if (j === p.i) tapPoint(j); else if (j < 0 && p.i < 0) sel = -1;
+  }
+  cv.addEventListener("pointerup", (e) => endPress(e, false));
+  cv.addEventListener("pointercancel", (e) => endPress(e, true));
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ================= Arayüz =================
+  const screens = { menu: $("menuScreen"), help: $("helpScreen"), confirm: $("confirmScreen"), result: $("resultScreen") };
+  let ovStack = [];
+  function setOv(name) { ovStack = []; for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  function curOv() { for (const k in screens) if (!screens[k].classList.contains("hidden")) return k; return null; }
+  function openOv(name) { const c = curOv(); if (c && c !== name) ovStack.push(c); for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  function closeOv() { const prev = ovStack.pop() || null; for (const k in screens) screens[k].classList.toggle("hidden", k !== prev); }
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1700); }
+
+  let cfYes = null, cfNo = null;
+  function askConfirm(o) {
+    $("cfTitle").textContent = o.title; $("cfText").innerHTML = o.text; $("cfYes").textContent = o.yes; $("cfNo").textContent = o.no || "Vazgeç";
+    $("confirmCard").classList.toggle("flip", !!o.flip);
+    cfYes = o.onYes; cfNo = o.onNo || null; openOv("confirm");
+  }
+  $("cfYes").addEventListener("click", () => { const f = cfYes; cfYes = cfNo = null; closeOv(); sfx.click(); if (f) f(); });
+  $("cfNo").addEventListener("click", () => { const f = cfNo; cfYes = cfNo = null; closeOv(); sfx.click(); if (f) f(); });
+
+  const REASONS = {
+    line: (w) => `${NAMES[w]} üç taşını bir çizgiye dizdi.`,
+    blocked: (w) => `${NAMES[1 - w]} oyuncusunun yapacak hamlesi kalmadı.`,
+    repetition: () => "Aynı dizilim üçüncü kez oluştu.",
+    limit: () => `Hareket aşamasında ${MOVE_LIMIT} hamle doldu.`,
+    agreed: () => "Oyuncular beraberlikte anlaştı.",
+  };
+  function showResult() {
+    if (!game || !game.over || !series) return;
+    const g = game, w = g.winner, t = $("resTitle");
+    if (w === 2) { t.innerHTML = "Berabere 🤝"; }
+    else t.innerHTML = `<span class="c${w}">${NAMES[w]}</span> kazandı!`;
+    $("resReason").textContent = REASONS[g.reason] ? REASONS[g.reason](w) : "";
+    $("resScore").innerHTML = series.target > 1 || series.games > 1 ? `<span class="s0">${series.score[0]}</span> – <span class="s1">${series.score[1]}</span>` : "";
+    let txt = "";
+    if (series.target > 1) {
+      if (series.over) txt = `🏆 <b class="c${w}">${NAMES[w]}</b> seriyi kazandı! (${series.target} galibiyet)`;
+      else txt = `${series.target} galibiyete ilk ulaşan seriyi alır. Sıradaki oyuna <b class="c${(series.first + series.games) % 2}">${NAMES[(series.first + series.games) % 2]}</b> başlar.`;
+    } else txt = `Rövanşta <b class="c${1 - series.first}">${NAMES[1 - series.first]}</b> başlar.`;
+    if (series.draws) txt += `<br>${series.draws} berabere`;
+    $("resText").innerHTML = txt;
+    $("btnNext").textContent = series.over ? (series.target > 1 ? "Yeni seri" : "Rövanş") : "Sonraki oyun";
+    setOv("result");
+  }
+  function nextFromResult() { sfx.click(); if (series && !series.over) startGame(); else startSeries(); }
+
+  function showMenu() {
+    sel = -1; press = null; dragPos = null;
+    const inGame = !!(game && !game.over), inSeries = !!(series && !series.over && series.games > 0);
+    $("btnContinue").classList.toggle("hidden", !(inGame || inSeries));
+    $("btnStart").classList.toggle("secondary", inGame || inSeries);
+    $("btnStart").textContent = inGame || inSeries ? "Yeni seri" : "Başla";
+    $("btnContinue").textContent = inGame ? "Devam et" : "Seriye devam";
+    let info = "";
+    if (series && (series.games > 0 || inGame)) {
+      info = `${series.target > 1 ? `Seri (${series.target} galibiyet)` : "Skor"}: <b class="c0">Beyaz ${series.score[0]}</b> – <b class="c1">${series.score[1]} Kırmızı</b>`;
+      if (series.draws) info += ` · ${series.draws} berabere`;
+      if (series.over) info += " · bitti";
+    }
+    $("seriesInfo").innerHTML = info; $("seriesInfo").classList.toggle("hidden", !info);
+    $("totalInfo").textContent = total ? `Toplam tamamlanan oyun: ${total}` : "";
+    syncSettingsUI();
+    setOv("menu");
+  }
+  function syncSettingsUI() {
+    document.querySelectorAll("[data-target]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.target) === settings.target)));
+    document.querySelectorAll("[data-set]").forEach((b) => b.setAttribute("aria-pressed", String(!!settings[b.dataset.set])));
+    const active = (game && !game.over) || (series && !series.over && series.games > 0);
+    const r = series ? series.rules : null;
+    const differs = active && r && (r.diag !== settings.diag || r.free !== settings.free || r.centerBan !== settings.centerBan || series.target !== settings.target);
+    $("ruleNote").textContent = differs ? "Kural ve seri değişiklikleri yeni seride geçerli olur." : "";
+    $("ruleNote").classList.toggle("hidden", !differs);
+    applyFacing();
+    if (!game) bgDiag = null;
+  }
+  function applyFacing() { $("pl1").classList.toggle("flip", settings.facing); }
+
+  function pipsHTML(p) {
+    if (!series) return "";
+    let h = ""; for (let k = 0; k < series.target; k++) h += `<span class="pip${k < series.score[p] ? " on" : ""}"></span>`;
+    return h;
+  }
+  function statusFor(p) {
+    const g = game; if (!g) return "";
+    if (g.over) return g.winner === 2 ? "Berabere" : g.winner === p ? "Kazandın! 🎉" : "Kaybettin";
+    if (g.turn !== p) return "Rakibini bekle";
+    if (g.phase === "place") return g.rules.centerBan && g.ply === 0 ? "Sıra sende: taş koy (orta yasak)" : "Sıra sende: taş koy";
+    return g.rules.free ? "Sıra sende: taşını boş noktaya taşı" : "Sıra sende: taşını kaydır";
+  }
+  let lastHud = "";
+  function refresh() {
+    const g = game; applyFacing();
+    for (let p = 0; p < 2; p++) {
+      $("pl" + p).classList.toggle("on", !!g && !g.over && g.turn === p && mode === "play");
+      $("st" + p).textContent = statusFor(p);
+      $("pips" + p).innerHTML = pipsHTML(p);
+      const hand = g ? g.hand[p] : 3;
+      let tr = ""; for (let k = 0; k < 3; k++) tr += `<span class="ms ms${p}${k >= hand ? " used" : ""}"></span>`;
+      $("tray" + p).innerHTML = tr;
+      $("tray" + p).setAttribute("aria-label", `Elde ${hand} taş`);
+      $("tray" + p).style.visibility = g && g.phase === "move" ? "hidden" : "";
+      $("draw" + p).disabled = !g || g.over || mode !== "play" || g.ply < 2;
+    }
+    let hud = "";
+    if (g) {
+      hud = `<span class="gno"><b>Oyun ${gameNo}</b> · </span>` + (g.over ? "Bitti" : g.phase === "place" ? "Yerleştirme" : `Hareket ${g.movePly}/${MOVE_LIMIT}`);
+    }
+    if (hud !== lastHud) { $("hudPhase").innerHTML = hud; lastHud = hud; }
+    $("btnUndo").disabled = !g || g.over || mode !== "play" || !g.moves.length;
+    $("btnNew").disabled = !g || mode === "menu";
+  }
+
+  // düğmeler
+  $("btnUndo").addEventListener("click", () => undo());
+  $("btnNew").addEventListener("click", () => {
+    if (!game) return;
+    sfx.click();
+    if (game.over) { nextFromResult(); return; }
+    if (!game.moves.length) { restartGame(); return; }
+    askConfirm({ title: "Yeni oyun?", text: "Bu oyun baştan başlar; seri skoru değişmez.", yes: "Baştan başla", onYes: restartGame });
+  });
+  $("btnHelp").addEventListener("click", () => { sfx.click(); openOv("help"); });
+  $("btnMenuHelp").addEventListener("click", () => { sfx.click(); openOv("help"); });
+  $("btnHelpClose").addEventListener("click", () => { sfx.click(); closeOv(); });
+  $("btnMenu").addEventListener("click", () => { sfx.click(); showMenu(); });
+  $("btnMute").addEventListener("click", () => { setMute(!muted); sfx.click(); });
+  $("btnContinue").addEventListener("click", () => {
+    sfx.click(); ac();
+    if (game && !game.over) { mode = "play"; setOv(null); refresh(); }
+    else startGame();
+  });
+  $("btnStart").addEventListener("click", () => {
+    sfx.click(); ac();
+    const active = (game && !game.over && game.moves.length) || (series && !series.over && series.games > 0);
+    if (active) askConfirm({ title: "Yeni seri?", text: "Süren seri ve oyun silinir, skor sıfırlanır.", yes: "Yeni seri", onYes: () => { game = null; startSeries(); } });
+    else { game = null; startSeries(); }
+  });
+  $("btnNext").addEventListener("click", nextFromResult);
+  $("btnLook").addEventListener("click", () => { sfx.click(); setOv(null); toast("Sonuca dönmek için tahtaya dokun"); });
+  $("btnResMenu").addEventListener("click", () => { sfx.click(); showMenu(); });
+  document.querySelectorAll("[data-target]").forEach((b) => b.addEventListener("click", () => { settings.target = Number(b.dataset.target); saveSettings(); syncSettingsUI(); sfx.click(); }));
+  document.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.set; settings[k] = !settings[k]; saveSettings(); syncSettingsUI(); sfx.click();
+  }));
+  for (let p = 0; p < 2; p++) $("draw" + p).addEventListener("click", () => {
+    if (!game || game.over || mode !== "play") return;
+    sfx.click(); sel = -1;
+    const o = 1 - p;
+    askConfirm({
+      title: "Berabere teklifi", flip: settings.facing && o === 1,
+      text: `<b class="c${p}">${NAMES[p]}</b> berabere teklif ediyor.<br><b class="c${o}">${NAMES[o]}</b>, kabul ediyor musun?`,
+      yes: "Kabul et", no: "Reddet", onYes: acceptDraw, onNo: () => toast("Teklif reddedildi"),
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === "m") { setMute(!muted); return; }
+    const ov = curOv();
+    if (k === "escape") {
+      if (ov === "help" || ov === "confirm") { closeOv(); }
+      else if (ov === "menu") { if (game && !game.over) { mode = "play"; setOv(null); refresh(); } }
+      else showMenu();
+      return;
+    }
+    if (ov) return;
+    if (mode === "over" && (k === "enter" || k === " ")) { showResult(); e.preventDefault(); return; }
+    if (mode !== "play") return;
+    if (k === "u" || k === "backspace" || (k === "z" && (e.ctrlKey || e.metaKey))) { undo(); e.preventDefault(); return; }
+    if (/^[1-9]$/.test(k)) { ac(); tapPoint(Number(k) - 1); e.preventDefault(); }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { press = null; dragPos = null; } });
+
+  // ================= Boyut ve döngü =================
+  const mainEl = $("main"), landMQ = window.matchMedia("(min-aspect-ratio: 5/4)");
+  function resize() {
+    let w, h;
+    if (landMQ.matches) { mainEl.style.gridTemplateRows = ""; mainEl.style.alignContent = ""; w = cell.clientWidth; h = mainEl.clientHeight; }
+    else {
+      // dikey: paneller tahtaya yapışık, grup ortada
+      const gap = parseFloat(getComputedStyle(mainEl).rowGap) || 8;
+      w = mainEl.clientWidth; h = mainEl.clientHeight - $("pl0").offsetHeight - $("pl1").offsetHeight - 2 * gap;
+    }
+    const s = Math.max(120, Math.floor(Math.min(w, h, 680)));
+    if (!landMQ.matches) { mainEl.style.gridTemplateRows = `auto ${s}px auto`; mainEl.style.alignContent = "center"; }
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    if (s === S && dpr === DPR && bgCv) return;
+    S = s; DPR = dpr; M = S * 0.16; D = (S - 2 * M) / 2; R = D * 0.27;
+    cv.style.width = S + "px"; cv.style.height = S + "px";
+    cv.width = Math.round(S * DPR); cv.height = Math.round(S * DPR);
+    buildBoard(); buildSprites(); draw();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(mainEl);
+  window.addEventListener("resize", () => { resize(); resizeFx(); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+
+  let lastT = now();
+  function frame(t) {
+    const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
+    stepFx(dt); draw();
+    requestAnimationFrame(frame);
+  }
+
+  setMute(muted); resizeFx(); applyFacing(); refresh(); resize(); showMenu();
+  requestAnimationFrame(frame);
+
+  if (location.hash === "#dbg") window.__dbg = {
+    adjacency, winLines, newGame, legalMoves, applyMove, replay, isLegal, destsFrom, posKey, normRules, MOVE_LIMIT, validSeries,
+    tapPoint, doMove, undo, acceptDraw, startSeries, startGame, restartGame, showMenu, showResult, refresh, resize, draw, curOv, setOv,
+    loadSettings, saveState, saveSeries,
+    get game() { return game; }, set game(v) { game = v; }, get series() { return series; }, set series(v) { series = v; },
+    get settings() { return settings; }, set settings(v) { settings = v; }, get total() { return total; }, get sel() { return sel; },
+    get mode() { return mode; }, get gameNo() { return gameNo; }, get geom() { return { S, M, D, R }; }, ptXY,
+  };
+})();
+</script>
+</body>
+</html>

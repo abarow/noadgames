@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140f24">
+  <title>Taş Avcısı</title>
+  <meta name="description" content="Değerli taşları kaydırıp üçle. 4&#x27;lü ok taşı, L/T bomba, 5&#x27;li gökkuşağı yıldızı yapar. 30 bölümde taş topla, buzları kır.">
+  <link rel="canonical" href="https://abarow.com/noadgames/tas-avcisi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Taş Avcısı · Mini Oyunlar">
+  <meta property="og:description" content="Değerli taşları kaydırıp üçle. 4&#x27;lü ok taşı, L/T bomba, 5&#x27;li gökkuşağı yıldızı yapar. 30 bölümde taş topla, buzları kır.">
+  <meta property="og:url" content="https://abarow.com/noadgames/tas-avcisi/">
+  <style>
+    :root { --bg:#140f24; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#f2f2f5; --muted:#aea6c8; --accent:#f472b6; --accent-hover:#f9a8d4; --gold:#ffc542; --s:1; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; background:radial-gradient(ellipse at top,#2b1d4a 0%,var(--bg) 60%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; overscroll-behavior:none; }
+    #app { display:flex; flex-direction:column; gap:8px; }
+    .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; height:44px; }
+    .stats { display:flex; gap:12px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; transition:background .15s; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn:focus-visible, .btn:focus-visible, .lv:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stage { position:relative; border-radius:14px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.6); margin:0 auto; }
+    canvas { display:block; touch-action:none; }
+    .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(12px * var(--s)); padding:16px; text-align:center; background:rgba(16,11,30,.82); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); font-size:max(12px, calc(15px * var(--s))); overflow:auto; animation:fade .2s ease-out; touch-action:pan-y; }
+    .overlay.hidden { display:none; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .title { margin:0; font-size:max(26px, calc(38px * var(--s))); font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); } .title .accent2 { color:#7dd3fc; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; max-width:310px; text-align:left; }
+    .help strong { color:var(--text); font-weight:600; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:700; font-size:1.1em; color:#3b0a24; background:var(--accent); cursor:pointer; box-shadow:0 4px 16px rgba(244,114,182,.35); transition:background .15s, transform .1s; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn:active { transform:scale(.97); }
+    .btn.secondary { background:transparent; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.25); font-weight:600; font-size:1em; }
+    .hint { color:var(--muted); font-size:.85em; margin:0; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .stars { font-size:max(34px, calc(46px * var(--s))); letter-spacing:.08em; line-height:1; }
+    .stars .on { color:var(--gold); text-shadow:0 0 14px rgba(255,197,66,.6); } .stars .off { color:rgba(255,255,255,.18); }
+    .big { font-size:max(28px, calc(40px * var(--s))); font-weight:800; font-variant-numeric:tabular-nums; }
+    .label { color:var(--muted); font-size:.85em; text-transform:uppercase; letter-spacing:.12em; }
+    .levels { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; width:100%; max-width:320px; }
+    .lv { aspect-ratio:1; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); font:inherit; font-weight:800; font-size:1.05em; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; }
+    .lv:hover:not(:disabled) { background:rgba(244,114,182,.18); }
+    .lv small { font-size:.62em; color:var(--gold); letter-spacing:.05em; font-weight:700; }
+    .lv:disabled { opacity:.35; cursor:default; }
+    .lv.cur { border-color:var(--accent); box-shadow:0 0 0 2px rgba(244,114,182,.35); }
+    .legend { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; color:var(--muted); font-size:.85em; }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+<style id="side-hud">/* Yatay telefon: bilgi çubuğu solda */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.side-hud-ok #app { flex-direction: row !important; align-items: center; gap: 12px; width: auto !important; }
+  body.side-hud-ok .hud { flex-direction: column; height: auto; justify-content: center; align-items: stretch; gap: 12px; max-width: 150px; }
+  body.side-hud-ok .hud .stats { flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+  body.side-hud-ok .hud .actions { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; justify-content: start; }
+  body.side-hud-ok .rotate-hint { display: none !important; }
+}
+</style>
+<script>
+  window.__side = () => document.body.classList.contains("side-hud-ok") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  window.__sideW = (hud) => (window.__side() ? hud.offsetWidth + 14 : 0);
+  window.__sideH = (hud, extra) => (window.__side() ? 20 : hud.offsetHeight + extra);
+</script>
+</head>
+<body class="side-hud-ok">
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Bölüm <b id="hudLevel">1</b></span>
+      <span>Puan <b id="hudScore">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnLevels" title="Bölümler" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn" id="btnRestart" title="Bölümü yeniden başlat" aria-label="Bölümü yeniden başlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="overlay" id="menuScreen">
+      <h1 class="title"><span class="accent">Taş</span> <span class="accent2">Avcısı</span></h1>
+      <ul class="help">
+        <li>Yan yana iki taşı <strong>kaydırarak yer değiştir</strong>. Aynı renkten <strong>3 ya da daha fazlasını</strong> sıraya diz.</li>
+        <li><strong>4'lü</strong>: satırı/sütunu temizleyen ok taşı · <strong>L / T</strong>: bomba · <strong>5'li</strong>: gökkuşağı yıldızı (bir rengi tamamen siler).</li>
+        <li>Hamlelerin bitmeden <strong>bölüm hedeflerini</strong> tamamla: taş topla, buzları kır, puana ulaş.</li>
+      </ul>
+      <div class="row"><button class="btn" id="btnPlay">Oyna</button><button class="btn secondary" id="btnLevels2">Bölümler</button></div>
+    </div>
+    <div class="overlay hidden" id="levelsScreen">
+      <h2 class="title">Bölümler</h2>
+      <p class="hint" id="starTotal"></p>
+      <div class="levels" id="levels"></div>
+      <button class="btn secondary" id="btnCloseLevels">Kapat</button>
+    </div>
+    <div class="overlay hidden" id="winScreen">
+      <h2 class="title"><span class="accent2" id="winTitle">Bölüm tamam!</span></h2>
+      <div class="stars" id="winStars"></div>
+      <div><div class="label">Puan</div><div class="big" id="winScore">0</div></div>
+      <p class="hint" id="winBonus"></p>
+      <div class="row"><button class="btn" id="btnNext">Sonraki bölüm</button><button class="btn secondary" id="btnReplay">Tekrar</button></div>
+    </div>
+    <div class="overlay hidden" id="loseScreen">
+      <h2 class="title" style="color:#fb7185">Hamleler bitti</h2>
+      <p class="hint" id="loseInfo"></p>
+      <div class="row"><button class="btn" id="btnRetry">Tekrar dene</button><button class="btn secondary" id="btnLevels3">Bölümler</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const N = 8, W = 360, H = 468, CELL = 43, BX = (W - CELL * N) / 2, BY = 112;
+  const STORE_STARS = "tas.stars", STORE_BEST = "tas.best", STORE_MUTED = "tas.muted", STORE_LAST = "tas.last";
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const screens = { menu: $("menuScreen"), levels: $("levelsScreen"), win: $("winScreen"), lose: $("loseScreen") };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
+
+  // ---------- Taş görünümleri (renk + şekil) ----------
+  const GEMS = [
+    { name: "Yakut", c1: "#ff5a6e", c2: "#b4123a", shape: "round" },
+    { name: "Kehribar", c1: "#ffad42", c2: "#c25a00", shape: "square" },
+    { name: "Topaz", c1: "#ffe45c", c2: "#c69a00", shape: "tri" },
+    { name: "Zümrüt", c1: "#4ade80", c2: "#11803d", shape: "oct" },
+    { name: "Safir", c1: "#5aa9ff", c2: "#1d4fb8", shape: "diamond" },
+    { name: "Ametist", c1: "#c084fc", c2: "#6b21a8", shape: "pent" },
+  ];
+
+  // ---------- Bölümler ----------
+  const L = (m, c, g, ice, ice2, holes) => ({ m, c, g, ice: ice || null, ice2: !!ice2, holes: holes || null });
+  const LEVELS = [
+    L(20, 5, [["col", 0, 12], ["col", 3, 12]]),
+    L(20, 5, [["col", 4, 18], ["col", 1, 18]]),
+    L(18, 5, [["score", 3000]]),
+    L(22, 5, [["ice"]], "center"),
+    L(22, 5, [["col", 2, 20], ["ice"]], "rows2"),
+    L(24, 6, [["col", 0, 15], ["col", 5, 15]], null, false, "corners"),
+    L(26, 5, [["ice"]], "border"),
+    L(24, 6, [["col", 1, 18], ["col", 3, 18], ["col", 4, 18]]),
+    L(22, 5, [["ice"]], "x", false, "notches"),
+    L(28, 6, [["score", 4500], ["ice"]], "center", true),
+    L(24, 5, [["ice"]], "checker"),
+    L(24, 6, [["col", 2, 18], ["col", 5, 18]], null, false, "plus"),
+    L(30, 6, [["ice"]], "diamond", true),
+    L(24, 5, [["col", 0, 25], ["col", 1, 25], ["ice"]], "rows2"),
+    L(26, 6, [["score", 5500]], null, false, "corners"),
+    L(30, 6, [["ice"]], "center", true, "corners"),
+    L(26, 6, [["col", 3, 20], ["col", 4, 20], ["col", 5, 20]]),
+    L(28, 6, [["ice"]], "x", false, "corners"),
+    L(32, 6, [["col", 0, 16], ["ice"]], "checker", false, "notches"),
+    L(38, 6, [["ice"]], "full"),
+    L(28, 6, [["col", 1, 22], ["col", 2, 22]], null, false, "plus"),
+    L(30, 6, [["ice"]], "center", true, "notches"),
+    L(32, 6, [["score", 6000], ["col", 4, 18]]),
+    L(32, 6, [["ice"]], "diamond", true, "corners"),
+    L(30, 6, [["col", 0, 20], ["col", 3, 20], ["ice"]], "diamond"),
+    L(40, 6, [["ice"]], "checker", true),
+    L(28, 6, [["col", 5, 26], ["col", 2, 26]], null, false, "corners"),
+    L(38, 6, [["ice"], ["col", 3, 20]], "full"),
+    L(32, 6, [["score", 7500], ["ice"]], "x", false, "plus"),
+    L(32, 6, [["col", 0, 24], ["col", 1, 24], ["col", 4, 24], ["ice"]], "rows2", true),
+  ];
+  const ICE = {
+    center: (r, c) => r >= 2 && r <= 5 && c >= 2 && c <= 5,
+    rows2: (r) => r === 3 || r === 4,
+    border: (r, c) => r === 0 || r === 7 || c === 0 || c === 7,
+    x: (r, c) => r === c || r + c === 7,
+    checker: (r, c) => (r + c) % 2 === 0,
+    diamond: (r, c) => Math.abs(r - 3.5) + Math.abs(c - 3.5) <= 3,
+    full: () => true,
+  };
+  const HOLES = {
+    corners: (r, c) => (r === 0 || r === 7) && (c === 0 || c === 7) || (r === 0 && (c === 1 || c === 6)) || (r === 7 && (c === 1 || c === 6)) || (c === 0 && (r === 1 || r === 6)) || (c === 7 && (r === 1 || r === 6)),
+    notches: (r, c) => (r === 3 || r === 4) && (c === 0 || c === 7),
+    plus: (r, c) => (r === 3 || r === 4) && (c === 3 || c === 4),
+  };
+
+  // ---------- Durum ----------
+  let stars = []; try { stars = JSON.parse(load(STORE_STARS) || "[]"); } catch { stars = []; }
+  let levelIdx = Math.min(LEVELS.length - 1, parseInt(load(STORE_LAST), 10) || 0);
+  let lv, grid, hole, ice, moves, score, goals, busy, sel, hintMove, idleT, combo, ended, shakeT = 0, textBoost = 1, banner = null;
+  let dying = [], particles = [], popups = [];
+  let gid = 0;
+
+  function totalStars() { return stars.reduce((a, b) => a + (b || 0), 0); }
+  function unlocked(i) { return i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0; }
+
+  function newGem(t, sp) { return { id: gid++, t, sp: sp || null, x: 0, y: 0, vy: 0, scale: 1, flash: 0 }; }
+  function cellOk(r, c) { return r >= 0 && r < N && c >= 0 && c < N && !hole[r][c]; }
+  function typeAt(r, c) { const g = cellOk(r, c) && grid[r][c]; return g && g.sp !== "star" ? g.t : -1; }
+
+  function startLevel(i) {
+    levelIdx = i; save(STORE_LAST, i);
+    lv = LEVELS[i];
+    hole = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => !!(lv.holes && HOLES[lv.holes](r, c))));
+    ice = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => (!hole[r][c] && lv.ice && ICE[lv.ice](r, c)) ? (lv.ice2 ? 2 : 1) : 0));
+    goals = lv.g.map(([k, a, b]) => k === "col" ? { k, t: a, n: b } : k === "ice" ? { k, n: 0 } : { k, n: a });
+    moves = lv.m; score = 0; busy = false; sel = null; dying = []; particles = []; popups = []; hintMove = null; idleT = 0; ended = false; combo = 0;
+    fillBoard();
+    syncIce(); updateHud();
+    banner = { text: `Bölüm ${i + 1}`, life: 1.4 };
+    showScreen(null);
+  }
+  function syncIce() { const g = goals.find((q) => q.k === "ice"); if (g) { let n = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) n += ice[r][c]; g.n = n; } }
+  function fillBoard() {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      grid = Array.from({ length: N }, () => Array(N).fill(null));
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (hole[r][c]) continue;
+        let t, guard = 0;
+        do { t = Math.floor(Math.random() * lv.c); guard++; }
+        while (guard < 30 && ((typeAt(r, c - 1) === t && typeAt(r, c - 2) === t) || (typeAt(r - 1, c) === t && typeAt(r - 2, c) === t)));
+        const g = newGem(t); g.x = c; g.y = r - N - 1 - (N - r) * 0.3; grid[r][c] = g;
+      }
+      if (findMove()) break;
+    }
+  }
+
+  // ---------- Eşleşme mantığı ----------
+  function findRuns() {
+    const runs = [];
+    for (let r = 0; r < N; r++) {
+      let c = 0;
+      while (c < N) { const t = typeAt(r, c); let e = c + 1; if (t >= 0) while (e < N && typeAt(r, e) === t) e++; if (t >= 0 && e - c >= 3) { const cells = []; for (let k = c; k < e; k++) cells.push([r, k]); runs.push({ dir: "h", cells }); } c = e; }
+    }
+    for (let c = 0; c < N; c++) {
+      let r = 0;
+      while (r < N) { const t = typeAt(r, c); let e = r + 1; if (t >= 0) while (e < N && typeAt(e, c) === t) e++; if (t >= 0 && e - r >= 3) { const cells = []; for (let k = r; k < e; k++) cells.push([k, c]); runs.push({ dir: "v", cells }); } r = e; }
+    }
+    return runs;
+  }
+  function swapCells(a, b) { const t = grid[a[0]][a[1]]; grid[a[0]][a[1]] = grid[b[0]][b[1]]; grid[b[0]][b[1]] = t; }
+  function findMove() {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (!cellOk(r, c)) continue;
+      for (const [dr, dc] of [[0, 1], [1, 0]]) {
+        const r2 = r + dr, c2 = c + dc; if (!cellOk(r2, c2)) continue;
+        const a = grid[r][c], b = grid[r2][c2];
+        if (a.sp === "star" || b.sp === "star") return [[r, c], [r2, c2]];
+        swapCells([r, c], [r2, c2]);
+        const ok = matchAt(r, c) || matchAt(r2, c2);
+        swapCells([r, c], [r2, c2]);
+        if (ok) return [[r, c], [r2, c2]];
+      }
+    }
+    return null;
+  }
+  function matchAt(r, c) {
+    const t = typeAt(r, c); if (t < 0) return false;
+    let h = 1, k = c - 1; while (typeAt(r, k) === t) { h++; k--; } k = c + 1; while (typeAt(r, k) === t) { h++; k++; }
+    if (h >= 3) return true;
+    let v = 1; k = r - 1; while (typeAt(k, c) === t) { v++; k--; } k = r + 1; while (typeAt(k, c) === t) { v++; k++; }
+    return v >= 3;
+  }
+
+  // ---------- Animasyon yardımcıları ----------
+  let waiters = [];
+  function wait(sec) { return new Promise((res) => waiters.push({ t: reducedMotion ? Math.min(sec, 0.05) : sec, res })); }
+  function settled() {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const g = grid[r][c]; if (g && (Math.abs(g.x - c) > 0.01 || Math.abs(g.y - r) > 0.01)) return false; }
+    return true;
+  }
+  function waitSettle() { return new Promise((res) => { const chk = () => (settled() ? res() : requestAnimationFrame(chk)); chk(); }); }
+  let fastMode = false;   // test için anında yerleşim
+
+  // ---------- Hamle ----------
+  async function trySwap(a, b) {
+    if (busy || ended || moves <= 0) return;
+    if (!cellOk(a[0], a[1]) || !cellOk(b[0], b[1])) return;
+    busy = true; sel = null; hintMove = null; idleT = 0; combo = 0;
+    const ga = grid[a[0]][a[1]], gb = grid[b[0]][b[1]];
+    swapCells(a, b); sfx.swap();
+    await waitSettleOrFast();
+    if (ga.sp === "star" || gb.sp === "star") {
+      moves--; updateHud();
+      await starSwap(ga, gb, a, b);
+      await resolve(null);
+    } else if (findRuns().length) {
+      moves--; updateHud();
+      await resolve([a, b]);
+    } else {
+      sfx.bad(); swapCells(a, b); await waitSettleOrFast();
+    }
+    busy = false;
+    checkEnd();
+  }
+  async function waitSettleOrFast() { if (fastMode) { snapAll(); return; } await waitSettle(); }
+  function snapAll() { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const g = grid[r][c]; if (g) { g.x = c; g.y = r; g.vy = 0; } } }
+  async function starSwap(ga, gb, a, b) {
+    const set = new Set();
+    if (ga.sp === "star" && gb.sp === "star") { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (cellOk(r, c)) set.add(r * N + c); }
+    else {
+      const other = ga.sp === "star" ? gb : ga, starCell = ga.sp === "star" ? b : a;
+      set.add(starCell[0] * N + starCell[1]);
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const g = cellOk(r, c) && grid[r][c]; if (g && g.sp !== "star" && g.t === other.t) { set.add(r * N + c); if (other.sp && !g.sp && Math.random() < 0.5) g.sp = other.sp === "bomb" ? "bomb" : Math.random() < 0.5 ? "h" : "v"; } }
+    }
+    sfx.star(); flashBoard(0.4);
+    await clearSet(set, new Map(), 1);
+    await gravity();
+  }
+  async function resolve(swapped) {
+    let chain = 0;
+    for (;;) {
+      const runs = findRuns();
+      if (!runs.length) break;
+      chain++; combo = chain;
+      const { set, creates } = planClear(runs, chain === 1 ? swapped : null);
+      await clearSet(set, creates, chain);
+      await gravity();
+      if (chain >= 3) popup(chain >= 5 ? "Muhteşem!" : chain >= 4 ? "Harika!" : "Süper!", "#fde68a", W / 2, BY + CELL * 4);
+    }
+    if (!ended && !goalsDone() && !findMove()) await shuffle();
+  }
+  function planClear(runs, swapped) {
+    const set = new Set(), creates = new Map(), countH = new Map(), countV = new Map();
+    for (const run of runs) for (const [r, c] of run.cells) { set.add(r * N + c); (run.dir === "h" ? countH : countV).set(r * N + c, run); }
+    const used = new Set();
+    // Yıldız: 5+ sıra
+    for (const run of runs) {
+      if (run.cells.length >= 5) { const pos = pickPos(run, swapped); creates.set(pos, { sp: "star", t: -1 }); run.cells.forEach(([r, c]) => used.add(r * N + c)); }
+    }
+    // Bomba: yatay ve dikey kesişimi
+    for (const [k, runH] of countH) {
+      if (countV.has(k) && !creates.has(k) && !used.has(k)) { const g = grid[Math.floor(k / N)][k % N]; creates.set(k, { sp: "bomb", t: g.t }); runH.cells.concat(countV.get(k).cells).forEach(([r, c]) => used.add(r * N + c)); }
+    }
+    // Ok taşı: 4'lü
+    for (const run of runs) {
+      if (run.cells.length === 4 && !run.cells.some(([r, c]) => used.has(r * N + c))) { const pos = pickPos(run, swapped); const g = grid[Math.floor(pos / N)][pos % N]; creates.set(pos, { sp: run.dir === "h" ? "v" : "h", t: g.t }); }
+    }
+    return { set, creates };
+  }
+  function pickPos(run, swapped) {
+    if (swapped) for (const [r, c] of swapped) if (run.cells.some(([rr, cc]) => rr === r && cc === c)) return r * N + c;
+    const [r, c] = run.cells[Math.floor((run.cells.length - 1) / 2)]; return r * N + c;
+  }
+  async function clearSet(set, creates, chain) {
+    // Özel taşları zincirleme etkinleştir
+    const queue = [...set], done = new Set(), lines = [];
+    while (queue.length) {
+      const k = queue.pop(); if (done.has(k)) continue; done.add(k); set.add(k);
+      const r = Math.floor(k / N), c = k % N, g = grid[r][c];
+      if (!g || !g.sp || creates.has(k) && !g.sp) continue;
+      if (creates.has(k) && !g.sp) continue;
+      const add = (rr, cc) => { if (cellOk(rr, cc)) queue.push(rr * N + cc); };
+      if (g.sp === "h") { for (let cc = 0; cc < N; cc++) add(r, cc); lines.push({ dir: "h", r, c, life: 0.35 }); sfx.line(); }
+      else if (g.sp === "v") { for (let rr = 0; rr < N; rr++) add(rr, c); lines.push({ dir: "v", r, c, life: 0.35 }); sfx.line(); }
+      else if (g.sp === "bomb") { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc); ringFx(r, c); sfx.bomb(); }
+      else if (g.sp === "star") {
+        const cnt = new Array(6).fill(0); for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) { const q = cellOk(rr, cc) && grid[rr][cc]; if (q && q.sp !== "star") cnt[q.t]++; }
+        const t = cnt.indexOf(Math.max(...cnt));
+        for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) { const q = cellOk(rr, cc) && grid[rr][cc]; if (q && q.t === t) add(rr, cc); }
+        sfx.star();
+      }
+    }
+    lineFx.push(...lines);
+    let n = 0;
+    for (const k of set) {
+      const r = Math.floor(k / N), c = k % N, g = grid[r][c];
+      if (!g) continue;
+      if (creates.has(k) && !(g.sp && done.has(k) && g.sp !== null && false)) {
+        const cr = creates.get(k);
+        // Oluşan özel taş yerinde kalır
+        if (!g.sp) { collect(g, r, c, false); g.sp = cr.sp; if (cr.sp === "star") g.t = -1; g.flash = 1; continue; }
+      }
+      collect(g, r, c, true);
+      grid[r][c] = null; dying.push({ g, x: c, y: r, life: 0.22 });
+      n++;
+    }
+    score += n * 20 * chain + creates.size * 60; updateHud();
+    if (n) { sfx.match(chain); if (n >= 8) shakeT = reducedMotion ? 0 : 0.18; }
+    if (!fastMode) await wait(0.2);
+  }
+  function collect(g, r, c, removing) {
+    // Hedef sayacı ve buz
+    if (g.t >= 0) for (const q of goals) if (q.k === "col" && q.t === g.t && q.n > 0) q.n--;
+    if (ice[r][c] > 0) { ice[r][c]--; burstAt(c, r, 8, ["#e0f2fe", "#7dd3fc", "#fff"], 70); syncIce(); }
+    if (removing && !fastMode) burstAt(c, r, 6, [GEMS[g.t] ? GEMS[g.t].c1 : "#fff", "#fff"], 90);
+  }
+  async function gravity() {
+    for (let c = 0; c < N; c++) {
+      const slots = []; for (let r = N - 1; r >= 0; r--) if (!hole[r][c]) slots.push(r);
+      const gems = []; for (const r of slots) if (grid[r][c]) gems.push(grid[r][c]);
+      let i = 0;
+      for (; i < gems.length; i++) grid[slots[i]][c] = gems[i];
+      let spawnY = -1;
+      for (; i < slots.length; i++) { const g = newGem(Math.floor(Math.random() * lv.c)); g.x = c; g.y = spawnY--; grid[slots[i]][c] = g; }
+    }
+    await waitSettleOrFast();
+  }
+  async function shuffle() {
+    popup("Karıştırılıyor…", "#7dd3fc", W / 2, BY + CELL * 4);
+    for (let tries = 0; tries < 100; tries++) {
+      const all = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (cellOk(r, c)) all.push(grid[r][c]);
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      let k = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (cellOk(r, c)) grid[r][c] = all[k++];
+      if (!findRuns().length && findMove()) break;
+    }
+    if (!fastMode) await wait(0.15);
+    await waitSettleOrFast();
+  }
+  function goalsDone() { return goals.every((q) => q.k === "score" ? score >= q.n : q.n <= 0); }
+  function checkEnd() {
+    if (ended) return;
+    if (goalsDone()) { ended = true; win(); }
+    else if (moves <= 0) { ended = true; lose(); }
+  }
+  function win() {
+    const left = moves, bonus = left * 150;
+    score += bonus; updateHud();
+    const frac = left / lv.m, st = frac >= 0.3 ? 3 : frac >= 0.12 ? 2 : 1;
+    const prev = stars[levelIdx] || 0;
+    if (st > prev) { stars[levelIdx] = st; save(STORE_STARS, JSON.stringify(stars)); save(STORE_BEST, totalStars()); }
+    sfx.win();
+    $("winTitle").textContent = levelIdx === LEVELS.length - 1 ? "Bütün bölümler bitti!" : `Bölüm ${levelIdx + 1} tamam!`;
+    $("winStars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < st ? "on" : "off"}">★</span>`).join("");
+    $("winScore").textContent = score;
+    $("winBonus").textContent = left ? `Kalan ${left} hamle: +${bonus} bonus` : "Son hamlede!";
+    $("btnNext").style.display = levelIdx < LEVELS.length - 1 ? "" : "none";
+    setTimeout(() => showScreen("win"), fastMode ? 0 : 600);
+  }
+  function lose() {
+    sfx.lose();
+    const left = goals.filter((q) => !(q.k === "score" ? score >= q.n : q.n <= 0)).map(goalText).join(", ");
+    $("loseInfo").textContent = "Kalan hedef: " + left;
+    setTimeout(() => showScreen("lose"), fastMode ? 0 : 500);
+  }
+  function goalText(q) { return q.k === "col" ? `${q.n} ${GEMS[q.t].name}` : q.k === "ice" ? `${q.n} buz` : `${Math.max(0, q.n - score)} puan`; }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(freq, dur, { type = "sine", vol = 0.05, delay = 0, slideTo = 0 } = {}) {
+    if (muted || !audioCtx || fastMode) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+  const sfx = {
+    swap: () => tone(420, 0.07, { type: "triangle", vol: 0.04, slideTo: 520 }),
+    bad: () => tone(200, 0.15, { type: "square", vol: 0.03, slideTo: 150 }),
+    match: (ch) => { const f = SCALE[Math.min(SCALE.length - 1, ch - 1)]; tone(f, 0.14, { type: "triangle", vol: 0.06 }); tone(f * 1.5, 0.12, { type: "sine", vol: 0.03, delay: 0.04 }); },
+    line: () => tone(900, 0.25, { type: "sawtooth", vol: 0.03, slideTo: 300 }),
+    bomb: () => tone(130, 0.35, { type: "sawtooth", vol: 0.06, slideTo: 40 }),
+    star: () => { for (let i = 0; i < 5; i++) tone(SCALE[i + 2], 0.12, { type: "triangle", vol: 0.04, delay: i * 0.05 }); },
+    win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, { type: "triangle", vol: 0.06, delay: i * 0.1 })); },
+    lose: () => { tone(392, 0.25, { type: "triangle", vol: 0.05 }); tone(311, 0.35, { type: "triangle", vol: 0.05, delay: 0.2 }); },
+    select: () => tone(700, 0.04, { type: "sine", vol: 0.03 }),
+  };
+  function setMuted(m) { muted = m; save(STORE_MUTED, m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Arayüz ----------
+  function showScreen(n) { for (const k in screens) screens[k].classList.toggle("hidden", k !== n); }
+  function updateHud() { $("hudLevel").textContent = levelIdx + 1; $("hudScore").textContent = score; }
+  function openLevels() {
+    const box = $("levels"); box.innerHTML = "";
+    LEVELS.forEach((_, i) => {
+      const b = document.createElement("button"); b.className = "lv" + (i === levelIdx ? " cur" : "");
+      const s = stars[i] || 0; b.disabled = !unlocked(i);
+      b.innerHTML = `${i + 1}<small>${s ? "★".repeat(s) : b.disabled ? "🔒" : "&nbsp;"}</small>`;
+      b.setAttribute("aria-label", `Bölüm ${i + 1}${s ? `, ${s} yıldız` : ""}`);
+      b.addEventListener("click", () => { ensureAudio(); startLevel(i); });
+      box.appendChild(b);
+    });
+    $("starTotal").textContent = `Toplam ★ ${totalStars()} / ${LEVELS.length * 3}`;
+    showScreen("levels");
+  }
+  $("btnPlay").addEventListener("click", () => { ensureAudio(); let i = levelIdx; if (!unlocked(i)) i = 0; startLevel(i); });
+  $("btnLevels").addEventListener("click", (e) => { e.currentTarget.blur(); if (!busy) openLevels(); });
+  $("btnLevels2").addEventListener("click", openLevels);
+  $("btnLevels3").addEventListener("click", openLevels);
+  $("btnCloseLevels").addEventListener("click", () => showScreen(lv ? null : "menu"));
+  $("btnRestart").addEventListener("click", (e) => { e.currentTarget.blur(); if (!busy && lv) startLevel(levelIdx); });
+  $("btnNext").addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, levelIdx + 1)));
+  $("btnReplay").addEventListener("click", () => startLevel(levelIdx));
+  $("btnRetry").addEventListener("click", () => startLevel(levelIdx));
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); });
+  window.addEventListener("keydown", (e) => { if ((e.code || e.key) === "KeyM") setMuted(!muted); });
+
+  // ---------- Girdi ----------
+  function cellFrom(clientX, clientY) {
+    const r = canvas.getBoundingClientRect(), x = (clientX - r.left) / r.width * W, y = (clientY - r.top) / r.height * H;
+    const c = Math.floor((x - BX) / CELL), rr = Math.floor((y - BY) / CELL);
+    return { r: rr, c, fx: (x - BX) / CELL, fy: (y - BY) / CELL };
+  }
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!lv || busy || ended) return;
+    e.preventDefault(); ensureAudio();
+    const p = cellFrom(e.clientX, e.clientY);
+    if (!cellOk(p.r, p.c)) { sel = null; return; }
+    idleT = 0; hintMove = null;
+    if (sel && Math.abs(sel[0] - p.r) + Math.abs(sel[1] - p.c) === 1) { const a = sel; sel = null; trySwap(a, [p.r, p.c]); return; }
+    drag = { id: e.pointerId, r: p.r, c: p.c, fx: p.fx, fy: p.fy, moved: false };
+    sel = [p.r, p.c]; sfx.select();
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag || drag.id !== e.pointerId || drag.moved) return;
+    const p = cellFrom(e.clientX, e.clientY), dx = p.fx - drag.fx, dy = p.fy - drag.fy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 0.38) return;
+    drag.moved = true;
+    const t = Math.abs(dx) > Math.abs(dy) ? [drag.r, drag.c + Math.sign(dx)] : [drag.r + Math.sign(dy), drag.c];
+    sel = null; trySwap([drag.r, drag.c], t);
+  });
+  const endDrag = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
+  canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ---------- Efektler ----------
+  let lineFx = [], ringFxs = [], boardFlash = 0;
+  function flashBoard(v) { boardFlash = v; }
+  function ringFx(r, c) { ringFxs.push({ x: BX + (c + 0.5) * CELL, y: BY + (r + 0.5) * CELL, life: 0.4 }); }
+  function burstAt(c, r, n, colors, spd) {
+    const x = BX + (c + 0.5) * CELL, y = BY + (r + 0.5) * CELL;
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = Math.random() * spd; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: rand(0.3, 0.6), max: 0.6, color: colors[i % colors.length], size: rand(2, 4) }); }
+  }
+  function popup(text, color, x, y) { popups.push({ text, color, x, y, life: 1 }); }
+
+  function update(dt) {
+    for (let i = waiters.length - 1; i >= 0; i--) { waiters[i].t -= dt; if (waiters[i].t <= 0) { const w = waiters.splice(i, 1)[0]; w.res(); } }
+    if (grid) for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const g = grid[r][c]; if (!g) continue;
+      // Yatay kayma: sabit hız; dikey düşme: yerçekimi
+      const dx = c - g.x; g.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 9);
+      if (g.y < r) { g.vy = Math.min(g.vy + 60 * dt, 22); g.y = Math.min(r, g.y + g.vy * dt); if (g.y >= r) g.vy = 0; }
+      else if (g.y > r) { g.y = Math.max(r, g.y - dt * 9); }
+      if (g.flash > 0) g.flash -= dt * 2;
+    }
+    for (let i = dying.length - 1; i >= 0; i--) { dying[i].life -= dt; if (dying[i].life <= 0) dying.splice(i, 1); }
+    for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; q.life -= dt; if (q.life <= 0) particles.splice(i, 1); }
+    for (let i = popups.length - 1; i >= 0; i--) { const q = popups[i]; q.y -= 30 * dt; q.life -= dt; if (q.life <= 0) popups.splice(i, 1); }
+    for (let i = lineFx.length - 1; i >= 0; i--) { lineFx[i].life -= dt; if (lineFx[i].life <= 0) lineFx.splice(i, 1); }
+    for (let i = ringFxs.length - 1; i >= 0; i--) { ringFxs[i].life -= dt; if (ringFxs[i].life <= 0) ringFxs.splice(i, 1); }
+    if (boardFlash > 0) boardFlash -= dt;
+    if (shakeT > 0) shakeT -= dt;
+    if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+    if (lv && !busy && !ended) { idleT += dt; if (idleT > 6 && !hintMove) hintMove = findMove(); }
+  }
+
+  // ---------- Çizim ----------
+  function gemPath(shape, r) {
+    ctx.beginPath();
+    const poly = (n, rot, rr) => { for (let i = 0; i < n; i++) { const a = rot + (i / n) * TAU; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); };
+    if (shape === "round") ctx.arc(0, 0, r * 0.92, 0, TAU);
+    else if (shape === "square") { const s = r * 0.82; if (ctx.roundRect) ctx.roundRect(-s, -s, s * 2, s * 2, r * 0.25); else ctx.rect(-s, -s, s * 2, s * 2); }
+    else if (shape === "tri") { ctx.moveTo(0, -r); ctx.lineTo(r * 0.98, r * 0.78); ctx.lineTo(-r * 0.98, r * 0.78); ctx.closePath(); }
+    else if (shape === "oct") poly(8, Math.PI / 8, r * 0.95);
+    else if (shape === "diamond") { ctx.moveTo(0, -r); ctx.lineTo(r * 0.8, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.8, 0); ctx.closePath(); }
+    else poly(5, -Math.PI / 2, r * 0.98);
+  }
+  function drawGem(g, px, py, scale) {
+    const r = CELL * 0.4 * scale;
+    ctx.save(); ctx.translate(px, py);
+    if (g.sp === "star") {
+      // Gökkuşağı yıldızı
+      const t = performance.now() / 600;
+      ctx.rotate(t * 0.5);
+      const grd = ctx.createConicGradient ? ctx.createConicGradient(t, 0, 0) : null;
+      if (grd) { ["#ff5a6e", "#ffad42", "#ffe45c", "#4ade80", "#5aa9ff", "#c084fc", "#ff5a6e"].forEach((c, i, a) => grd.addColorStop(i / (a.length - 1), c)); ctx.fillStyle = grd; } else ctx.fillStyle = "#fff";
+      ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * TAU, rr = i % 2 ? r * 0.45 : r; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, TAU); ctx.fill();
+      ctx.restore(); return;
+    }
+    const G = GEMS[g.t];
+    const grd = ctx.createLinearGradient(-r, -r, r, r); grd.addColorStop(0, G.c1); grd.addColorStop(1, G.c2);
+    gemPath(G.shape, r); ctx.fillStyle = grd; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+    // Parıltı
+    ctx.save(); gemPath(G.shape, r); ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.42, r * 0.45, r * 0.22, -0.5, 0, TAU); ctx.fill();
+    ctx.restore();
+    if (g.sp === "h" || g.sp === "v") {
+      ctx.save(); if (g.sp === "v") ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(-r * 0.75, -r * 0.1, r * 1.5, r * 0.2);
+      ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(-r * 0.6, -r * 0.3); ctx.lineTo(-r * 0.6, r * 0.3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.95, 0); ctx.lineTo(r * 0.6, -r * 0.3); ctx.lineTo(r * 0.6, r * 0.3); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (g.sp === "bomb") {
+      const p = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+      ctx.fillStyle = "rgba(20,10,30,.75)"; ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, TAU); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,${0.6 + p * 0.4})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(0, 0, r * (0.12 + p * 0.06), 0, TAU); ctx.fill();
+    }
+    if (g.flash > 0) { ctx.globalAlpha = g.flash; gemPath(G.shape, r); ctx.fillStyle = "#fff"; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.restore();
+  }
+  function drawPanel() {
+    // Hamle kutusu
+    ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(BX, 10, 86, 88, 14); else ctx.rect(BX, 10, 86, 88); ctx.fill();
+    ctx.textAlign = "center"; ctx.fillStyle = "#aea6c8"; ctx.font = `600 ${Math.round(12 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText("HAMLE", BX + 43, 34);
+    ctx.fillStyle = moves <= 5 ? "#fb7185" : "#fff"; ctx.font = `800 ${Math.round(36 * Math.min(textBoost, 1.2))}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText(moves, BX + 43, 78);
+    // Hedefler
+    const gx = BX + 96, gw = W - BX - gx;
+    ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(gx, 10, gw, 88, 14); else ctx.rect(gx, 10, gw, 88); ctx.fill();
+    ctx.fillStyle = "#aea6c8"; ctx.font = `600 ${Math.round(12 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText("HEDEF", gx + gw / 2, 30);
+    const n = goals.length, slot = gw / n;
+    goals.forEach((q, i) => {
+      const cx = gx + slot * (i + 0.5), cy = 56, done = q.k === "score" ? score >= q.n : q.n <= 0;
+      if (q.k === "col") drawGem({ t: q.t, sp: null, flash: 0 }, cx, cy, 0.72);
+      else if (q.k === "ice") { ctx.fillStyle = "rgba(186,230,253,.55)"; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.5; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cx - 14, cy - 14, 28, 28, 6); else ctx.rect(cx - 14, cy - 14, 28, 28); ctx.fill(); ctx.stroke(); ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.moveTo(cx - 8, cy - 4); ctx.lineTo(cx, cy + 2); ctx.lineTo(cx + 6, cy - 6); ctx.stroke(); }
+      else { ctx.fillStyle = "#fde68a"; ctx.font = `800 ${Math.round(20 * Math.min(textBoost, 1.2))}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText("★", cx, cy + 7); }
+      ctx.font = `800 ${Math.round(15 * Math.min(textBoost, 1.25))}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+      ctx.fillStyle = done ? "#4ade80" : "#fff";
+      const txt = done ? "✓" : q.k === "score" ? `${score}/${q.n}` : String(q.n);
+      ctx.fillText(txt, cx, 90);
+    });
+    ctx.textAlign = "start";
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#1a1330"; ctx.fillRect(0, 0, W, H);
+    if (!lv) { drawMenuBg(); return; }
+    drawPanel();
+    ctx.save();
+    if (shakeT > 0) ctx.translate(rand(-2, 2), rand(-2, 2));
+    // Tahta zemini
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (hole[r][c]) continue;
+      ctx.fillStyle = (r + c) % 2 ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.04)";
+      ctx.fillRect(BX + c * CELL, BY + r * CELL, CELL, CELL);
+      if (ice[r][c]) {
+        ctx.fillStyle = ice[r][c] > 1 ? "rgba(147,197,253,.55)" : "rgba(186,230,253,.35)";
+        ctx.fillRect(BX + c * CELL + 2, BY + r * CELL + 2, CELL - 4, CELL - 4);
+        ctx.strokeStyle = "rgba(224,242,254,.7)"; ctx.lineWidth = 1; ctx.strokeRect(BX + c * CELL + 2.5, BY + r * CELL + 2.5, CELL - 5, CELL - 5);
+        if (ice[r][c] > 1) { ctx.beginPath(); ctx.moveTo(BX + c * CELL + 6, BY + r * CELL + 10); ctx.lineTo(BX + c * CELL + 16, BY + r * CELL + 18); ctx.lineTo(BX + c * CELL + 12, BY + r * CELL + 30); ctx.stroke(); }
+      }
+    }
+    if (boardFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${boardFlash * 0.5})`; ctx.fillRect(BX, BY, CELL * N, CELL * N); }
+    // Taşlar (tahta dışına taşanlar kırpılır)
+    ctx.save(); ctx.beginPath(); ctx.rect(BX, BY, CELL * N, CELL * N); ctx.clip();
+    const now = performance.now();
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const g = grid[r][c]; if (!g) continue;
+      let s = 1;
+      if (sel && sel[0] === r && sel[1] === c) s = 1.1 + Math.sin(now / 120) * 0.04;
+      if (hintMove && hintMove.some(([hr, hc]) => hr === r && hc === c)) s = 1 + Math.abs(Math.sin(now / 250)) * 0.14;
+      drawGem(g, BX + (g.x + 0.5) * CELL, BY + (g.y + 0.5) * CELL, s);
+    }
+    for (const d of dying) drawGem(d.g, BX + (d.x + 0.5) * CELL, BY + (d.y + 0.5) * CELL, Math.max(0, d.life / 0.22) * 1.2);
+    ctx.restore();
+    if (sel) { ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2; ctx.strokeRect(BX + sel[1] * CELL + 2, BY + sel[0] * CELL + 2, CELL - 4, CELL - 4); }
+    for (const l of lineFx) {
+      const a = l.life / 0.35; ctx.fillStyle = `rgba(255,255,255,${a * 0.8})`;
+      if (l.dir === "h") ctx.fillRect(BX, BY + (l.r + 0.5) * CELL - CELL * 0.3 * a, CELL * N, CELL * 0.6 * a);
+      else ctx.fillRect(BX + (l.c + 0.5) * CELL - CELL * 0.3 * a, BY, CELL * 0.6 * a, CELL * N);
+    }
+    for (const q of ringFxs) { ctx.strokeStyle = `rgba(253,230,138,${q.life / 0.4})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(q.x, q.y, CELL * 1.6 * (1 - q.life / 0.4) + 6, 0, TAU); ctx.stroke(); }
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    ctx.textAlign = "center";
+    for (const q of popups) { ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.color; ctx.font = `800 ${Math.round(24 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 4; ctx.strokeText(q.text, q.x, q.y); ctx.fillText(q.text, q.x, q.y); }
+    if (banner) { ctx.globalAlpha = Math.min(1, banner.life * 2); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, BY + CELL * 3.3, W, CELL * 1.4); ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(26 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText(banner.text, W / 2, BY + CELL * 4.2); }
+    ctx.globalAlpha = 1; ctx.textAlign = "start";
+  }
+  const menuGems = Array.from({ length: 18 }, (_, i) => ({ t: i % 6, sp: null, flash: 0, x: Math.random() * W, y: Math.random() * H, v: rand(20, 50), s: rand(0.7, 1.2) }));
+  function drawMenuBg() {
+    for (const g of menuGems) { g.y += g.v / 60; if (g.y > H + 30) { g.y = -30; g.x = Math.random() * W; } ctx.globalAlpha = 0.35; drawGem(g, g.x, g.y, g.s); }
+    ctx.globalAlpha = 1;
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw();
+    requestAnimationFrame(loop);
+  }
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.max(0.3, Math.min((vw - 16 - __sideW(hud)) / W, (vh - __sideH(hud, 28)) / H, 1.7));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale), dpr = window.devicePixelRatio || 1;
+    textBoost = Math.max(1, Math.min(1.4, 0.85 / scale));
+    app.style.width = Math.max(cssW, Math.min(vw - 16, 330)) + "px"; stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    stage.style.setProperty("--s", Math.min(1.15, Math.max(0.75, scale)).toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize(); setMuted(muted);
+  requestAnimationFrame(loop);
+
+  // Test kancası: hızlı mod ile açgözlü oyuncu
+  window.__dbg = {
+    get state() { return { lv: levelIdx, moves, score, ended, busy, goals: goals && goals.map((q) => ({ ...q })), won: ended && goalsDone() }; },
+    startLevel, trySwap, findMove, setFast: (v) => { fastMode = v; },
+    allMoves() {
+      const out = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (!cellOk(r, c)) continue; for (const [dr, dc] of [[0, 1], [1, 0]]) { const r2 = r + dr, c2 = c + dc; if (!cellOk(r2, c2)) continue; const a = grid[r][c], b = grid[r2][c2]; let ok = a.sp === "star" || b.sp === "star"; if (!ok) { swapCells([r, c], [r2, c2]); ok = matchAt(r, c) || matchAt(r2, c2); swapCells([r, c], [r2, c2]); } if (ok) out.push([[r, c], [r2, c2]]); } }
+      return out;
+    },
+    // Hamlenin hedefe katkısını kaba tahmin: eşleşen taş sayısı + hedef renk + buz
+    scoreMove([a, b]) {
+      swapCells(a, b); const runs = findRuns(); swapCells(a, b);
+      let s = 0; const cells = new Set();
+      for (const run of runs) { s += run.cells.length; if (run.cells.length >= 4) s += 6; run.cells.forEach(([r, c]) => cells.add(r * N + c)); }
+      for (const k of cells) { const r = Math.floor(k / N), c = k % N; if (ice[r][c]) s += 3; }
+      swapCells(a, b);
+      for (const k of cells) { const g = grid[Math.floor(k / N)][k % N]; if (g && goals.some((q) => q.k === "col" && q.t === g.t && q.n > 0)) s += 2; }
+      swapCells(a, b);
+      if (grid[a[0]][a[1]].sp === "star" || grid[b[0]][b[1]].sp === "star") s += 20;
+      return s;
+    },
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1d33">
+  <title>Başkent Avı</title>
+  <meta name="description" content="Dünya başkentlerini 4 modda öğren: şıklı, yazarak ya da 60 saniyeye karşı. Kıta seçimi, atlas ve ustalık takibi.">
+  <link rel="canonical" href="https://abarow.com/noadgames/baskent-avi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Başkent Avı · Mini Oyunlar">
+  <meta property="og:description" content="Dünya başkentlerini 4 modda öğren: şıklı, yazarak ya da 60 saniyeye karşı. Kıta seçimi, atlas ve ustalık takibi.">
+  <meta property="og:url" content="https://abarow.com/noadgames/baskent-avi/">
+  <style>
+    :root { --bg:#0b1d33; --bg2:#123a63; --card:#10294a; --panel:rgba(255,255,255,.08); --panel-hover:rgba(255,255,255,.15); --text:#f1f7ff; --muted:#a3b6cf;
+      --accent:#4ade80; --accent-ink:#052e16; --gold:#fcd34d; --ok:#22c55e; --bad:#f43f5e; --kh:clamp(36px, 6.3dvh, 54px); }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+      background-color:var(--bg);
+      background-image:radial-gradient(ellipse at 50% -10%, #1f4f82 0%, rgba(11,29,51,0) 60%), repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 44px), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 44px); }
+    button { touch-action:manipulation; font:inherit; }
+    .hidden { display:none !important; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:980px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; height:42px; }
+    .back { flex:none; display:inline-flex; align-items:center; height:36px; padding:0 12px; border-radius:999px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .stats { display:flex; gap:12px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; min-width:0; overflow:hidden; }
+    .stats b { color:var(--text); font-size:18px; font-variant-numeric:tabular-nums; }
+    .stats .hot b { color:var(--gold); }
+    .actions { display:flex; gap:6px; flex:none; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; padding:0; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn svg { width:20px; height:20px; }
+
+    #main { flex:1; min-height:0; width:100%; max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+    #qcol { flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; gap:8px; }
+    .infobar { flex:none; display:flex; align-items:center; gap:8px; width:100%; max-width:600px; margin:0 auto; }
+    .mode { flex:1; min-width:0; font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted); }
+    .mode b { color:var(--text); }
+    .prog { flex:none; font-size:14px; font-weight:800; white-space:nowrap; background:var(--panel); border-radius:999px; padding:5px 11px; font-variant-numeric:tabular-nums; }
+    .prog.low { background:rgba(244,63,94,.25); color:#ffd1da; }
+
+    #card { position:relative; flex:1; min-height:0; width:100%; max-width:600px; margin:0 auto; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:22px 14px 14px; text-align:center;
+      background:radial-gradient(circle at 50% 120%, rgba(74,222,128,.13), rgba(74,222,128,0) 55%), linear-gradient(165deg, #15365e, #0f2546); box-shadow:0 10px 40px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.07); }
+    #card .deco { position:absolute; right:-60px; bottom:-60px; width:220px; height:220px; opacity:.08; pointer-events:none; }
+    #tbar { position:absolute; left:0; right:0; top:0; height:6px; background:rgba(255,255,255,.08); }
+    #tbar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--accent),#38bdf8); transition:width .1s linear; }
+    #tbar.low i { background:linear-gradient(90deg,#f97316,var(--bad)); }
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:999px; font-size:13px; font-weight:800; color:#06121f; background:var(--c, #60a5fa); white-space:nowrap; }
+    .qlabel { color:var(--muted); font-weight:700; font-size:15px; }
+    .big { font-weight:900; line-height:1.08; font-size:clamp(30px, 9vw, 48px); letter-spacing:.01em; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 14px rgba(0,0,0,.35); }
+    .big.long { font-size:clamp(24px, 7vw, 38px); }
+    .big.xlong { font-size:clamp(20px, 5.6vw, 30px); }
+    #typeWrap { display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
+    .abox { min-height:1.5em; max-width:100%; padding:4px 12px 2px; font-size:clamp(20px, 6vw, 30px); font-weight:800; letter-spacing:.05em; border-bottom:3px solid var(--accent); overflow-wrap:anywhere; color:#fff; }
+    .abox.empty { color:rgba(255,255,255,.35); font-weight:600; letter-spacing:0; }
+    .abox.cur::after { content:""; display:inline-block; width:3px; height:.95em; margin-left:2px; vertical-align:-.1em; background:var(--accent); animation:blink 1s steps(2) infinite; }
+    .abox.okk { border-color:var(--ok); color:#bbf7d0; } .abox.badd { border-color:var(--bad); color:#fecdd3; text-decoration:line-through; text-decoration-thickness:2px; }
+    @keyframes blink { 50% { opacity:0; } }
+    .hintline { font-size:16px; color:var(--gold); font-weight:800; letter-spacing:.2em; font-family:ui-monospace,Consolas,monospace; min-height:1.2em; overflow-wrap:anywhere; }
+    #fb { min-height:1.4em; display:flex; flex-direction:column; gap:3px; align-items:center; max-width:100%; }
+    #fb .res { font-weight:900; font-size:17px; }
+    #fb .res.ok { color:#86efac; } #fb .res.bad { color:#fda4af; }
+    #fb .fact { font-weight:700; font-size:15px; }
+    #fb .fact b { color:var(--gold); }
+    #fb .note { color:var(--muted); font-size:13.5px; line-height:1.35; max-width:460px; }
+    #card.shake { animation:shake .3s; }
+    @keyframes shake { 25% { transform:translateX(-7px); } 75% { transform:translateX(7px); } }
+    .flash { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .35s; }
+    .flash.ok { background:rgba(34,197,94,.22); opacity:1; transition:none; }
+    .flash.bad { background:rgba(244,63,94,.24); opacity:1; transition:none; }
+    .idle { color:var(--muted); font-size:15px; max-width:320px; line-height:1.45; }
+
+    #acol { flex:none; width:100%; max-width:600px; margin:0 auto; display:flex; flex-direction:column; gap:8px; }
+    #choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .ch { position:relative; min-height:66px; border:0; border-radius:18px; padding:10px 10px 10px 40px; background:linear-gradient(180deg,#24527f,#1b4068); color:var(--text); font-weight:800; font-size:17px; line-height:1.15; cursor:pointer; text-align:left; box-shadow:inset 0 -4px 0 rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12); overflow-wrap:anywhere; display:flex; align-items:center; }
+    .ch.long { font-size:14.5px; }
+    .ch i { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:22px; height:22px; border-radius:7px; display:grid; place-items:center; font-style:normal; font-size:12px; font-weight:900; background:rgba(255,255,255,.14); color:var(--muted); }
+    .ch:hover:not(:disabled) { filter:brightness(1.12); }
+    .ch:active:not(:disabled) { transform:translateY(2px); box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+    .ch:disabled { cursor:default; }
+    .ch.right { background:linear-gradient(180deg,#22c55e,#16a34a); color:#03200e; }
+    .ch.right i { background:rgba(0,0,0,.18); color:#03200e; }
+    .ch.wrong { background:linear-gradient(180deg,#f43f5e,#be123c); color:#fff; }
+    .ch.dim { opacity:.4; }
+
+    #kbd { width:100%; max-width:600px; margin:0 auto; display:grid; grid-template-columns:repeat(24, minmax(0,1fr)); gap:6px 4px; touch-action:none; }
+    .key { grid-column:span 2; height:var(--kh); border:0; border-radius:9px; padding:0; background:linear-gradient(180deg,#2b5c8c,#21496f); color:var(--text); font-weight:800; font-size:calc(var(--kh) * .4); cursor:pointer; box-shadow:inset 0 -3px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12); touch-action:none; display:grid; place-items:center; }
+    .key:hover { filter:brightness(1.15); }
+    .key.down, .key:active { transform:translateY(2px); box-shadow:inset 0 -1px 0 rgba(0,0,0,.28); filter:brightness(1.3); }
+    .key.wide { font-size:calc(var(--kh) * .3); }
+    .key.enter { background:linear-gradient(180deg,#4ade80,#16a34a); color:#032611; }
+    .key.del { background:linear-gradient(180deg,#3a6a99,#2c557d); }
+    .key.space { height:calc(var(--kh) * .78); font-size:calc(var(--kh) * .28); color:var(--muted); }
+    .key svg { width:calc(var(--kh) * .5); height:calc(var(--kh) * .5); }
+
+    #actRow { display:flex; gap:8px; justify-content:center; min-height:46px; }
+    .pill { border:0; border-radius:999px; height:46px; padding:0 18px; font-weight:800; font-size:16px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--panel); color:var(--text); }
+    .pill:hover { background:var(--panel-hover); }
+    .pill:disabled { opacity:.4; cursor:default; }
+    .pill.hint { background:#fde68a; color:#3b2a00; }
+    .pill.go { flex:1; max-width:340px; background:var(--accent); color:var(--accent-ink); box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); }
+    .streakmsg { align-self:center; color:var(--gold); font-weight:800; font-size:15px; }
+
+    /* Katmanlar */
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-start; justify-content:center; padding:max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background:rgba(5,14,28,.84); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); animation:fade .2s ease-out; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .sheet { width:min(500px,100%); margin:auto; background:linear-gradient(170deg,#143559,#0e2443); border-radius:24px; padding:18px; display:flex; flex-direction:column; gap:12px; align-items:stretch; text-align:center; box-shadow:0 18px 60px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); }
+    .brand { display:flex; align-items:center; justify-content:center; gap:10px; }
+    .brand svg { width:52px; height:52px; flex:none; }
+    .title { margin:0; font-size:32px; font-weight:900; line-height:1.05; }
+    .title span { color:var(--accent); }
+    .mprog { display:grid; gap:5px; font-size:14px; color:var(--muted); }
+    .mprog b { color:var(--text); }
+    .bar { height:9px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; }
+    .bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--gold)); }
+    .modes { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .mbtn { position:relative; border:0; border-radius:16px; padding:10px 38px 10px 12px; background:var(--panel); color:var(--text); cursor:pointer; text-align:left; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:64px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), inset 4px 0 0 var(--mc); }
+    .mbtn:hover { background:var(--panel-hover); }
+    .mbtn .ico { position:absolute; right:7px; top:7px; font-size:17px; width:28px; height:28px; border-radius:9px; display:grid; place-items:center; background:var(--mc); }
+    .mbtn b { font-size:15.5px; line-height:1.15; }
+    .mbtn small { color:var(--muted); font-size:12px; line-height:1.25; }
+    .mbtn .bst { color:var(--gold); font-weight:800; font-size:12.5px; }
+    .flabel { font-size:12.5px; font-weight:800; color:var(--muted); text-align:left; text-transform:uppercase; letter-spacing:.06em; margin-bottom:-6px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { border:0; border-radius:999px; padding:7px 11px; background:var(--panel); color:var(--text); font-weight:700; font-size:13.5px; cursor:pointer; white-space:nowrap; }
+    .chip:hover { background:var(--panel-hover); }
+    .chip.on { background:var(--c, var(--accent)); color:#06121f; }
+    .segs { display:grid; grid-template-columns:1fr .78fr 1.42fr; gap:8px; }
+    .seg { display:flex; gap:3px; background:rgba(0,0,0,.18); border-radius:13px; padding:3px; }
+    .seg button { flex:1 1 0; min-width:0; border:0; border-radius:10px; padding:7px 2px; background:transparent; color:var(--muted); font-weight:800; font-size:13.5px; cursor:pointer; white-space:nowrap; }
+    .seg button.on { background:rgba(74,222,128,.22); color:var(--text); box-shadow:inset 0 0 0 2px var(--accent); }
+    .poolinfo { font-size:13px; color:var(--muted); margin:0; }
+    .row2 { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .btn { border:0; border-radius:999px; padding:.7em 1.4em; font-weight:800; font-size:16px; color:var(--accent-ink); background:var(--accent); cursor:pointer; box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); }
+    .btn.sec { background:var(--panel); color:var(--text); box-shadow:none; }
+    .btn.sec:hover { background:var(--panel-hover); }
+    .btn.gold { background:var(--gold); color:#3b2a00; }
+    .muted { color:var(--muted); margin:0; line-height:1.4; font-size:14px; }
+    .bignum { font-size:60px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px 12px; color:var(--muted); font-size:13.5px; }
+    .grid3 b { display:block; color:var(--text); font-size:21px; }
+    .rec { align-self:center; background:var(--gold); color:#2a1d00; font-weight:900; font-size:14px; padding:4px 12px; border-radius:999px; }
+    .mist { text-align:left; display:flex; flex-direction:column; gap:5px; max-height:30dvh; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; padding-right:2px; }
+    .mist h3 { margin:0 0 2px; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+    .mi { background:var(--panel); border-radius:11px; padding:7px 10px; font-size:14px; line-height:1.3; }
+    .mi b { color:var(--gold); }
+    .mi small { display:block; color:var(--muted); font-size:12.5px; }
+
+    /* Atlas */
+    #atlasScreen { align-items:stretch; }
+    .atlas { width:min(680px,100%); margin:0 auto; display:flex; flex-direction:column; gap:10px; min-height:0; height:100%; background:linear-gradient(170deg,#143559,#0e2443); border-radius:22px; padding:14px; box-shadow:0 18px 60px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); }
+    .ahead { display:flex; align-items:center; gap:10px; }
+    .ahead h2 { margin:0; font-size:24px; font-weight:900; flex:1; text-align:left; }
+    .ahead h2 small { font-size:13px; color:var(--muted); font-weight:700; margin-left:6px; }
+    .search { width:100%; height:42px; border-radius:12px; border:0; padding:0 14px; font:inherit; font-size:16px; color:var(--text); background:rgba(0,0,0,.25); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); user-select:text; -webkit-user-select:text; }
+    .search::placeholder { color:rgba(255,255,255,.4); }
+    #atlasList { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:4px; padding-right:2px; }
+    .agh { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:8px; padding:6px 4px; background:#11304f; font-weight:900; font-size:14px; color:var(--c); }
+    .agh small { color:var(--muted); font-weight:700; }
+    .arow { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:8px; align-items:center; padding:8px 10px; border-radius:11px; background:var(--panel); text-align:left; font-size:14.5px; cursor:default; }
+    .arow.hasnote { cursor:pointer; }
+    .arow .ac { font-weight:800; }
+    .arow .acap { color:#d6e6ff; }
+    .arow .acap .ni { color:var(--gold); font-weight:900; margin-left:3px; }
+    .dots { display:flex; gap:3px; }
+    .dots i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.18); }
+    .dots i.on { background:var(--accent); }
+    .dots.m i { background:var(--gold); }
+    .anote { grid-column:1 / -1; color:var(--muted); font-size:13px; line-height:1.35; }
+    .aempty { color:var(--muted); padding:20px; text-align:center; }
+
+    @media (min-aspect-ratio: 5/4) {
+      #main { flex-direction:row; align-items:stretch; gap:14px; }
+      #qcol { flex:1.1; }
+      #acol { width:min(48%, 480px); margin:0; justify-content:center; }
+      #card .big { font-size:clamp(26px, 6vh, 44px); }
+      #card .big.long { font-size:clamp(22px, 5vh, 36px); }
+      #card .big.xlong { font-size:clamp(18px, 4.2vh, 28px); }
+      body.m-type { --kh:clamp(30px, 10.5dvh, 50px); }
+      .abox { font-size:clamp(18px, 5.6vh, 28px); }
+      #choices { grid-template-columns:1fr 1fr; }
+      .ch { min-height:clamp(54px, 17dvh, 90px); }
+    }
+    @media (min-aspect-ratio: 5/4) and (max-height:600px) {
+      .sheet.menu { width:min(820px,100%); display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; align-items:start; }
+      .sheet.menu .colA, .sheet.menu .colB { display:flex; flex-direction:column; gap:10px; }
+      .sheet.end { width:min(760px,100%); display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+      .sheet.end .colA, .sheet.end .colB { display:flex; flex-direction:column; gap:10px; justify-content:center; }
+      .mist { max-height:62dvh; }
+    }
+    .colA, .colB { display:flex; flex-direction:column; gap:12px; }
+    @media (max-height:520px) {
+      #app { gap:5px; padding-top:max(5px, env(safe-area-inset-top)); padding-bottom:max(6px, env(safe-area-inset-bottom)); }
+      .hud { height:34px; } .back { height:32px; } .icon-btn { width:34px; height:34px; }
+      #main { gap:8px; } #qcol { gap:5px; }
+      #card { padding:14px 12px 10px; gap:5px; border-radius:18px; }
+      .qlabel { font-size:13.5px; } #fb .note { font-size:12.5px; } #fb .res { font-size:15.5px; }
+      .pill { height:40px; } #actRow { min-height:40px; }
+      #kbd { gap:5px 4px; }
+      .sheet { padding:12px 14px; gap:8px; } .title { font-size:26px; } .brand svg { width:40px; height:40px; }
+      .mbtn { padding:7px 9px; } .mbtn .ico { width:32px; height:32px; font-size:19px; }
+      .chip { padding:6px 10px; font-size:13px; } .bignum { font-size:46px; }
+      .overlay { padding:8px 12px; }
+      .atlas { padding:10px 12px; gap:7px; } .ahead h2 { font-size:20px; } .search { height:36px; } .arow { padding:6px 10px; }
+      #atlasScreen .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; touch-action:pan-x; }
+    }
+    @media (max-width:380px) {
+      .back { padding:0 10px; font-size:13px; } .stats { gap:8px; } .stats b { font-size:16px; }
+      .ch { font-size:15.5px; padding-left:36px; } .ch.long { font-size:13.5px; } .ch i { left:8px; }
+      .mbtn small { font-size:11.5px; } .segs { gap:5px; } .seg button { font-size:12.5px; }
+      .title { font-size:28px; }
+    }
+    @media (max-height:700px) and (max-aspect-ratio: 5/4) {
+      .ch { min-height:58px; }
+      #card { padding-top:18px; gap:6px; }
+      .sheet { gap:10px; padding:14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .overlay, #card.shake { animation:none !important; }
+      .flash, #tbar i { transition:none !important; }
+      .abox.cur::after { animation:none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar">← Oyunlar</a>
+    <div class="stats">
+      <span title="Puan">⭐ <b id="hudScore">0</b></span>
+      <span title="Seri" id="hudStreakBox">🔥 <b id="hudStreak">0</b></span>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="btnAtlasTop" title="Atlas" aria-label="Atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <section id="qcol">
+      <div class="infobar">
+        <div class="mode" id="modeLbl">Başkent Avı</div>
+        <div class="prog" id="prog">—</div>
+      </div>
+      <div id="card" aria-live="polite">
+        <svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="46"/><ellipse cx="50" cy="50" rx="20" ry="46"/><ellipse cx="50" cy="50" rx="38" ry="46"/><path d="M4 50h92M10 28h80M10 72h80"/></g></svg>
+        <div id="tbar" class="hidden"><i id="tfill"></i></div>
+        <span class="badge" id="badge">🧭 Dünya</span>
+        <div class="qlabel" id="qLabel">Bir mod seç ve başla!</div>
+        <div class="big" id="big">Başkent Avı</div>
+        <div id="typeWrap" class="hidden">
+          <div class="abox empty" id="abox">Başkenti yaz…</div>
+          <div class="hintline" id="hintLine"></div>
+        </div>
+        <div id="fb"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+    </section>
+    <section id="acol">
+      <div id="choices"></div>
+      <div id="kbd" class="hidden" aria-label="Klavye"></div>
+      <div id="actRow">
+        <button class="pill hint hidden" id="btnHint" title="İpucu: ilk harf ve harf sayısı (puan yarıya iner)">💡 İpucu</button>
+        <button class="pill hidden" id="btnPass" title="Bu soruyu geç (yanlış sayılır)">Pas ⏭</button>
+        <button class="pill go hidden" id="btnNext">Devam →</button>
+        <span class="streakmsg hidden" id="streakMsg"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="menuScreen">
+  <div class="sheet menu">
+    <div class="colA">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs><radialGradient id="gO" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#4fa3e8"/><stop offset="1" stop-color="#16467a"/></radialGradient></defs>
+          <circle cx="32" cy="32" r="27" fill="url(#gO)"/>
+          <path d="M14 22c5-5 11-6 15-3 2 2-1 5 2 7s7 0 8 4-4 6-8 6-6 4-9 6-6-3-6-7-6-7-2-13z" fill="#4ade80" opacity=".9"/>
+          <path d="M40 12c6 1 11 6 12 11-3 1-6-1-8 1s0 6-3 7-5-3-5-7 0-8 4-12z" fill="#4ade80" opacity=".9"/>
+          <path d="M42 44c3-2 7-1 8 2-2 4-6 6-9 5s-1-5 1-7z" fill="#4ade80" opacity=".9"/>
+          <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"><ellipse cx="32" cy="32" rx="12" ry="27"/><path d="M5 32h54M8 20h48M8 44h48"/></g>
+          <circle cx="32" cy="32" r="27" fill="none" stroke="#fcd34d" stroke-width="2.5"/>
+          <path d="M32 1v6M32 57v6M1 32h6M57 32h6" stroke="#fcd34d" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M32 16l4 16-4 16-4-16z" fill="#f43f5e" stroke="#fff" stroke-width="1"/><path d="M32 32l4 0-4 16-4-16z" fill="#f1f7ff"/>
+          <circle cx="32" cy="32" r="2.4" fill="#0b1d33"/>
+        </svg>
+        <h1 class="title">Başkent <span>Avı</span></h1>
+      </div>
+      <div class="mprog">
+        <div>🎓 Öğrenilen ülke: <b id="mastNum">0</b> / <span id="mastTot">0</span> <span id="mastHint">(üst üste 3 doğru)</span></div>
+        <div class="bar"><i id="mastBar"></i></div>
+      </div>
+      <div class="modes" id="modes"></div>
+    </div>
+    <div class="colB">
+      <div class="flabel">Kıta</div>
+      <div class="chips" id="contChips"></div>
+      <div class="flabel">Zorluk · Tur · Soru süresi</div>
+      <div class="segs">
+        <div class="seg" id="diffSeg"><button data-v="kolay">Kolay</button><button data-v="zor">Zor</button></div>
+        <div class="seg" id="lenSeg"><button data-v="10">10</button><button data-v="20">20</button></div>
+        <div class="seg" id="qtSeg"><button data-v="0" title="Süre yok">Süresiz</button><button data-v="1" title="Seçmeli 15 sn, yazarak 30 sn">⏱ Süreli</button></div>
+      </div>
+      <p class="poolinfo" id="poolInfo"></p>
+      <div class="row2">
+        <button class="btn gold hidden" id="btnResume">▶ Devam et</button>
+        <button class="btn sec" id="btnAtlas">🗺️ Atlas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="sheet end">
+    <div class="colA">
+      <h2 class="title" id="endTitle">Tur bitti!</h2>
+      <div><div class="muted" id="endBigLbl">Puan</div><div class="bignum" id="endBig">0</div></div>
+      <span class="rec hidden" id="endRec">YENİ REKOR!</span>
+      <div class="grid3">
+        <div>Doğru<b id="endOk">0</b></div>
+        <div>Yanlış<b id="endBad">0</b></div>
+        <div>En uzun seri<b id="endStreak">0</b></div>
+      </div>
+      <p class="muted" id="endBest"></p>
+      <p class="muted" id="endMast"></p>
+    </div>
+    <div class="colB">
+      <div class="mist" id="endMist"></div>
+      <div class="row2">
+        <button class="btn gold" id="btnRetry">Tekrar çalış</button>
+        <button class="btn" id="btnAgain">Yeni tur</button>
+        <button class="btn sec" id="btnEndMenu">Menü</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="atlasScreen">
+  <div class="atlas">
+    <div class="ahead">
+      <h2>Atlas<small id="atlasCount"></small></h2>
+      <button class="icon-btn" id="btnAtlasClose" title="Kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <input class="search" id="atlasSearch" type="search" placeholder="Ülke ya da başkent ara…" autocomplete="off" spellcheck="false" aria-label="Ara">
+    <div class="chips" id="atlasChips"></div>
+    <div id="atlasList"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function store(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  function loadJSON(k) { try { const s = load(k); return s ? JSON.parse(s) : null; } catch { return null; } }
+  function storeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yoksay */ } }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const now = () => performance.now();
+
+  // ---------- Veri ----------
+  // Ülke | Başkent | Kıta(lar) | Kolay (1/0) | Kabul edilen diğer yazımlar (;) | Not
+  const CONT = {
+    AV: { name: "Avrupa", emo: "🌍", col: "#60a5fa" },
+    AS: { name: "Asya", emo: "🌏", col: "#fbbf24" },
+    AF: { name: "Afrika", emo: "🌍", col: "#fb923c" },
+    KA: { name: "Kuzey Amerika", emo: "🌎", col: "#f472b6" },
+    GA: { name: "Güney Amerika", emo: "🌎", col: "#4ade80" },
+    OK: { name: "Okyanusya", emo: "🌏", col: "#22d3ee" },
+  };
+  const CORDER = ["AV", "AS", "AF", "KA", "GA", "OK"];
+  const RAW = `
+Almanya|Berlin|AV|1||
+Andorra|Andorra la Vella|AV|0||Avrupa'nın en yüksek rakımlı başkenti.
+Arnavutluk|Tiran|AV|1|Tirana|
+Avusturya|Viyana|AV|1|Vienna;Wien|
+Belarus|Minsk|AV|0||
+Belçika|Brüksel|AV|1|Brussels;Bruxelles|Avrupa Birliği kurumlarının da merkezi.
+Birleşik Krallık|Londra|AV|1|London|
+Bosna-Hersek|Saraybosna|AV|1|Sarajevo|
+Bulgaristan|Sofya|AV|1|Sofia|
+Çekya|Prag|AV|1|Prague;Praha|
+Danimarka|Kopenhag|AV|1|Copenhagen|
+Estonya|Tallinn|AV|0|Talin|
+Finlandiya|Helsinki|AV|1||
+Fransa|Paris|AV|1||
+Hırvatistan|Zagreb|AV|1||
+Hollanda|Amsterdam|AV|1||Anayasal başkent Amsterdam; hükûmet ve parlamento ise Lahey'de.
+İrlanda|Dublin|AV|1||
+İspanya|Madrid|AV|1||
+İsveç|Stokholm|AV|1|Stockholm|
+İsviçre|Bern|AV|1|Berne|Resmî adıyla "federal şehir"; en büyük şehir Zürih.
+İtalya|Roma|AV|1|Rome|
+İzlanda|Reykjavik|AV|1||Dünyanın en kuzeydeki başkenti.
+Karadağ|Podgorica|AV|0|Podgoritsa|Tarihî kraliyet başkenti Çetine (Cetinje).
+Kıbrıs|Lefkoşa|AV|0|Nicosia|Ada fiilen ikiye bölünmüştür; Lefkoşa hem güneydeki Kıbrıs Rum yönetiminin hem de kuzeydeki KKTC'nin başkentidir.
+Kuzey Makedonya|Üsküp|AV|1|Skopje|
+Letonya|Riga|AV|0||
+Lihtenştayn|Vaduz|AV|0||
+Litvanya|Vilnius|AV|0||
+Lüksemburg|Lüksemburg|AV|0|Luxembourg|
+Macaristan|Budapeşte|AV|1|Budapest|
+Malta|Valletta|AV|0|Valeta|
+Moldova|Kişinev|AV|0|Chisinau|
+Monako|Monako|AV|0|Monaco|Şehir devleti.
+Norveç|Oslo|AV|1||
+Polonya|Varşova|AV|1|Warsaw;Warszawa|
+Portekiz|Lizbon|AV|1|Lisbon;Lisboa|
+Romanya|Bükreş|AV|1|Bucharest|
+Rusya|Moskova|AV,AS|1|Moscow|Topraklarının çoğu Asya'da olsa da başkent Moskova Avrupa kesiminde.
+San Marino|San Marino|AV|0||Dünyanın en eski cumhuriyetlerinden biri.
+Sırbistan|Belgrad|AV|1|Belgrade;Beograd|
+Slovakya|Bratislava|AV|0||
+Slovenya|Ljubljana|AV|0|Lubliyana|
+Ukrayna|Kiev|AV|1|Kyiv;Kiyev|"Kyiv" olarak da yazılır.
+Vatikan|Vatikan|AV|0|Vatican|Roma'nın içinde; dünyanın en küçük ülkesi ve BM gözlemci devleti.
+Yunanistan|Atina|AV|1|Athens|
+Afganistan|Kabil|AS|1|Kabul|
+Azerbaycan|Bakü|AS|1|Baku|
+Bahreyn|Manama|AS|0||
+Bangladeş|Dakka|AS|1|Dhaka|
+Birleşik Arap Emirlikleri|Abu Dabi|AS|1|Abu Dhabi|En büyük şehir Dubai.
+Brunei|Bandar Seri Begawan|AS|0||
+Butan|Thimphu|AS|0|Timpu|
+Çin|Pekin|AS|1|Beijing|
+Doğu Timor|Dili|AS|0||
+Endonezya|Cakarta|AS|1|Jakarta|Başkentin Borneo adasındaki Nusantara'ya taşınması süreci sürüyor; şimdilik başkent Cakarta.
+Ermenistan|Erivan|AS|1|Yerevan|
+Filipinler|Manila|AS|1||
+Güney Kore|Seul|AS|1|Seoul|
+Gürcistan|Tiflis|AS|1|Tbilisi|
+Hindistan|Yeni Delhi|AS|1|New Delhi;Delhi|Yeni Delhi, Delhi metropolünün içindedir.
+Irak|Bağdat|AS|1|Baghdad|
+İran|Tahran|AS|1|Tehran|
+Japonya|Tokyo|AS|1||
+Kamboçya|Phnom Penh|AS|0|Pnom Pen|
+Katar|Doha|AS|1||
+Kazakistan|Astana|AS|1|Nur-Sultan|1997'den beri başkent; 2019–2022 arasında adı Nur-Sultan'dı.
+Kırgızistan|Bişkek|AS|1|Bishkek|
+Kuveyt|Kuveyt|AS|1|Kuwait|
+Kuzey Kore|Pyongyang|AS|1|Piyongyang|
+Laos|Vientiane|AS|0|Viyentiyan|
+Lübnan|Beyrut|AS|1|Beirut|
+Malezya|Kuala Lumpur|AS|1||Hükûmet birimlerinin çoğu yakındaki Putrajaya'ya taşındı.
+Maldivler|Male|AS|0||
+Moğolistan|Ulan Batur|AS|1|Ulaanbaatar|
+Myanmar|Neypido|AS|0|Naypyidaw;Nay Pyi Taw;Naypyitaw|2005'te Yangon'un yerine başkent oldu.
+Nepal|Katmandu|AS|1|Kathmandu|
+Özbekistan|Taşkent|AS|1|Tashkent|
+Pakistan|İslamabad|AS|1||1960'larda kurulan planlı başkent; daha önce başkent Karaçi'ydi.
+Singapur|Singapur|AS|1|Singapore|Şehir devleti.
+Sri Lanka|Sri Jayawardenepura Kotte|AS|0|Kotte;Sri Jayewardenepura Kotte|Yasama başkenti; en büyük şehir ve yürütme merkezi Kolombo.
+Suriye|Şam|AS|1|Damascus|
+Suudi Arabistan|Riyad|AS|1|Riyadh|
+Tacikistan|Duşanbe|AS|0|Dushanbe|
+Tayland|Bangkok|AS|1||
+Türkiye|Ankara|AS,AV|1||1923'ten beri başkent; en büyük şehir İstanbul.
+Türkmenistan|Aşkabat|AS|1|Aşgabat;Ashgabat|
+Umman|Maskat|AS|0|Muscat|
+Ürdün|Amman|AS|1||
+Vietnam|Hanoi|AS|1||
+Yemen|Sana|AS|0|Sanaa|Anayasal başkent; iç savaş nedeniyle tanınan hükûmet geçici olarak Aden'de.
+Angola|Luanda|AF|0||
+Benin|Porto-Novo|AF|0||Resmî başkent; hükûmet merkezi ve en büyük şehir Kotonu (Cotonou).
+Botsvana|Gaborone|AF|0||
+Burkina Faso|Vagadugu|AF|0|Ouagadougou|
+Burundi|Gitega|AF|0||2019'da siyasi başkent Bujumbura'dan Gitega'ya taşındı; Bujumbura ekonomik merkez.
+Cezayir|Cezayir|AF|1|Algiers;Alger|
+Cibuti|Cibuti|AF|0|Djibouti|
+Çad|Encamena|AF|0|Ndjamena|
+Demokratik Kongo Cumhuriyeti|Kinşasa|AF|0|Kinshasa|
+Ekvator Ginesi|Malabo|AF|0||Yeni planlı başkent Ciudad de la Paz'a taşınma süreci sürüyor.
+Eritre|Asmara|AF|0||
+Esvatini|Mbabane|AF|0|Lobamba|İdari başkent; kraliyet ve yasama başkenti Lobamba.
+Etiyopya|Addis Ababa|AF|1|Addis Abeba|Afrika Birliği'nin merkezi.
+Fas|Rabat|AF|1||En büyük şehir Kazablanka.
+Fildişi Sahili|Yamoussoukro|AF|0|Yamusukro|Resmî başkent; ekonomik merkez ve en büyük şehir Abidjan.
+Gabon|Libreville|AF|0||
+Gambiya|Banjul|AF|0||
+Gana|Akra|AF|1|Accra|
+Gine|Konakri|AF|0|Conakry|
+Gine-Bissau|Bissau|AF|0||
+Güney Afrika|Pretorya|AF|1|Pretoria;Cape Town;Bloemfontein|Üç başkenti var: Pretorya (yürütme), Cape Town (yasama), Bloemfontein (yargı).
+Güney Sudan|Cuba|AF|0|Juba|2011'de bağımsız olan en genç BM üyesi.
+Kamerun|Yaunde|AF|0|Yaounde|
+Kenya|Nairobi|AF|1||
+Komorlar|Moroni|AF|0||
+Kongo Cumhuriyeti|Brazzaville|AF|0|Brazavil|Kongo Nehri'nin tam karşı kıyısında Kinşasa bulunur.
+Lesotho|Maseru|AF|0||
+Liberya|Monrovia|AF|0||
+Libya|Trablus|AF|1|Tripoli;Trablusgarp|
+Madagaskar|Antananarivo|AF|0||
+Malavi|Lilongwe|AF|0||
+Mali|Bamako|AF|0||
+Mauritius|Port Louis|AF|0||
+Mısır|Kahire|AF|1|Cairo|Yakınında "Yeni İdari Başkent" inşa ediliyor; resmî başkent hâlâ Kahire.
+Moritanya|Nuakşot|AF|0|Nouakchott|
+Mozambik|Maputo|AF|0||
+Namibya|Windhoek|AF|0|Vindhuk|
+Nijer|Niamey|AF|0||
+Nijerya|Abuja|AF|1||1991'de Lagos'un yerine başkent oldu.
+Orta Afrika Cumhuriyeti|Bangui|AF|0||
+Ruanda|Kigali|AF|0||
+São Tomé ve Príncipe|São Tomé|AF|0||
+Senegal|Dakar|AF|1||
+Seyşeller|Victoria|AF|0||
+Sierra Leone|Freetown|AF|0||
+Somali|Mogadişu|AF|1|Mogadishu|
+Sudan|Hartum|AF|1|Khartoum|Savaş sırasında hükûmet bir süre Port Sudan'dan yönetildi.
+Tanzanya|Dodoma|AF|0||Resmî başkent; en büyük şehir Darüsselam.
+Togo|Lome|AF|0||
+Tunus|Tunus|AF|1|Tunis|
+Uganda|Kampala|AF|0||
+Yeşil Burun Adaları|Praia|AF|0||
+Zambiya|Lusaka|AF|0||
+Zimbabve|Harare|AF|0||
+ABD|Vaşington|KA|1|Washington;Washington DC|Tam adı Washington, D.C.; en büyük şehir New York.
+Antigua ve Barbuda|Saint John's|KA|0||
+Bahamalar|Nassau|KA|0||
+Barbados|Bridgetown|KA|0||
+Belize|Belmopan|KA|0||1970'te, kasırga hasarı sonrası Belize City'nin yerine kurulan planlı başkent.
+Dominik Cumhuriyeti|Santo Domingo|KA|0||
+Dominika|Roseau|KA|0||
+El Salvador|San Salvador|KA|0||
+Grenada|Saint George's|KA|0||
+Guatemala|Guatemala|KA|0|Guatemala City|
+Haiti|Port-au-Prince|KA|0||
+Honduras|Tegucigalpa|KA|0||
+Jamaika|Kingston|KA|1||
+Kanada|Ottava|KA|1|Ottawa|En büyük şehir Toronto.
+Kosta Rika|San José|KA|0||
+Küba|Havana|KA|1|Habana|
+Meksika|Meksiko|KA|1|Mexico City;Mexico|
+Nikaragua|Managua|KA|0||
+Panama|Panama|KA|1|Panama City|
+Saint Kitts ve Nevis|Basseterre|KA|0||
+Saint Lucia|Castries|KA|0||
+Saint Vincent ve Grenadinler|Kingstown|KA|0||
+Trinidad ve Tobago|Port of Spain|KA|0||
+Arjantin|Buenos Aires|GA|1||
+Bolivya|Sucre|GA|1|La Paz|Anayasal başkent Sucre; hükûmet ve meclis La Paz'da.
+Brezilya|Brasilia|GA|1||1960'ta Rio de Janeiro'nun yerine kurulan planlı başkent.
+Ekvador|Quito|GA|1|Kito|
+Guyana|Georgetown|GA|0||
+Kolombiya|Bogota|GA|1||
+Paraguay|Asunción|GA|0||
+Peru|Lima|GA|1||
+Surinam|Paramaribo|GA|0||
+Şili|Santiago|GA|1|Santiago de Chile|
+Uruguay|Montevideo|GA|1||
+Venezuela|Karakas|GA|1|Caracas|
+Avustralya|Kanberra|OK|1|Canberra|Sidney ile Melbourne arasındaki rekabete çözüm olarak kurulan planlı başkent.
+Fiji|Suva|OK|1||
+Kiribati|Güney Tarawa|OK|0|Tarawa;South Tarawa|
+Marshall Adaları|Majuro|OK|0||
+Mikronezya|Palikir|OK|0||Pohnpei adasındaki küçük bir yönetim merkezi.
+Nauru|Yaren|OK|0||Resmî başkenti yok; hükûmet binaları Yaren bölgesinde.
+Palau|Ngerulmud|OK|0||2006'da Koror'un yerine başkent oldu.
+Papua Yeni Gine|Port Moresby|OK|1||
+Samoa|Apia|OK|1||
+Solomon Adaları|Honiara|OK|0||
+Tonga|Nuku'alofa|OK|1|Nukualofa|
+Tuvalu|Funafuti|OK|0||
+Vanuatu|Port Vila|OK|0||
+Yeni Zelanda|Wellington|OK|1|Velington|Dünyanın en güneydeki başkenti.
+`;
+
+  // Türkçe duyarlı normalleştirme: büyük/küçük harf, İ/ı, şapka ve diğer aksanlar, boşluk ve noktalama yok sayılır
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]/g, "");
+
+  const DATA = RAW.trim().split("\n").map((line, i) => {
+    const [country, capital, conts, easy, aliases, note] = line.split("|");
+    const cs = conts.split(",");
+    const al = aliases ? aliases.split(";") : [];
+    const acc = [capital, ...al];
+    for (const a of acc.slice()) if (/^Saint /.test(a)) acc.push(a.replace(/^Saint /, "St "));
+    const accN = [...new Set(acc.map(norm))];
+    return { i, country, capital, conts: cs, cont: cs[0], easy: easy === "1", aliases: al, note: note || "", acc: accN,
+      same: norm(country) === norm(capital), search: [country, capital, ...al].map(norm).join("|") };
+  });
+  // her başkent yazımının hangi ülkelere ait olduğu
+  const CAPMAP = new Map();
+  for (const e of DATA) for (const a of e.acc) { if (!CAPMAP.has(a)) CAPMAP.set(a, []); if (!CAPMAP.get(a).includes(e.i)) CAPMAP.get(a).push(e.i); }
+
+  function lev(a, b, max = 2) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    const n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j), cur = new Array(n + 1);
+    for (let i = 1; i <= a.length; i++) {
+      cur[0] = i; let rowMin = i;
+      for (let j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > max) return max + 1;
+      [prev, cur] = [cur, prev];
+    }
+    return prev[n];
+  }
+  // Yazılan cevabı kontrol et: tam eşleşme, başka bir başkent mi, küçük yazım hatası mı
+  function checkTyped(e, input) {
+    const n = norm(input);
+    if (!n) return { ok: false, kind: "empty" };
+    if (e.acc.includes(n)) return { ok: true, kind: "exact" };
+    const own = CAPMAP.get(n);
+    if (own) return { ok: false, kind: "other", other: DATA[own[0]] };
+    let d = 9;
+    for (const a of e.acc) if (a.length >= 6) d = Math.min(d, lev(n, a, 1));
+    if (d <= 1) {
+      // başka bir başkente de aynı yakınlıktaysa kabul etme
+      for (const [k, owners] of CAPMAP) if (!owners.includes(e.i) && lev(n, k, 1) <= d) return { ok: false, kind: "ambiguous", other: DATA[owners[0]] };
+      return { ok: true, kind: "typo" };
+    }
+    return { ok: false, kind: "wrong" };
+  }
+
+  // ---------- Ustalık (aralıklı tekrar) ----------
+  let M = loadJSON("baskent.mastery");
+  if (!M || typeof M !== "object" || Array.isArray(M)) M = {};
+  for (const k of Object.keys(M)) { const m = M[k]; if (!m || typeof m !== "object") { delete M[k]; continue; } M[k] = { s: Math.max(0, m.s | 0), c: Math.max(0, m.c | 0), w: Math.max(0, m.w | 0) }; }
+  const MASTER = 3;
+  const mOf = (e) => M[e.country];
+  const isMastered = (e) => ((mOf(e) && mOf(e).s) || 0) >= MASTER;
+  const masteredCount = () => DATA.reduce((n, e) => n + (isMastered(e) ? 1 : 0), 0);
+  function record(e, ok) {
+    const m = M[e.country] || { s: 0, c: 0, w: 0 };
+    if (ok) { m.s++; m.c++; } else { m.s = 0; m.w++; }
+    M[e.country] = m; storeJSON("baskent.mastery", M);
+    const n = masteredCount(), b = parseInt(load("baskent.best"), 10) || 0;
+    if (n > b) store("baskent.best", n);
+  }
+  // yanlış bilinenler daha sık, öğrenilenler daha seyrek gelir
+  function weight(e) {
+    const m = mOf(e);
+    if (!m) return 1.6;
+    if (m.s >= MASTER) return 0.25;
+    if (m.s === 0) return m.w > 0 ? 3 : 1.6;
+    return m.s === 1 ? 1.2 : 0.8;
+  }
+  function weightedSample(list, n) {
+    const a = list.slice(), out = [];
+    while (out.length < n && a.length) {
+      let tot = 0; for (const e of a) tot += weight(e);
+      let r = Math.random() * tot, k = 0;
+      for (; k < a.length - 1; k++) { r -= weight(a[k]); if (r <= 0) break; }
+      out.push(a.splice(k, 1)[0]);
+    }
+    return out;
+  }
+
+  // ---------- Ayarlar ----------
+  const DEF = { cont: "ALL", diff: "kolay", len: 10, qt: 0 };
+  let settings = Object.assign({}, DEF, loadJSON("baskent.settings") || {});
+  if (settings.cont !== "ALL" && !CONT[settings.cont]) settings.cont = "ALL";
+  if (settings.diff !== "kolay" && settings.diff !== "zor") settings.diff = "kolay";
+  if (settings.len !== 10 && settings.len !== 20) settings.len = 10;
+  settings.qt = settings.qt ? 1 : 0;
+  const saveSettings = () => storeJSON("baskent.settings", settings);
+
+  const MODES = {
+    bul: { name: "Başkenti bul", desc: "Ülke → 4 başkent", ico: "🏛️", mc: "rgba(96,165,250,.45)", dir: "cap" },
+    ulke: { name: "Ülkeyi bul", desc: "Başkent → 4 ülke", ico: "🧭", mc: "rgba(251,191,36,.45)", dir: "cty" },
+    yaz: { name: "Yazarak", desc: "Başkenti kendin yaz", ico: "⌨️", mc: "rgba(244,114,182,.45)", dir: "type" },
+    zaman: { name: "Zamana karşı", desc: "60 sn'de en çok doğru", ico: "⏱️", mc: "rgba(74,222,128,.45)", dir: "mix" },
+  };
+  const bestOf = (m) => parseInt(load("baskent.best." + m), 10) || 0;
+
+  function pool(cont, diff, dir) {
+    return DATA.filter((e) => (cont === "ALL" || e.conts.includes(cont)) && (diff === "zor" || e.easy) && (dir !== "cty" || !e.same));
+  }
+  // 4 farklı seçenek: önce aynı kıtadan (kolayda bilinen ülkelerden), yetmezse genişlet
+  function makeChoices(e, diff = settings.diff) {
+    const others = DATA.filter((x) => x !== e);
+    const tiers = [
+      others.filter((x) => x.cont === e.cont && (diff === "zor" || x.easy)),
+      others.filter((x) => x.cont === e.cont),
+      others.filter((x) => diff === "zor" || x.easy),
+      others,
+    ];
+    const picked = [];
+    for (const t of tiers) {
+      const s = shuffle(t.filter((x) => !picked.includes(x)));
+      while (picked.length < 3 && s.length) picked.push(s.pop());
+      if (picked.length >= 3) break;
+    }
+    return shuffle([e, ...picked]);
+  }
+  const shownText = (e, dir) => (dir === "cap" ? e.capital : e.country);
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("baskent.muted") === "1", lastTone = 0, burst = 0, lastKey = 0;
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
+  function tone(f, d, type = "triangle", v = 0.05, delay = 0, f2 = null) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t0 = now(); if (t0 - lastTone > 60) burst = 0; lastTone = t0; if (++burst > 14) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function noise(d, v = 0.03, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * d)), a.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+    f.type = "bandpass"; f.frequency.value = 900; g.gain.value = v;
+    s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + delay);
+  }
+  const sfx = {
+    key: () => { const t = now(); if (t - lastKey < 30) return; lastKey = t; tone(700 + Math.random() * 60, 0.035, "sine", 0.025); },
+    del: () => tone(380, 0.05, "sine", 0.03),
+    ok: (st) => { const b = 523 * Math.pow(2, Math.min(st, 10) / 12); tone(b, 0.1, "triangle", 0.055); tone(b * 1.5, 0.14, "triangle", 0.045, 0.07); },
+    bad: () => { tone(200, 0.2, "square", 0.035, 0, 110); noise(0.08, 0.03); },
+    streak: () => [0, 4, 7, 12].forEach((n, i) => tone(660 * Math.pow(2, n / 12), 0.14, "triangle", 0.045, 0.16 + i * 0.07)),
+    tick: () => tone(1100, 0.04, "square", 0.025),
+    start: () => [0, 7, 12].forEach((n, i) => tone(440 * Math.pow(2, n / 12), 0.1, "sine", 0.045, i * 0.07)),
+    end: (good) => (good ? [0, 4, 7, 12, 16] : [7, 4, 0]).forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.2, "triangle", 0.05, i * 0.1)),
+  };
+  function setMute(m) { muted = m; store("baskent.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Tur ----------
+  let R = null; // aktif tur
+  let advTimer = 0;
+  const QT = { choice: 15000, type: 30000 }, ZTIME = 60000;
+  const active = () => R && R.phase !== "done";
+
+  function startRound(mode, opts = {}) {
+    ac();
+    clearTimeout(advTimer);
+    const md = MODES[mode] || MODES.bul;
+    let items = [];
+    if (opts.items) items = opts.items.slice();
+    else if (mode !== "zaman") {
+      const p = pool(settings.cont, settings.diff, md.dir);
+      items = weightedSample(p, Math.min(settings.len, p.length)).map((e) => ({ e, dir: md.dir }));
+    }
+    R = { mode, items, idx: -1, score: 0, streak: 0, maxStreak: 0, ok: 0, bad: 0, mistakes: [], replay: !!opts.items, phase: "q", q: null,
+      endAt: mode === "zaman" ? now() + ZTIME : 0, pausedAt: 0, pending: false, recent: [], mast0: masteredCount(), lastSec: 99,
+      zpool: mode === "zaman" ? pool(settings.cont, settings.diff, "cap") : null, cont: settings.cont, diff: settings.diff };
+    show(null);
+    sfx.start();
+    updateHud();
+    next();
+  }
+
+  function next() {
+    if (!R || R.phase === "done") return;
+    clearTimeout(advTimer);
+    let item;
+    if (R.mode === "zaman") {
+      if (now() >= R.endAt) return finish();
+      const cand = R.zpool.filter((e) => !R.recent.includes(e.i));
+      const e = weightedSample(cand.length ? cand : R.zpool, 1)[0];
+      R.recent.push(e.i); if (R.recent.length > Math.min(12, Math.floor(R.zpool.length / 2))) R.recent.shift();
+      item = { e, dir: !e.same && Math.random() < 0.5 ? "cty" : "cap" };
+    } else {
+      R.idx++;
+      if (R.idx >= R.items.length) return finish();
+      item = R.items[R.idx];
+    }
+    const t = item.dir === "type";
+    R.q = { e: item.e, dir: item.dir, choices: t ? null : makeChoices(item.e, R.diff), typed: "", hint: false,
+      qEnd: settings.qt && R.mode !== "zaman" ? now() + (t ? QT.type : QT.choice) : 0, qLen: t ? QT.type : QT.choice, res: null };
+    R.phase = "q";
+    renderQuestion();
+  }
+
+  function points(q, fast) {
+    let p = q.dir === "type" ? 150 : 100;
+    if (q.hint) p = Math.round(p / 2);
+    p += Math.min(R.streak - 1, 5) * 20;
+    if (q.qEnd) p += Math.max(0, Math.ceil((q.qEnd - fast) / 1000)) * 5;
+    return p;
+  }
+
+  function resolve(ok, given, info = {}) {
+    if (!R || R.phase !== "q") return;
+    const q = R.q, e = q.e, t = now();
+    R.phase = "reveal";
+    q.res = { ok, given, info };
+    record(e, ok);
+    let gained = 0;
+    if (ok) {
+      R.ok++; R.streak++; R.maxStreak = Math.max(R.maxStreak, R.streak);
+      gained = points(q, t); R.score += gained;
+      sfx.ok(R.streak); if (R.streak % 5 === 0) sfx.streak();
+    } else {
+      R.bad++; R.streak = 0;
+      if (!R.mistakes.some((m) => m.e === e && m.dir === q.dir)) R.mistakes.push({ e, dir: q.dir, given });
+      sfx.bad();
+      try { if (navigator.vibrate) navigator.vibrate(50); } catch { /* yoksay */ }
+    }
+    q.gained = gained;
+    renderReveal();
+    updateHud();
+    if (R.mode === "zaman") {
+      advTimer = setTimeout(() => { if (!R || R.phase !== "reveal" || R.q !== q) return; if (R.pausedAt) { R.pending = true; return; } next(); }, ok ? 350 : 1100);
+    }
+  }
+  function answerChoice(k) {
+    if (!R || R.phase !== "q" || !R.q.choices) return;
+    const c = R.q.choices[k]; if (!c) return;
+    R.q.picked = k;
+    resolve(c === R.q.e, shownText(c, R.q.dir), {});
+  }
+  function submitTyped() {
+    if (!R) return;
+    if (R.phase === "reveal") { if (R.mode !== "zaman") next(); return; }
+    if (R.phase !== "q" || R.q.dir !== "type") return;
+    const res = checkTyped(R.q.e, R.q.typed);
+    if (res.kind === "empty") { shakeCard(); sfx.del(); return; }
+    resolve(res.ok, R.q.typed.trim(), res);
+  }
+  function pass() { if (R && R.phase === "q") resolve(false, "Pas", { kind: "pass" }); }
+  function timeoutQ() { if (R && R.phase === "q") resolve(false, "Süre doldu", { kind: "timeout" }); }
+  function useHint() {
+    if (!R || R.phase !== "q" || R.q.dir !== "type" || R.q.hint) return;
+    R.q.hint = true; sfx.key(); renderTyped();
+  }
+  const MAXT = 34;
+  function typeKey(c) {
+    if (!R || R.phase !== "q" || R.q.dir !== "type") return false;
+    if (R.q.typed.length >= MAXT) return false;
+    if (c === " " && (!R.q.typed || R.q.typed.endsWith(" "))) return false;
+    R.q.typed += c; sfx.key(); renderTyped(); return true;
+  }
+  function delKey() {
+    if (!R || R.phase !== "q" || R.q.dir !== "type" || !R.q.typed) return;
+    R.q.typed = R.q.typed.slice(0, -1); sfx.del(); renderTyped();
+  }
+
+  function finish() {
+    if (!R || R.phase === "done") return;
+    clearTimeout(advTimer);
+    R.phase = "done";
+    const val = R.mode === "zaman" ? R.ok : R.score;
+    const prev = bestOf(R.mode);
+    const isRec = !R.replay && val > prev && val > 0;
+    if (isRec) store("baskent.best." + R.mode, val);
+    sfx.end(R.ok >= R.bad);
+    renderEnd(isRec, Math.max(prev, isRec ? val : 0));
+    show("end");
+  }
+
+  function retryMistakes() {
+    if (!R || !R.mistakes.length) return;
+    const items = shuffle(R.mistakes.map((m) => ({ e: m.e, dir: m.dir })));
+    const mode = R.mode === "zaman" ? "bul" : R.mode;
+    startRound(mode, { items });
+  }
+
+  // ---------- Duraklatma ----------
+  function pause() { if (active() && !R.pausedAt) R.pausedAt = now(); }
+  function resume() {
+    if (!R || !R.pausedAt) return;
+    const d = now() - R.pausedAt; R.pausedAt = 0;
+    if (R.endAt) R.endAt += d;
+    if (R.q && R.q.qEnd) R.q.qEnd += d;
+    if (R.pending) { R.pending = false; next(); }
+  }
+
+  // ---------- Saat ----------
+  function tick() {
+    if (!active() || R.pausedAt) return;
+    const t = now(), bar = $("tbar"), fill = $("tfill");
+    if (R.mode === "zaman") {
+      const left = Math.max(0, R.endAt - t), s = Math.ceil(left / 1000);
+      fill.style.width = (left / ZTIME) * 100 + "%";
+      bar.classList.toggle("low", left <= 10000);
+      $("prog").textContent = "⏱ " + s + " sn"; $("prog").classList.toggle("low", left <= 10000);
+      if (s <= 5 && s < R.lastSec && s > 0) sfx.tick();
+      R.lastSec = s;
+      if (left <= 0) finish();
+    } else if (R.q && R.q.qEnd && R.phase === "q") {
+      const left = Math.max(0, R.q.qEnd - t), s = Math.ceil(left / 1000);
+      fill.style.width = (left / R.q.qLen) * 100 + "%";
+      bar.classList.toggle("low", left <= 5000);
+      if (s <= 3 && s < R.lastSec && s > 0) sfx.tick();
+      R.lastSec = s;
+      if (left <= 0) timeoutQ();
+    }
+  }
+  setInterval(tick, 100);
+
+  // ---------- Çizim ----------
+  function updateHud() {
+    $("hudScore").textContent = R ? R.score : 0;
+    $("hudStreak").textContent = R ? R.streak : 0;
+    $("hudStreakBox").classList.toggle("hot", !!R && R.streak >= 3);
+  }
+  function setBig(text) {
+    const b = $("big"); b.textContent = text;
+    b.classList.toggle("long", text.length > 13 && text.length <= 20);
+    b.classList.toggle("xlong", text.length > 20);
+  }
+  function modeLabel() {
+    const md = MODES[R.mode], c = R.cont === "ALL" ? "Tümü" : CONT[R.cont].name;
+    return R.replay ? `<b>Tekrar çalış</b> · ${esc(md.name)}` : `<b>${esc(md.name)}</b> · ${esc(c)} · ${R.diff === "zor" ? "Zor" : "Kolay"}`;
+  }
+  function renderQuestion() {
+    const q = R.q, e = q.e, c = CONT[e.cont], typing = q.dir === "type";
+    document.body.classList.toggle("m-type", typing);
+    $("modeLbl").innerHTML = modeLabel();
+    if (R.mode !== "zaman") { $("prog").textContent = `${R.idx + 1} / ${R.items.length}`; $("prog").classList.remove("low"); }
+    const badge = $("badge");
+    badge.textContent = c.emo + " " + c.name + (e.conts.length > 1 ? " · " + e.conts.slice(1).map((k) => CONT[k].name).join(", ") : "");
+    badge.style.setProperty("--c", c.col);
+    $("qLabel").textContent = q.dir === "cap" ? "Bu ülkenin başkenti neresi?" : q.dir === "cty" ? "Bu şehir hangi ülkenin başkenti?" : "Bu ülkenin başkentini yaz:";
+    setBig(q.dir === "cty" ? e.capital : e.country);
+    $("fb").innerHTML = "";
+    $("tbar").classList.toggle("hidden", !(q.qEnd || R.mode === "zaman"));
+    if (q.qEnd) { $("tfill").style.width = "100%"; $("tbar").classList.remove("low"); }
+    R.lastSec = 99;
+    if (R.mode === "zaman") R.lastSec = Math.ceil(Math.max(0, R.endAt - now()) / 1000);
+    $("typeWrap").classList.toggle("hidden", !typing);
+    $("kbd").classList.toggle("hidden", !typing);
+    $("choices").classList.toggle("hidden", typing);
+    if (typing) renderTyped();
+    else {
+      $("choices").innerHTML = q.choices.map((x, k) => { const t = shownText(x, q.dir); return `<button class="ch${t.length > 16 ? " long" : ""}" data-k="${k}"><i>${k + 1}</i><span>${esc(t)}</span></button>`; }).join("");
+    }
+    $("btnHint").classList.toggle("hidden", !typing);
+    $("btnHint").disabled = false;
+    $("btnPass").classList.toggle("hidden", R.mode === "zaman" && !typing);
+    $("btnNext").classList.add("hidden");
+    const sm = $("streakMsg");
+    sm.classList.toggle("hidden", !(R.mode === "zaman"));
+    sm.textContent = R.mode === "zaman" ? `✔ ${R.ok}   ✘ ${R.bad}` : "";
+  }
+  // ilk harfler açık, diğerleri "_" (ör. "S__ J______________ K____")
+  function hintPattern(cap) {
+    let first = true;
+    return [...cap].map((ch) => { if (ch === " " || ch === "-" || ch === "'") { first = true; return ch === " " ? " " : ch; } const r = first ? ch.toLocaleUpperCase("tr") : "_"; first = false; return r; }).join("");
+  }
+  function renderTyped() {
+    const q = R.q, box = $("abox");
+    const done = R.phase !== "q";
+    box.classList.toggle("empty", !q.typed && !done);
+    box.classList.toggle("cur", !done);
+    box.classList.toggle("okk", done && q.res && q.res.ok);
+    box.classList.toggle("badd", done && q.res && !q.res.ok);
+    box.textContent = q.typed ? q.typed : done ? "—" : "Başkenti yaz…";
+    $("hintLine").textContent = q.hint ? hintPattern(q.e.capital) : "";
+    $("btnHint").disabled = q.hint;
+  }
+  function renderReveal() {
+    const q = R.q, e = q.e, res = q.res;
+    const fl = $("flash"); fl.className = "flash"; void fl.offsetWidth; fl.className = "flash " + (res.ok ? "ok" : "bad");
+    setTimeout(() => (fl.className = "flash"), 140);
+    if (!res.ok) shakeCard();
+    if (q.choices) {
+      [...$("choices").children].forEach((b, k) => {
+        b.disabled = true;
+        const x = q.choices[k];
+        if (x === e) b.classList.add("right");
+        else if (k === q.picked) b.classList.add("wrong");
+        else b.classList.add("dim");
+      });
+    } else renderTyped();
+    let head;
+    if (res.ok) head = `<div class="res ok">✔ Doğru! +${q.gained}${R.streak >= 3 ? ` · 🔥 ${R.streak} seri` : ""}</div>`;
+    else if (res.info.kind === "timeout") head = `<div class="res bad">⏰ Süre doldu</div>`;
+    else if (res.info.kind === "pass") head = `<div class="res bad">⏭ Pas geçildi</div>`;
+    else head = `<div class="res bad">✘ Yanlış</div>`;
+    let extra = "";
+    if (q.dir === "type") {
+      if (res.ok && res.info.kind === "typo") extra = `<div class="note">Küçük bir yazım hatasıyla kabul edildi.</div>`;
+      else if (!res.ok && res.info.other) extra = `<div class="note">${esc(res.info.kind === "other" ? "Yazdığın" : "Yazdığına en yakın başkent")}: ${esc(res.info.other.capital)} (${esc(res.info.other.country)})</div>`;
+    } else if (!res.ok && q.picked != null) {
+      const x = q.choices[q.picked];
+      extra = `<div class="note">Senin seçimin: ${q.dir === "cap" ? `${esc(x.capital)} (${esc(x.country)} başkenti)` : `${esc(x.country)} (başkenti ${esc(x.capital)})`}</div>`;
+    }
+    const note = e.note && R.mode !== "zaman" ? `<div class="note">ℹ️ ${esc(e.note)}</div>` : "";
+    $("fb").innerHTML = head + `<div class="fact">${esc(e.country)} · Başkent: <b>${esc(e.capital)}</b></div>` + (R.mode === "zaman" ? "" : extra) + note;
+    if (R.mode !== "zaman") {
+      $("btnHint").classList.add("hidden"); $("btnPass").classList.add("hidden");
+      const nb = $("btnNext"); nb.classList.remove("hidden");
+      nb.textContent = R.idx + 1 >= R.items.length ? "Sonuçlar →" : "Devam →";
+      try { nb.focus({ preventScroll: true }); } catch { /* yoksay */ }
+    } else {
+      $("streakMsg").textContent = `✔ ${R.ok}   ✘ ${R.bad}`;
+    }
+  }
+  function shakeCard() { const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+
+  function renderEnd(isRec, best) {
+    const z = R.mode === "zaman";
+    $("endTitle").textContent = z ? "Süre doldu!" : R.replay ? "Tekrar bitti!" : "Tur bitti!";
+    $("endBigLbl").textContent = z ? "Doğru cevap" : "Puan";
+    $("endBig").textContent = z ? R.ok : R.score;
+    $("endRec").classList.toggle("hidden", !isRec);
+    $("endOk").textContent = R.ok; $("endBad").textContent = R.bad; $("endStreak").textContent = R.maxStreak;
+    $("endBest").textContent = R.replay ? "Tekrar çalışma turu rekora sayılmaz." : `${MODES[R.mode].name} en iyi: ${best}${z ? " doğru" : " puan"}${z ? ` · Puan: ${R.score}` : ""}`;
+    const m = masteredCount(), d = m - R.mast0;
+    $("endMast").textContent = `🎓 Öğrenilen ülke: ${m} / ${DATA.length}` + (d > 0 ? ` (+${d})` : "");
+    const mist = $("endMist");
+    if (R.mistakes.length) {
+      mist.innerHTML = `<h3>Hatalar (${R.mistakes.length})</h3>` + R.mistakes.map((x) =>
+        `<div class="mi">${esc(x.e.country)} → <b>${esc(x.e.capital)}</b><small>Senin cevabın: ${esc(x.given || "—")}</small></div>`).join("");
+      mist.classList.remove("hidden");
+    } else {
+      mist.innerHTML = `<div class="mi" style="text-align:center">🎉 Hiç hata yok, harika!</div>`;
+      mist.classList.toggle("hidden", R.ok === 0);
+    }
+    $("btnRetry").classList.toggle("hidden", !R.mistakes.length);
+    $("btnRetry").textContent = `🔁 Tekrar çalış (${R.mistakes.length})`;
+  }
+
+  // ---------- Menü ----------
+  function renderMenu() {
+    const m = masteredCount();
+    $("mastNum").textContent = m; $("mastTot").textContent = DATA.length;
+    $("mastBar").style.width = (m / DATA.length) * 100 + "%";
+    $("modes").innerHTML = Object.entries(MODES).map(([k, md]) => {
+      const b = bestOf(k);
+      return `<button class="mbtn" data-m="${k}" style="--mc:${md.mc}"><span class="ico">${md.ico}</span><b>${esc(md.name)}</b><small>${esc(md.desc)}</small>${b ? `<span class="bst">🏆 ${b}${k === "zaman" ? " doğru" : " puan"}</span>` : ""}</button>`;
+    }).join("");
+    $("contChips").innerHTML = [["ALL", "🧭 Tümü", "#4ade80"], ...CORDER.map((k) => [k, CONT[k].emo + " " + CONT[k].name, CONT[k].col])].map(([k, l, col]) =>
+      `<button class="chip${settings.cont === k ? " on" : ""}" data-c="${k}" style="--c:${col}">${esc(l)}</button>`).join("");
+    for (const [id, key] of [["diffSeg", "diff"], ["lenSeg", "len"], ["qtSeg", "qt"]])
+      [...$(id).children].forEach((b) => b.classList.toggle("on", String(settings[key]) === b.dataset.v));
+    const p = pool(settings.cont, settings.diff, "cap");
+    $("poolInfo").textContent = `Seçimde ${p.length} ülke · ${settings.diff === "kolay" ? "Kolay: tanınmış ülkeler" : "Zor: tüm ülkeler"}${p.length < settings.len ? ` · tur ${p.length} soru` : ""}`;
+    $("btnResume").classList.toggle("hidden", !active());
+  }
+
+  // ---------- Atlas ----------
+  let atlasCont = "ALL", atlasFrom = "menu";
+  const dotsHtml = (e) => { const m = mOf(e), s = Math.min(MASTER, (m && m.s) || 0); return `<span class="dots${s >= MASTER ? " m" : ""}" title="${s >= MASTER ? "Öğrenildi" : "Üst üste doğru: " + s}">${[0, 1, 2].map((k) => `<i class="${k < s ? "on" : ""}"></i>`).join("")}</span>`; };
+  function renderAtlas() {
+    $("atlasChips").innerHTML = [["ALL", "Tümü", "#4ade80"], ...CORDER.map((k) => [k, CONT[k].name, CONT[k].col])].map(([k, l, col]) =>
+      `<button class="chip${atlasCont === k ? " on" : ""}" data-c="${k}" style="--c:${col}">${esc(l)}</button>`).join("");
+    const q = norm($("atlasSearch").value);
+    const list = DATA.filter((e) => (atlasCont === "ALL" || e.conts.includes(atlasCont)) && (!q || e.search.includes(q)));
+    const groups = atlasCont === "ALL" ? CORDER : [atlasCont];
+    let html = "";
+    for (const g of groups) {
+      const items = list.filter((e) => (atlasCont === "ALL" ? e.cont === g : true)).sort((a, b) => a.country.localeCompare(b.country, "tr"));
+      if (!items.length) continue;
+      const mm = items.filter(isMastered).length;
+      html += `<div class="agh" style="--c:${CONT[g].col}">${CONT[g].emo} ${esc(CONT[g].name)} <small>${items.length} ülke · ${mm} öğrenildi</small></div>`;
+      html += items.map((e) => `<div class="arow${e.note ? " hasnote" : ""}" data-i="${e.i}"><span class="ac">${esc(e.country)}</span><span class="acap">${esc(e.capital)}${e.note ? '<span class="ni">ⓘ</span>' : ""}</span>${dotsHtml(e)}</div>`).join("");
+    }
+    $("atlasList").innerHTML = html || `<div class="aempty">Sonuç bulunamadı.</div>`;
+    $("atlasCount").textContent = `${masteredCount()} / ${DATA.length} öğrenildi`;
+  }
+
+  // ---------- Ekranlar ----------
+  const screens = { menu: $("menuScreen"), end: $("endScreen"), atlas: $("atlasScreen") };
+  let cur = "menu";
+  function show(name) {
+    for (const [k, el] of Object.entries(screens)) el.classList.toggle("hidden", k !== name);
+    cur = name;
+    if (name === "menu") renderMenu();
+    if (name === "atlas") renderAtlas();
+    if (name === "menu" || name === "atlas") pause();
+    if (!name) resume();
+  }
+  const overlayOpen = () => cur !== null;
+  function openAtlas() { atlasFrom = cur; show("atlas"); }
+  function closeAtlas() { show(atlasFrom === "end" ? "end" : atlasFrom === null && active() ? null : "menu"); }
+
+  // ---------- Klavye ----------
+  const KROWS = [[..."QWERTYUIOPĞÜ"], [..."ASDFGHJKLŞİ"], [..."ZXCVBNMÖÇ"]];
+  const ALSET = new Set([...KROWS.flat(), " ", "-", "'", "Â", "Î", "Û", "É", "Ã", "Á", "Í", "Ó", "Ú", "È"]);
+  const kbd = $("kbd");
+  function mkKey(label, col, row, cls, act, aria) {
+    const b = document.createElement("button");
+    b.className = "key" + (cls ? " " + cls : ""); b.tabIndex = -1; b.type = "button";
+    b.style.gridColumn = col; b.style.gridRow = row;
+    if (label.startsWith("<")) b.innerHTML = label; else b.textContent = label;
+    b.setAttribute("aria-label", aria || label); b.dataset.act = act;
+    kbd.appendChild(b); return b;
+  }
+  KROWS[0].forEach((c, i) => mkKey(c, `${1 + i * 2} / span 2`, 1, "", c));
+  KROWS[1].forEach((c, i) => mkKey(c, `${2 + i * 2} / span 2`, 2, "", c));
+  mkKey("Gir", "1 / span 3", 3, "wide enter", "ENTER", "Gir");
+  KROWS[2].forEach((c, i) => mkKey(c, `${4 + i * 2} / span 2`, 3, "", c));
+  mkKey('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>', "22 / span 3", 3, "wide del", "DEL", "Sil");
+  mkKey("boşluk", "6 / span 14", 4, "space", "SPACE", "Boşluk");
+  function keyAct(act) { ac(); if (act === "ENTER") submitTyped(); else if (act === "DEL") delKey(); else if (act === "SPACE") typeKey(" "); else typeKey(act); }
+  kbd.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".key"); if (!b) return;
+    e.preventDefault();
+    b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 110);
+    keyAct(b.dataset.act);
+  });
+  kbd.addEventListener("contextmenu", (e) => e.preventDefault());
+  function flashKey(act) { const b = kbd.querySelector(`[data-act="${act}"]`); if (b) { b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 110); } }
+
+  // ---------- Olaylar ----------
+  $("choices").addEventListener("click", (e) => { const b = e.target.closest(".ch"); if (b && !b.disabled) answerChoice(+b.dataset.k); });
+  $("btnNext").addEventListener("click", () => { if (R && R.phase === "reveal" && R.mode !== "zaman") next(); });
+  $("btnPass").addEventListener("click", () => pass());
+  $("btnHint").addEventListener("click", () => useHint());
+  $("btnMenu").addEventListener("click", () => show("menu"));
+  $("btnAtlasTop").addEventListener("click", () => { ac(); openAtlas(); });
+  $("btnAtlas").addEventListener("click", () => openAtlas());
+  $("btnAtlasClose").addEventListener("click", () => closeAtlas());
+  $("btnResume").addEventListener("click", () => show(null));
+  $("btnMute").addEventListener("click", () => { setMute(!muted); if (!muted) { ac(); sfx.key(); } });
+  $("btnRetry").addEventListener("click", () => retryMistakes());
+  $("btnAgain").addEventListener("click", () => startRound(R ? R.mode : "bul"));
+  $("btnEndMenu").addEventListener("click", () => show("menu"));
+  $("modes").addEventListener("click", (e) => { const b = e.target.closest(".mbtn"); if (b) startRound(b.dataset.m); });
+  $("contChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; settings.cont = b.dataset.c; saveSettings(); sfx.key(); renderMenu(); });
+  for (const [id, key, num] of [["diffSeg", "diff", false], ["lenSeg", "len", true], ["qtSeg", "qt", true]])
+    $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; settings[key] = num ? +b.dataset.v : b.dataset.v; saveSettings(); ac(); sfx.key(); renderMenu(); });
+  $("atlasChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; atlasCont = b.dataset.c; renderAtlas(); $("atlasList").scrollTop = 0; });
+  $("atlasSearch").addEventListener("input", () => renderAtlas());
+  $("atlasList").addEventListener("click", (e) => {
+    const r = e.target.closest(".arow"); if (!r) return;
+    const d = DATA[+r.dataset.i]; if (!d.note) return;
+    const nx = r.querySelector(".anote");
+    if (nx) nx.remove(); else r.insertAdjacentHTML("beforeend", `<div class="anote">ℹ️ ${esc(d.note)}</div>`);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (cur === "atlas") { if (k === "Escape") { e.preventDefault(); closeAtlas(); } return; }
+    if (cur === "menu") { if (k === "Escape" && active()) { e.preventDefault(); show(null); } else if (k === "m" || k === "M") setMute(!muted); return; }
+    if (cur === "end") { if (k === "Enter") { e.preventDefault(); $("btnAgain").click(); } else if (k === "Escape") show("menu"); return; }
+    if (!R) return;
+    if (k === "Escape") { e.preventDefault(); show("menu"); return; }
+    const typing = R.q && R.q.dir === "type";
+    if (typing && R.phase === "q") {
+      if (k === "Backspace" || k === "Delete") { e.preventDefault(); flashKey("DEL"); delKey(); return; }
+      if (k === "Enter") { e.preventDefault(); flashKey("ENTER"); submitTyped(); return; }
+      if (k.length === 1) {
+        const c = k.toLocaleUpperCase("tr");
+        if (ALSET.has(c)) { e.preventDefault(); ac(); if (c === " ") flashKey("SPACE"); else flashKey(c); typeKey(c); }
+      }
+      return;
+    }
+    if (k === "m" || k === "M") { setMute(!muted); return; }
+    if (R.phase === "q" && /^[1-4]$/.test(k)) { e.preventDefault(); ac(); answerChoice(+k - 1); return; }
+    if (R.phase === "reveal" && (k === "Enter" || k === " ")) { e.preventDefault(); if (R.mode !== "zaman") next(); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+    else if (!overlayOpen()) resume();
+  });
+
+  setMute(muted);
+  show("menu");
+
+  if (location.hash === "#dbg") window.__dbg = {
+    DATA, CONT, CAPMAP, MODES, norm, lev, checkTyped, makeChoices, pool, weight, weightedSample, masteredCount, isMastered, record,
+    startRound, next, answerChoice, submitTyped, typeKey, delKey, pass, timeoutQ, useHint, finish, retryMistakes, tick, show, renderAtlas, hintPattern,
+    pause, resume, bestOf, load, store,
+    get R() { return R; }, get M() { return M; }, get cur() { return cur; },
+    get settings() { return settings; }, set(k, v) { settings[k] = v; saveSettings(); },
+    warp(ms) { if (R) { if (R.endAt) R.endAt -= ms; if (R.q && R.q.qEnd) R.q.qEnd -= ms; } tick(); },
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120f24">
+  <title>Sapan Kulesi</title>
+  <meta name="description" content="Jöleyi sapan gibi geri çek, bırak, platformdan platforma fırla. Kayan, çöken ve zıplatan platformlar; aşağıdan yükselen lavdan kaç!">
+  <link rel="canonical" href="https://abarow.com/noadgames/sapan-kulesi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Sapan Kulesi · Mini Oyunlar">
+  <meta property="og:description" content="Jöleyi sapan gibi geri çek, bırak, platformdan platforma fırla. Kayan, çöken ve zıplatan platformlar; aşağıdan yükselen lavdan kaç!">
+  <meta property="og:url" content="https://abarow.com/noadgames/sapan-kulesi/">
+  <style>
+    :root { --bg:#120f24; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#f2f2f5; --muted:#ada6c8; --accent:#34d399; --accent-hover:#6ee7b7; --danger:#ff4d6d; --gold:#ffc542; --s:1; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; background:radial-gradient(ellipse at top,#2a2350 0%,var(--bg) 60%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; overscroll-behavior:none; }
+    #app { display:flex; flex-direction:column; gap:8px; }
+    .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; height:44px; }
+    .stats { display:flex; gap:12px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; transition:background .15s; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stage { position:relative; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.6); margin:0 auto; }
+    canvas { display:block; touch-action:none; }
+    .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(12px * var(--s)); padding:16px; text-align:center; background:rgba(14,11,28,.8); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); font-size:max(12px, calc(15px * var(--s))); overflow:auto; animation:fade .2s ease-out; touch-action:pan-y; }
+    .overlay.hidden { display:none; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .title { margin:0; font-size:max(26px, calc(38px * var(--s))); font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); } .title .accent2 { color:#f472b6; }
+    .crash { color:#fb923c; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; max-width:310px; text-align:left; }
+    .help strong { color:var(--text); font-weight:600; }
+    kbd { display:inline-block; min-width:1.7em; padding:1px 6px; border-radius:5px; background:rgba(255,255,255,.12); border-bottom:2px solid rgba(255,255,255,.2); color:var(--text); font:inherit; font-size:.9em; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:700; font-size:1.1em; color:#022c22; background:var(--accent); cursor:pointer; box-shadow:0 4px 16px rgba(52,211,153,.35); transition:background .15s, transform .1s; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn:active { transform:scale(.97); }
+    .btn.secondary { background:transparent; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.25); font-weight:600; font-size:1em; }
+    .hint { color:var(--muted); font-size:.85em; margin:0; }
+    .final-score { font-size:max(40px, calc(56px * var(--s))); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+    .label { color:var(--muted); font-size:.85em; text-transform:uppercase; letter-spacing:.12em; }
+    .badge { background:var(--gold); color:#1a1a1a; font-weight:800; font-size:.85em; padding:4px 12px; border-radius:999px; animation:pop .5s cubic-bezier(.2,1.6,.4,1); }
+    .badge.hidden { display:none; }
+    @keyframes pop { from { transform:scale(0); } to { transform:scale(1); } }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .best-line { color:var(--muted); margin:0; } .best-line b { color:var(--text); }
+    .legend { display:grid; grid-template-columns:auto 1fr; gap:5px 10px; align-items:center; text-align:left; color:var(--muted); font-size:.88em; }
+    .legend i { display:block; width:28px; height:8px; border-radius:4px; }
+    @media (prefers-reduced-motion: reduce) { .overlay, .badge { animation:none; } }
+  </style>
+<style id="side-hud">/* Yatay telefon: bilgi çubuğu solda */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.side-hud-ok #app { flex-direction: row !important; align-items: center; gap: 12px; width: auto !important; }
+  body.side-hud-ok .hud { flex-direction: column; height: auto; justify-content: center; align-items: stretch; gap: 12px; max-width: 150px; }
+  body.side-hud-ok .hud .stats { flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+  body.side-hud-ok .hud .actions { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; justify-content: start; }
+  body.side-hud-ok .rotate-hint { display: none !important; }
+}
+</style>
+<script>
+  window.__side = () => document.body.classList.contains("side-hud-ok") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  window.__sideW = (hud) => (window.__side() ? hud.offsetWidth + 14 : 0);
+  window.__sideH = (hud, extra) => (window.__side() ? 20 : hud.offsetHeight + extra);
+</script>
+</head>
+<body class="side-hud-ok">
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Yükseklik <b id="hudScore">0</b> m</span>
+      <span>★ <b id="hudStars">0</b></span>
+      <span>Rekor <b id="hudBest">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="overlay" id="menuScreen">
+      <h1 class="title"><span class="accent">Sapan</span> <span class="accent2">Kulesi</span></h1>
+      <ul class="help">
+        <li id="ctrlHelp"><strong>Geri çek ve bırak</strong>: jöle sapan gibi ters yöne fırlar. Ekranın her yerinden çekebilirsin. Klavye: <kbd>←</kbd><kbd>→</kbd> açı, <kbd>↑</kbd><kbd>↓</kbd> güç, <kbd>Boşluk</kbd> fırlat.</li>
+        <li>Platformlara <strong>üstten kon</strong>; alttan geçebilirsin. Aşağıdan <strong>lav yükseliyor</strong>, hızlı tırman!</li>
+      </ul>
+      <div class="legend">
+        <i style="background:#64748b"></i><span>Taş: sağlam</span>
+        <i style="background:#a78bfa"></i><span>Kayar: sağa sola gider</span>
+        <i style="background:#d97706"></i><span>Çürük: üstüne konunca çöker</span>
+        <i style="background:#34d399"></i><span>Yay: seni yukarı fırlatır</span>
+      </div>
+      <button class="btn" id="btnStart">Başla</button>
+      <p class="hint" id="startHint"><kbd>Enter</kbd> ile de başlayabilirsin</p>
+    </div>
+    <div class="overlay hidden" id="pauseScreen">
+      <h2 class="title">Duraklatıldı</h2>
+      <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnRestartFromPause">Yeniden Başla</button></div>
+    </div>
+    <div class="overlay hidden" id="overScreen">
+      <h2 class="title crash">Lav yetişti!</h2>
+      <div><div class="label">Yükseklik</div><div class="final-score"><span id="finalScore">0</span> m</div></div>
+      <p class="hint" id="finalInfo"></p>
+      <span class="badge hidden" id="newRecord">YENİ REKOR!</span>
+      <p class="best-line">Rekor: <b id="finalBest">0</b> m</p>
+      <button class="btn" id="btnRestart">Tekrar Dene</button>
+      <p class="hint" id="restartHint"><kbd>Enter</kbd> ile hemen tekrar başla</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const W = 360, H = 560, GRAV = 1400, R = 13, MAXPULL = 110, PULLK = 8.4, MAXV = 920, TAU = Math.PI * 2;
+  const STORE_BEST = "sapan.best", STORE_MUTED = "sapan.muted";
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), over: $("overScreen") };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  if (isTouch) { $("ctrlHelp").innerHTML = "Parmağını ekranın <strong>her yerinde geri çek ve bırak</strong>: jöle sapan gibi ters yöne fırlar. Noktalar gideceği yolu gösterir."; $("startHint").style.display = "none"; $("restartHint").style.display = "none"; }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---------- Durum ----------
+  // Dünya y'si yukarı doğru azalır; camY ekranın üst kenarının dünya y'si
+  let state = "menu";
+  let best = parseInt(load(STORE_BEST), 10) || 0;
+  let B, plats, starsList, camY, lavaY, topGen, particles, popups, starCount, playTime, startY, maxH, aim, keyAim;
+  let shake = 0, flash = 0, overReady = false, overTimer = null, textBoost = 1;
+  function reset() {
+    plats = []; starsList = []; particles = []; popups = []; starCount = 0; playTime = 0;
+    plats.push({ x: 60, y: 480, w: 240, kind: "stone", vx: 0, crumble: -1 });
+    topGen = 480;
+    genPlats(-600);
+    B = { x: W / 2, y: 480 - R, vx: 0, vy: 0, on: plats[0], squash: 0, blink: 0 };
+    camY = 0; lavaY = H + 160; startY = B.y; maxH = 0;
+    aim = null; keyAim = { ang: -Math.PI / 2, pow: 0.6 };
+    shake = 0; flash = 0;
+    updateHud(true);
+  }
+  function genPlats(untilY) {
+    while (topGen > untilY) {
+      const h = Math.max(0, (480 - topGen) / 30);   // yaklaşık metre
+      const gap = clamp(rand(95, 150) + h * 0.12, 95, 185);
+      topGen -= gap;
+      const w = clamp(rand(70, 110) - h * 0.15, 52, 110);
+      const x = rand(14, W - 14 - w);
+      const r = Math.random();
+      let kind = "stone";
+      if (h > 15 && r < Math.min(0.3, 0.1 + h / 600)) kind = "crumble";
+      else if (h > 30 && r < Math.min(0.55, 0.3 + h / 600)) kind = "slide";
+      else if (h > 10 && r > 0.9) kind = "spring";
+      plats.push({ x, y: topGen, w, kind, vx: kind === "slide" ? (Math.random() < 0.5 ? -1 : 1) * rand(40, 70 + h * 0.4) : 0, crumble: -1 });
+      if (Math.random() < 0.4) starsList.push({ x: clamp(x + w / 2 + rand(-60, 60), 20, W - 20), y: topGen - rand(40, 80), got: false, t: Math.random() * 6 });
+    }
+  }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(freq, dur, { type = "sine", vol = 0.05, delay = 0, slideTo = 0 } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    stretch: () => tone(200, 0.05, { type: "triangle", vol: 0.02 }),
+    launch: (p) => tone(260 + p * 300, 0.16, { type: "triangle", vol: 0.06, slideTo: 700 + p * 500 }),
+    land: () => tone(180, 0.08, { type: "sine", vol: 0.06, slideTo: 110 }),
+    wall: () => tone(300, 0.05, { type: "triangle", vol: 0.03 }),
+    spring: () => { tone(400, 0.2, { type: "sine", vol: 0.06, slideTo: 1200 }); },
+    crumble: () => tone(150, 0.25, { type: "sawtooth", vol: 0.04, slideTo: 60 }),
+    star: () => { tone(988, 0.07, { type: "triangle" }); tone(1319, 0.12, { type: "triangle", delay: 0.06 }); },
+    die: () => { tone(220, 0.5, { type: "sawtooth", vol: 0.07, slideTo: 50 }); },
+    start: () => { tone(440, 0.08, { type: "triangle" }); tone(660, 0.12, { type: "triangle", delay: 0.08 }); },
+    milestone: () => { tone(660, 0.07, { type: "triangle" }); tone(990, 0.1, { type: "triangle", delay: 0.07 }); },
+  };
+  function setMuted(m) { muted = m; save(STORE_MUTED, m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Arayüz ----------
+  function showScreen(n) { for (const k in screens) screens[k].classList.toggle("hidden", k !== n); }
+  const height = () => Math.floor(maxH / 30);
+  let shown = -1;
+  function updateHud(force) {
+    const m = height();
+    if (force || m !== shown) { shown = m; $("hudScore").textContent = m; $("hudBest").textContent = Math.max(best, m); }
+    $("hudStars").textContent = starCount;
+  }
+  function setPauseIcon(p) { $("icoPause").style.display = p ? "none" : ""; $("icoPlay").style.display = p ? "" : "none"; $("btnPause").setAttribute("aria-label", p ? "Devam et" : "Duraklat"); }
+  function startGame() { ensureAudio(); clearTimeout(overTimer); reset(); state = "playing"; overReady = false; showScreen(null); $("btnPause").disabled = false; setPauseIcon(false); sfx.start(); if (document.activeElement) document.activeElement.blur(); }
+  function pauseGame() { if (state !== "playing") return; state = "paused"; aim = null; setPauseIcon(true); showScreen("pause"); }
+  function resumeGame() { if (state !== "paused") return; ensureAudio(); state = "playing"; setPauseIcon(false); showScreen(null); if (document.activeElement) document.activeElement.blur(); }
+  function gameOver() {
+    state = "over"; aim = null; sfx.die();
+    for (let i = 0; i < 30; i++) { const a = -Math.PI / 2 + rand(-1.2, 1.2); particles.push({ x: B.x, y: B.y, vx: Math.cos(a) * rand(60, 220), vy: Math.sin(a) * rand(100, 300), life: rand(0.5, 1), max: 1, color: Math.random() < 0.5 ? "#fb923c" : "#fde047", size: rand(2, 5) }); }
+    shake = reducedMotion ? 0 : 0.4; flash = 0.7;
+    if (navigator.vibrate) navigator.vibrate(150);
+    $("btnPause").disabled = true;
+    const m = height(), isRecord = m > best;
+    if (isRecord) { best = m; save(STORE_BEST, best); }
+    $("finalScore").textContent = m; $("finalBest").textContent = best;
+    $("finalInfo").textContent = `${starCount} yıldız topladın`;
+    $("newRecord").classList.toggle("hidden", !(isRecord && m > 0));
+    updateHud(true);
+    overTimer = setTimeout(() => { showScreen("over"); overReady = true; }, 900);
+  }
+
+  // ---------- Fırlatma ----------
+  function launchVel(px, py) {
+    // Çekme vektörü (px,py) -> ters yönde hız
+    const l = Math.hypot(px, py), m = Math.min(l, MAXPULL), k = l ? m / l : 0;
+    let vx = -px * k * PULLK, vy = -py * k * PULLK;
+    const sp = Math.hypot(vx, vy); if (sp > MAXV) { vx *= MAXV / sp; vy *= MAXV / sp; }
+    return [vx, vy, m / MAXPULL];
+  }
+  function launch(vx, vy, p) {
+    if (!B.on || state !== "playing") return;
+    if (Math.hypot(vx, vy) < 120) return;
+    B.on = null; B.vx = vx; B.vy = vy; B.squash = -0.35; sfx.launch(p);
+  }
+
+  // ---------- Girdi ----------
+  const keys = new Set();
+  window.addEventListener("keydown", (e) => {
+    const code = e.code || e.key, isEnter = code === "Enter" || code === "NumpadEnter";
+    if ((isEnter || code === "Space") && e.target instanceof HTMLButtonElement) return;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyA", "KeyD", "KeyW", "KeyS"].includes(code) && state === "playing") { e.preventDefault(); keys.add(code); return; }
+    if (code === "Space" && state === "playing") { e.preventDefault(); if (B.on) { const v = keyVel(); launch(v[0], v[1], keyAim.pow); } return; }
+    if (code === "KeyP" || code === "Escape") { state === "playing" ? pauseGame() : resumeGame(); return; }
+    if (code === "KeyM") { setMuted(!muted); return; }
+    if (isEnter || code === "Space") { e.preventDefault(); if (state === "menu" || (state === "over" && overReady)) startGame(); else if (state === "paused") resumeGame(); }
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code || e.key));
+  function keyVel() { const sp = 300 + keyAim.pow * (MAXV - 300); return [Math.cos(keyAim.ang) * sp, Math.sin(keyAim.ang) * sp]; }
+  function toLogical(cx, cy) { const r = canvas.getBoundingClientRect(); return [(cx - r.left) / r.width * W, (cy - r.top) / r.height * H]; }
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest && e.target.closest("button, a, input, .overlay")) return;
+    if (state !== "playing") return;
+    e.preventDefault(); ensureAudio();
+    const [x, y] = toLogical(e.clientX, e.clientY);
+    aim = { id: e.pointerId, sx: x, sy: y, x, y };
+  }, { passive: false });
+  document.addEventListener("pointermove", (e) => { if (aim && aim.id === e.pointerId) { const [x, y] = toLogical(e.clientX, e.clientY); aim.x = x; aim.y = y; } });
+  document.addEventListener("pointerup", (e) => {
+    if (!aim || aim.id !== e.pointerId) return;
+    const [vx, vy, p] = launchVel(aim.x - aim.sx, aim.y - aim.sy); aim = null;
+    if (B.on) launch(vx, vy, p);
+  });
+  document.addEventListener("pointercancel", () => { aim = null; });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  window.addEventListener("blur", () => { keys.clear(); pauseGame(); });
+  $("btnStart").addEventListener("click", startGame);
+  $("btnRestart").addEventListener("click", startGame);
+  $("btnRestartFromPause").addEventListener("click", startGame);
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnPause").addEventListener("click", (e) => { state === "playing" ? pauseGame() : resumeGame(); e.currentTarget.blur(); });
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); });
+
+  // ---------- Fizik ----------
+  // Bir adım: duvar sekmesi, tek yönlü platform inişi. Simülasyonda da kullanılır.
+  function physStep(b, dt, sim) {
+    b.vy += GRAV * dt;
+    const oy = b.y;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx) * 0.6; if (!sim) sfx.wall(); }
+    if (b.x > W - R) { b.x = W - R; b.vx = -Math.abs(b.vx) * 0.6; if (!sim) sfx.wall(); }
+    if (b.vy > 0) {
+      for (const p of plats) {
+        if (p.gone) continue;
+        const top = p.y;
+        if (oy + R <= top + 1 && b.y + R >= top && b.x >= p.x - 4 && b.x <= p.x + p.w + 4) return p;
+      }
+    }
+    return null;
+  }
+  function land(p) {
+    B.y = p.y - R; B.vy = 0; B.vx = 0; B.on = p; B.squash = 0.4;
+    if (p.kind === "spring") { B.on = null; B.vy = -1050; B.vx *= 0.5; sfx.spring(); for (let i = 0; i < 10; i++) particles.push({ x: B.x, y: p.y, vx: rand(-90, 90), vy: rand(-160, -40), life: 0.5, max: 0.5, color: "#34d399", size: 3 }); return; }
+    if (p.kind === "crumble" && p.crumble < 0) { p.crumble = 0.8; sfx.crumble(); }
+    sfx.land();
+    for (let i = 0; i < 6; i++) particles.push({ x: B.x + rand(-8, 8), y: p.y, vx: rand(-60, 60), vy: rand(-80, -20), life: 0.35, max: 0.35, color: "rgba(255,255,255,.6)", size: 3 });
+  }
+  const STEP = 1 / 120;
+  function step(dt) {
+    playTime += dt;
+    for (const p of plats) {
+      if (p.kind === "slide") { p.x += p.vx * dt; if (p.x < 10 || p.x + p.w > W - 10) { p.vx *= -1; p.x = clamp(p.x, 10, W - 10 - p.w); } }
+      if (p.crumble > 0) { p.crumble -= dt; if (p.crumble <= 0) { p.gone = true; for (let i = 0; i < 10; i++) particles.push({ x: p.x + rand(0, p.w), y: p.y, vx: rand(-40, 40), vy: rand(0, 120), life: 0.8, max: 0.8, color: "#d97706", size: 4 }); if (B.on === p) B.on = null; } }
+    }
+    // Klavye nişanı
+    if (keys.has("ArrowLeft") || keys.has("KeyA")) keyAim.ang = Math.max(-Math.PI + 0.15, keyAim.ang - dt * 1.6);
+    if (keys.has("ArrowRight") || keys.has("KeyD")) keyAim.ang = Math.min(-0.15, keyAim.ang + dt * 1.6);
+    if (keys.has("ArrowUp") || keys.has("KeyW")) keyAim.pow = Math.min(1, keyAim.pow + dt * 0.8);
+    if (keys.has("ArrowDown") || keys.has("KeyS")) keyAim.pow = Math.max(0, keyAim.pow - dt * 0.8);
+    if (B.on) {
+      const p = B.on;
+      if (p.kind === "slide") B.x = clamp(B.x + p.vx * dt, p.x + 2, p.x + p.w - 2);
+      B.y = p.y - R;
+      if (B.x < p.x - 6 || B.x > p.x + p.w + 6) B.on = null;
+    } else {
+      const hit = physStep(B, dt, false);
+      if (hit) land(hit);
+    }
+    B.squash += (0 - B.squash) * Math.min(1, dt * 10);
+    // Yükseklik ve kamera
+    const h = startY - B.y;
+    if (h > maxH) { const before = height(); maxH = h; if (Math.floor(height() / 25) > Math.floor(before / 25)) { sfx.milestone(); popup(height() + " m!", "#34d399", W / 2, B.y - 60); } }
+    const target = B.y - H * 0.6;
+    if (target < camY) camY += (target - camY) * Math.min(1, dt * 4);
+    else if (B.on) camY += (Math.min(target, lavaY - H + 40) - camY) * Math.min(1, dt * 1.5);
+    // Lav
+    const lavaSpeed = playTime < 3 ? 0 : Math.min(50, 12 + height() * 0.1);
+    lavaY -= lavaSpeed * dt;
+    if (lavaY > camY + H + 260) lavaY = camY + H + 260;   // çok geride kalmasın
+    if (B.y + R * 0.4 > lavaY) { gameOver(); return; }
+    // Yıldızlar
+    for (const s of starsList) { if (s.got) continue; s.t += dt; if ((s.x - B.x) ** 2 + (s.y - B.y) ** 2 < 26 * 26) { s.got = true; starCount++; sfx.star(); popup("★", "#fde047", s.x, s.y - 10); } }
+    genPlats(camY - 400);
+    plats = plats.filter((p) => p.y < lavaY + 40 && !(p.gone && p.y > camY + H));
+    starsList = starsList.filter((s) => !s.got && s.y < lavaY);
+    updateHud();
+  }
+  function popup(text, color, x, y) { popups.push({ text, color, x, y, life: 0.9 }); }
+  function effects(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 400 * dt; q.life -= dt; if (q.life <= 0) particles.splice(i, 1); }
+    for (let i = popups.length - 1; i >= 0; i--) { const q = popups[i]; q.y -= 30 * dt; q.life -= dt; if (q.life <= 0) popups.splice(i, 1); }
+    if (shake > 0) shake = Math.max(0, shake - dt);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+    B.blink -= dt; if (B.blink < -3) B.blink = 0.15;
+  }
+  // Yörünge önizlemesi
+  function preview(vx, vy) {
+    const b = { x: B.x, y: B.y, vx, vy }, pts = [];
+    for (let i = 0; i < 70; i++) { for (let k = 0; k < 2; k++) if (physStep(b, 1 / 60, true)) return pts; if (i % 3 === 0) pts.push([b.x, b.y]); }
+    return pts;
+  }
+
+  // ---------- Çizim ----------
+  function drawBg(t) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    const k = clamp(height() / 300, 0, 1);
+    g.addColorStop(0, k > 0.5 ? "#0b0a1a" : "#1e1b4b"); g.addColorStop(1, "#4c1d95");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // Kule duvarı tuğlaları (paralaks)
+    const off = (camY * 0.5) % 40;
+    ctx.fillStyle = "rgba(255,255,255,.035)";
+    for (let y = -40 - off; y < H + 40; y += 40) for (let x = ((Math.floor((y + camY * 0.5) / 40)) % 2) * 30 - 30; x < W; x += 60) ctx.fillRect(x + 2, y + 2, 56, 36);
+    // Yan duvarlar
+    ctx.fillStyle = "#312e81"; ctx.fillRect(0, 0, 6, H); ctx.fillRect(W - 6, 0, 6, H);
+  }
+  const PCOL = { stone: ["#64748b", "#94a3b8"], slide: ["#7c3aed", "#a78bfa"], crumble: ["#92400e", "#d97706"], spring: ["#047857", "#34d399"] };
+  function drawPlat(p) {
+    const y = p.y - camY; if (y < -20 || y > H + 20 || p.gone) return;
+    const [c1, c2] = PCOL[p.kind];
+    let sx = 0;
+    if (p.crumble > 0) sx = rand(-2, 2);
+    ctx.fillStyle = c1; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(p.x + sx, y, p.w, 12, 5); else ctx.rect(p.x + sx, y, p.w, 12); ctx.fill();
+    ctx.fillStyle = c2; ctx.fillRect(p.x + sx + 3, y, p.w - 6, 4);
+    if (p.kind === "crumble") { ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x + p.w * 0.3, y); ctx.lineTo(p.x + p.w * 0.36, y + 12); ctx.moveTo(p.x + p.w * 0.7, y); ctx.lineTo(p.x + p.w * 0.62, y + 12); ctx.stroke(); }
+    if (p.kind === "spring") { ctx.strokeStyle = "#a7f3d0"; ctx.lineWidth = 2; const cx = p.x + p.w / 2; ctx.beginPath(); for (let i = 0; i < 5; i++) ctx.lineTo(cx + (i % 2 ? 6 : -6), y - 2 - i * 2.4); ctx.stroke(); }
+    if (p.kind === "slide") { ctx.fillStyle = "#ddd6fe"; ctx.beginPath(); ctx.moveTo(p.x + 4, y + 6); ctx.lineTo(p.x + 10, y + 2); ctx.lineTo(p.x + 10, y + 10); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x + p.w - 4, y + 6); ctx.lineTo(p.x + p.w - 10, y + 2); ctx.lineTo(p.x + p.w - 10, y + 10); ctx.fill(); }
+  }
+  function drawBlob() {
+    if (state === "over") return;
+    const x = B.x, y = B.y - camY, s = B.squash;
+    ctx.save(); ctx.translate(x, y);
+    const sx = 1 + s * 0.6, sy = 1 - s * 0.6;
+    const g = ctx.createRadialGradient(-4, -5, 2, 0, 0, R * 1.3);
+    g.addColorStop(0, "#fbcfe8"); g.addColorStop(1, "#ec4899");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, s * R * 0.5, R * sx, R * sy, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#fff"; const ey = -3 + s * 3;
+    if (B.blink > 0) { ctx.fillRect(-6, ey, 4, 1.5); ctx.fillRect(2, ey, 4, 1.5); }
+    else { ctx.beginPath(); ctx.arc(-4, ey, 3, 0, TAU); ctx.arc(4, ey, 3, 0, TAU); ctx.fill(); ctx.fillStyle = "#1f2937"; const lx = clamp(B.vx * 0.003, -1.5, 1.5), ly = clamp(B.vy * 0.003, -1.5, 1.5); ctx.beginPath(); ctx.arc(-4 + lx, ey + ly, 1.5, 0, TAU); ctx.arc(4 + lx, ey + ly, 1.5, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(-5, -7, 3, 2, -0.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function drawAim() {
+    if (!B.on || state !== "playing") return;
+    let vx, vy, p;
+    if (aim) { [vx, vy, p] = launchVel(aim.x - aim.sx, aim.y - aim.sy); if (Math.hypot(vx, vy) < 120) return;
+      // Sapan lastiği
+      const pl = Math.min(MAXPULL, Math.hypot(aim.x - aim.sx, aim.y - aim.sy)), a = Math.atan2(aim.y - aim.sy, aim.x - aim.sx);
+      const bx = B.x + Math.cos(a) * pl * 0.35, by = B.y - camY + Math.sin(a) * pl * 0.35;
+      ctx.strokeStyle = "rgba(244,114,182,.7)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(B.x - 10, B.y - camY); ctx.lineTo(bx, by); ctx.lineTo(B.x + 10, B.y - camY); ctx.stroke();
+    } else if (keys.size || !isTouch) { [vx, vy] = keyVel(); p = keyAim.pow; } else return;
+    const pts = preview(vx, vy);
+    pts.forEach(([x, y], i) => { ctx.globalAlpha = 1 - i / pts.length * 0.8; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y - camY, 3, 0, TAU); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    // Güç çubuğu
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(B.x - 22, B.y - camY + 20, 44, 6);
+    ctx.fillStyle = p > 0.85 ? "#f43f5e" : "#34d399"; ctx.fillRect(B.x - 22, B.y - camY + 20, 44 * p, 6);
+  }
+  function drawLava(t) {
+    const y = lavaY - camY; if (y > H + 10) return;
+    ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 12) ctx.lineTo(x, y + Math.sin(x * 0.05 + t * 3) * 5);
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 12) ctx.lineTo(x, y + 8 + Math.sin(x * 0.07 - t * 2.5) * 4);
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fde047"; for (let i = 0; i < 6; i++) { const bx = (i * 67 + t * 20) % W, by = y + 16 + ((t * 40 + i * 30) % 30); ctx.beginPath(); ctx.arc(bx, by, 3, 0, TAU); ctx.fill(); }
+    // Uyarı
+    const dist = lavaY - B.y;
+    if (dist < 220 && state === "playing") { ctx.fillStyle = `rgba(249,115,22,${(1 - dist / 220) * 0.25})`; ctx.fillRect(0, 0, W, H); }
+  }
+  function draw() {
+    const t = performance.now() / 1000;
+    ctx.save();
+    if (shake > 0) { const m = shake * 12; ctx.translate(rand(-0.5, 0.5) * m, rand(-0.5, 0.5) * m); }
+    drawBg(t);
+    for (const p of plats) drawPlat(p);
+    for (const s of starsList) { const y = s.y - camY + Math.sin(s.t * 3) * 3; if (y < -20 || y > H + 20) continue; ctx.fillStyle = "#fde047"; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4.5 : 10; ctx.lineTo(s.x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+    drawAim();
+    drawBlob();
+    drawLava(t);
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - camY - q.size / 2, q.size, q.size); }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    ctx.textAlign = "center";
+    for (const q of popups) { ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.color; ctx.font = `800 ${Math.round(18 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText(q.text, q.x, q.y - camY); }
+    ctx.globalAlpha = 1;
+    if (state === "playing" && playTime < 5 && B.on) {
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = `700 ${Math.round(14 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+      ctx.fillText(isTouch ? "Parmağını geri çek, bırak!" : "Fareyle geri çek, bırak!", W / 2, 80);
+      if (!isTouch) ctx.fillText("ya da ← → ↑ ↓ ve Boşluk", W / 2, 80 + 20 * textBoost);
+    }
+    ctx.textAlign = "start";
+    if (flash > 0) { ctx.fillStyle = `rgba(249,115,22,${flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === "playing") { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; if (state !== "playing") { acc = 0; break; } } } else acc = 0;
+    if (state !== "paused") effects(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.max(0.3, Math.min((vw - 16 - __sideW(hud)) / W, (vh - __sideH(hud, 28)) / H, 1.6));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale), dpr = window.devicePixelRatio || 1;
+    textBoost = Math.max(1, Math.min(1.5, 0.85 / scale));
+    app.style.width = Math.max(cssW, Math.min(vw - 16, 330)) + "px"; stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    stage.style.setProperty("--s", Math.min(1.15, Math.max(0.75, scale)).toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize(); reset(); setMuted(muted);
+  requestAnimationFrame(loop);
+
+  window.__dbg = { get state() { return state; }, get B() { return B; }, get plats() { return plats; }, get height() { return height(); }, get lavaY() { return lavaY; }, startGame, launch, launchVel, physStep, MAXPULL,
+    step: (n) => { for (let i = 0; i < n && state === "playing"; i++) step(STEP); } };
+})();
+</script>
+</body>
+</html>

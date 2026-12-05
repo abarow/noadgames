@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f8f">
+  <title>Göl Kenarı</title>
+  <meta name="description" content="Sakin bir gölde olta at, mantar dalınca çek, ipin gerilimini dengede tut. Gün, gece, mevsim ve yağmur; 16 kayıtlık balık defteri ve dolunay sürprizi.">
+  <link rel="canonical" href="https://abarow.com/noadgames/gol-kenari/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Göl Kenarı · Mini Oyunlar">
+  <meta property="og:description" content="Sakin bir gölde olta at, mantar dalınca çek, ipin gerilimini dengede tut. Gün, gece, mevsim ve yağmur; 16 kayıtlık balık defteri ve dolunay sürprizi.">
+  <meta property="og:url" content="https://abarow.com/noadgames/gol-kenari/">
+  <style>
+    :root { --panel:rgba(15,35,45,.7); --panel-hover:rgba(30,60,75,.85); --text:#f2f8fa; --muted:#a9c3cc; --accent:#fbbf24; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:#16323f; color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
+    #cv { position:fixed; inset:0; width:100%; height:100%; display:block; }
+    .hud { position:fixed; left:0; right:0; top:0; display:flex; align-items:flex-start; justify-content:space-between; gap:6px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); pointer-events:none; z-index:5; }
+    .hud > * { pointer-events:auto; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .mid { flex:1; display:flex; justify-content:center; gap:6px; flex-wrap:wrap; pointer-events:none !important; }
+    .pill { background:var(--panel); border-radius:10px; padding:5px 10px; font-weight:800; font-size:13px; white-space:nowrap; }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; font:inherit; padding:0; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    @media (max-width:480px) { .back span { display:none; } .pill { font-size:12px; padding:4px 7px; } }
+    .toast { position:fixed; left:50%; top:96px; transform:translateX(-50%); background:rgba(15,35,45,.95); box-shadow:0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+    .toast.show { opacity:1; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(8,22,30,.84); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:560px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:38px; font-weight:900; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:var(--text); }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:900; font-size:1.05em; color:#3b2a05; background:var(--accent); cursor:pointer; box-shadow:0 0 22px rgba(251,191,36,.3); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; box-shadow:none; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .book { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; width:100%; }
+    .fish { background:rgba(255,255,255,.07); border-radius:14px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; }
+    .fish canvas { width:120px; height:56px; }
+    .fish b { font-size:14px; } .fish small { color:var(--muted); font-size:11.5px; line-height:1.3; }
+    .fish.no b { color:var(--muted); }
+    .big { font-size:28px; font-weight:900; }
+    #catchCv { width:240px; height:120px; }
+    .tag { display:inline-block; padding:3px 10px; border-radius:999px; background:var(--accent); color:#3b2a05; font-weight:900; font-size:13px; }
+    @media (max-height:520px) { .title { font-size:28px; } .card { gap:8px; } .help { font-size:13px; gap:4px; } #catchCv { width:180px; height:90px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+</head>
+<body>
+<canvas id="cv" aria-label="Göl"></canvas>
+<header class="hud">
+  <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+  <div class="mid"><span class="pill" id="pTime"></span><span class="pill" id="pSeason"></span><span class="pill" id="pBook"></span></div>
+  <div class="actions">
+    <button class="icon-btn" id="btnBook" title="Balık defteri (B)" aria-label="Balık defteri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 8h7M8 11h5"/></svg></button>
+    <button class="icon-btn" id="btnMenu" title="Nasıl oynanır (Esc)" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+      <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1 class="title">Göl <span class="accent">Kenarı</span></h1>
+    <p class="sub">Sakin bir göl, bir olta ve sen. Bütün türleri defterine ekleyebilecek misin?</p>
+    <div class="row"><button class="btn" id="btnPlay">Oltayı al</button></div>
+    <ul class="help">
+      <li>🎣 <b>Basılı tut</b>: güç dolar. <b>Bırak</b>: olta atılır. Uzağa attıkça su derinleşir, başka balıklar çıkar.</li>
+      <li>❗ Mantar <b>derin dalınca</b> hemen dokun: balık takıldı! Küçük oynamalar sadece kemirme, acele etme.</li>
+      <li>🧵 <b>Basılı tutarak</b> makarayı sar, <b>bırakarak</b> ipi gevşet. Gerilim kırmızıya girerse ip kopar, fazla gevşek kalırsa balık kaçar.</li>
+      <li>🌙 Bazı balıklar yalnız gece, bazıları belli mevsimlerde çıkar. Yağmurda balıklar daha istekli olur. Dolunayda çok özel bir şey olur…</li>
+      <li>⌨️ Bilgisayarda <b>Boşluk</b> tuşu da kullanılabilir.</li>
+    </ul>
+  </div>
+</div>
+<div class="overlay hidden" id="bookBox">
+  <div class="card">
+    <h2 class="title">Balık Defteri</h2>
+    <p class="sub" id="bookSub"></p>
+    <div class="book" id="book"></div>
+    <button class="btn" id="btnBookClose">Kapat</button>
+  </div>
+</div>
+<div class="overlay hidden" id="catchBox">
+  <div class="card" style="max-width:380px">
+    <canvas id="catchCv" width="480" height="240"></canvas>
+    <div class="big" id="cName"></div>
+    <div id="cTags"></div>
+    <p class="sub" id="cInfo"></p>
+    <button class="btn" id="btnCatchOk">Harika!</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ======== Türler ======== */
+// zaman: g gündüz, n gece, h her zaman. mevsim: 0 ilkbahar 1 yaz 2 sonbahar 3 kış. derinlik: 0 sığ, 1 orta, 2 derin
+const SEASONS = ['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'], SICON = ['🌸', '☀️', '🍂', '❄️'];
+const SPECIES = [
+  { id: 'kizil', n: 'Kızılkanat', r: 30, t: 'h', s: [0, 1, 2], d: [0], w: [0.1, 0.5], c1: '#94a3b8', c2: '#dc2626', shape: 'slim', str: 0.5 },
+  { id: 'levrek', n: 'Levrek', r: 26, t: 'g', s: [0, 1, 2], d: [0, 1], w: [0.4, 3], c1: '#4d7c0f', c2: '#d9f99d', shape: 'bass', str: 0.8 },
+  { id: 'sazan', n: 'Sazan', r: 26, t: 'h', s: [0, 1, 2, 3], d: [1], w: [1.5, 12], c1: '#a16207', c2: '#fde68a', shape: 'carp', str: 1.0 },
+  { id: 'tatlikefal', n: 'Tatlısu Kefali', r: 22, t: 'g', s: [0, 1, 2], d: [0, 1], w: [0.3, 2.5], c1: '#64748b', c2: '#e2e8f0', shape: 'slim', str: 0.7 },
+  { id: 'kerevit', n: 'Kerevit', r: 18, t: 'n', s: [1, 2], d: [0], w: [0.05, 0.2], c1: '#b91c1c', c2: '#fca5a5', shape: 'cray', str: 0.4 },
+  { id: 'alabalik', n: 'Alabalık', r: 18, t: 'h', s: [0, 2, 3], d: [0, 1], w: [0.3, 4], c1: '#0f766e', c2: '#f9a8d4', shape: 'trout', str: 0.9 },
+  { id: 'turna', n: 'Turna', r: 12, t: 'g', s: [0, 2, 3], d: [1], w: [1, 12], c1: '#3f6212', c2: '#ecfccb', shape: 'pike', str: 1.3 },
+  { id: 'kadife', n: 'Kadife Balığı', r: 10, t: 'h', s: [1], d: [0, 1], w: [0.5, 3], c1: '#365314', c2: '#facc15', shape: 'carp', str: 0.9 },
+  { id: 'sudak', n: 'Sudak', r: 10, t: 'n', s: [0, 1, 2, 3], d: [1, 2], w: [1, 9], c1: '#57534e', c2: '#d6d3d1', shape: 'bass', str: 1.2 },
+  { id: 'yilan', n: 'Yılan Balığı', r: 8, t: 'n', s: [1, 2], d: [2], w: [0.5, 4], c1: '#44403c', c2: '#a8a29e', shape: 'eel', str: 1.1 },
+  { id: 'yayin', n: 'Yayın', r: 6, t: 'n', s: [1, 2], d: [2], w: [5, 60], c1: '#292524', c2: '#78716c', shape: 'cat', str: 1.8 },
+  { id: 'altin', n: 'Altın Balığı', r: 5, t: 'g', s: [1], d: [0], w: [0.1, 0.6], c1: '#f59e0b', c2: '#fef3c7', shape: 'gold', str: 0.5 },
+  { id: 'mersin', n: 'Mersin Balığı', r: 3, t: 'h', s: [3], d: [2], w: [8, 70], c1: '#475569', c2: '#cbd5e1', shape: 'stur', str: 2.0 },
+  { id: 'cizme', n: 'Eski Çizme', r: 8, t: 'h', s: [0, 1, 2, 3], d: [0, 1, 2], w: [0.8, 1.2], c1: '#3f2a1c', c2: '#7c5a3a', shape: 'boot', str: 0.3, junk: true },
+  { id: 'sandik', n: 'Batık Sandık', r: 1.2, t: 'h', s: [0, 1, 2, 3], d: [2], w: [5, 9], c1: '#78350f', c2: '#facc15', shape: 'chest', str: 0.6, junk: true },
+  { id: 'ayb', n: 'Gümüş Ay Balığı', r: 0, t: 'n', s: [0, 1, 2, 3], d: [2], w: [3, 12], c1: '#c7d2fe', c2: '#f8fafc', shape: 'moon', str: 1.6, legend: true },
+];
+let book = store.get('gol.book', {}); // id -> {n: adet, best: kg}
+
+/* ======== Saat / hava ======== */
+let gameMin = store.get('gol.time', 6 * 60); // gün * 1440 + dakika
+const DAY = 1440, SEASON_DAYS = 2;
+const hour = () => (gameMin % DAY) / 60;
+const dayNo = () => Math.floor(gameMin / DAY);
+const season = () => Math.floor(dayNo() / SEASON_DAYS) % 4;
+const isNight = () => { const h = hour(); return h < 6 || h >= 20; };
+const fullMoon = () => dayNo() % 4 === 3;
+let rain = 0, rainT = 0;
+
+/* ======== Çizim ======== */
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, G = null;
+function resize() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1); cv.width = W * DPR; cv.height = H * DPR;
+  const waterY = H * (W > H ? 0.52 : 0.46), dockX = Math.min(W * 0.26, 220);
+  G = { waterY, dockX, castMax: W - dockX - 40, bottom: H - 10 };
+}
+addEventListener('resize', resize); resize();
+function skyColors() {
+  const h = hour();
+  const P = [[0, '#0b1026', '#1e293b'], [5, '#1e1b4b', '#7c3aed'], [6.5, '#fb923c', '#fde68a'], [9, '#60a5fa', '#bfdbfe'], [17, '#60a5fa', '#bfdbfe'], [19, '#f97316', '#fda4af'], [20.5, '#312e81', '#6d28d9'], [22, '#0b1026', '#1e293b'], [24, '#0b1026', '#1e293b']];
+  let a = P[0], b = P[1]; for (let i = 0; i < P.length - 1; i++) if (h >= P[i][0] && h < P[i + 1][0]) { a = P[i]; b = P[i + 1]; }
+  const t = (h - a[0]) / (b[0] - a[0]);
+  const mix = (c1, c2) => { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const x = p(c1), y = p(c2); return `rgb(${x.map((v, k) => Math.round(v + (y[k] - v) * t)).join(',')})`; };
+  return [mix(a[1], b[1]), mix(a[2], b[2])];
+}
+const STARS = Array.from({ length: 70 }, () => [Math.random(), Math.random() * 0.5, Math.random() * 1.4 + 0.3]);
+const DROPS = Array.from({ length: 120 }, () => [Math.random(), Math.random(), 0.6 + Math.random() * 0.6]);
+function fishPath(ctx, sp, L) {
+  const h = L * ({ slim: 0.28, bass: 0.36, carp: 0.42, trout: 0.3, pike: 0.22, cat: 0.3, eel: 0.12, gold: 0.5, stur: 0.22, moon: 0.45 }[sp.shape] || 0.32);
+  ctx.beginPath();
+  ctx.moveTo(L * 0.5, 0);
+  ctx.quadraticCurveTo(L * 0.3, -h * 0.75, -L * 0.15, -h * 0.5);
+  ctx.quadraticCurveTo(-L * 0.35, -h * 0.25, -L * 0.38, 0);
+  ctx.quadraticCurveTo(-L * 0.35, h * 0.25, -L * 0.15, h * 0.5);
+  ctx.quadraticCurveTo(L * 0.3, h * 0.75, L * 0.5, 0);
+  ctx.closePath();
+  return h;
+}
+function drawFish(ctx, sp, x, y, L, dir = 1, silhouette = false, wig = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.rotate(Math.sin(wig) * 0.05);
+  if (sp.shape === 'boot') { ctx.fillStyle = silhouette ? 'rgba(0,0,0,.35)' : sp.c1; ctx.beginPath(); ctx.moveTo(-L * 0.15, -L * 0.4); ctx.lineTo(L * 0.1, -L * 0.4); ctx.lineTo(L * 0.1, L * 0.05); ctx.lineTo(L * 0.42, L * 0.1); ctx.lineTo(L * 0.42, L * 0.25); ctx.lineTo(-L * 0.15, L * 0.25); ctx.closePath(); ctx.fill(); if (!silhouette) { ctx.fillStyle = sp.c2; ctx.fillRect(-L * 0.15, L * 0.2, L * 0.57, L * 0.05); } ctx.restore(); return; }
+  if (sp.shape === 'chest') { ctx.fillStyle = silhouette ? 'rgba(0,0,0,.35)' : sp.c1; ctx.fillRect(-L * 0.35, -L * 0.15, L * 0.7, L * 0.4); ctx.beginPath(); ctx.ellipse(0, -L * 0.15, L * 0.35, L * 0.15, 0, Math.PI, 0); ctx.fill(); if (!silhouette) { ctx.fillStyle = sp.c2; ctx.fillRect(-L * 0.35, -L * 0.05, L * 0.7, L * 0.05); ctx.fillRect(-L * 0.05, -L * 0.1, L * 0.1, L * 0.14); } ctx.restore(); return; }
+  if (sp.shape === 'cray') { ctx.fillStyle = silhouette ? 'rgba(0,0,0,.35)' : sp.c1; ctx.beginPath(); ctx.ellipse(0, 0, L * 0.3, L * 0.12, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(L * 0.38, -L * 0.1, L * 0.12, L * 0.06, -0.4, 0, 7); ctx.ellipse(L * 0.38, L * 0.1, L * 0.12, L * 0.06, 0.4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-L * 0.3, 0); ctx.lineTo(-L * 0.48, -L * 0.1); ctx.lineTo(-L * 0.48, L * 0.1); ctx.fill(); ctx.restore(); return; }
+  // kuyruk
+  const tailH = L * (sp.shape === 'eel' ? 0.08 : 0.22);
+  ctx.fillStyle = silhouette ? 'rgba(0,0,0,.35)' : sp.c1;
+  ctx.beginPath(); ctx.moveTo(-L * 0.34, 0); ctx.lineTo(-L * 0.52, -tailH); ctx.quadraticCurveTo(-L * 0.45, 0, -L * 0.52, tailH); ctx.closePath(); ctx.fill();
+  if (sp.shape === 'eel') { ctx.beginPath(); ctx.moveTo(L * 0.5, 0); ctx.bezierCurveTo(L * 0.2, -L * 0.12, -L * 0.2, L * 0.12, -L * 0.5, 0); ctx.bezierCurveTo(-L * 0.2, L * 0.2, L * 0.2, -L * 0.02, L * 0.5, 0); ctx.fill(); }
+  else {
+    const h = fishPath(ctx, sp, L);
+    if (silhouette) ctx.fill();
+    else {
+      const g = ctx.createLinearGradient(0, -h * 0.7, 0, h * 0.7); g.addColorStop(0, sp.c1); g.addColorStop(0.55, sp.c1); g.addColorStop(1, sp.c2);
+      ctx.fillStyle = g; ctx.fill();
+      ctx.save(); fishPath(ctx, sp, L); ctx.clip();
+      if (sp.shape === 'bass' || sp.shape === 'pike') { ctx.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 5; k++) ctx.fillRect(-L * 0.25 + k * L * 0.12, -h, L * 0.05, h * 1.2); }
+      if (sp.shape === 'trout') { ctx.fillStyle = sp.c2; ctx.fillRect(-L * 0.4, -h * 0.05, L, h * 0.18); ctx.fillStyle = 'rgba(0,0,0,.3)'; for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.arc(-L * 0.25 + (k % 5) * L * 0.12, -h * 0.35 + (k > 4 ? h * 0.15 : 0), L * 0.015, 0, 7); ctx.fill(); } }
+      if (sp.shape === 'carp' || sp.shape === 'gold') { ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 1; for (let k = 0; k < 6; k++) for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.arc(-L * 0.2 + k * L * 0.1, j * h * 0.22, L * 0.05, -1, 1); ctx.stroke(); } }
+      if (sp.shape === 'moon') { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(0, -h * 0.1, L * 0.12, 0, 7); ctx.fill(); }
+      if (sp.shape === 'stur') { ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(-L * 0.3 + k * L * 0.12, -h * 0.5); ctx.lineTo(-L * 0.26 + k * L * 0.12, -h * 0.75); ctx.lineTo(-L * 0.22 + k * L * 0.12, -h * 0.5); ctx.fill(); } }
+      ctx.restore();
+    }
+    // yüzgeç
+    ctx.fillStyle = silhouette ? 'rgba(0,0,0,.3)' : sp.c2; ctx.globalAlpha = silhouette ? 1 : 0.8;
+    ctx.beginPath(); ctx.moveTo(0, -h * 0.55); ctx.lineTo(-L * 0.12, -h * 0.95); ctx.lineTo(-L * 0.2, -h * 0.45); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (!silhouette) {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(L * 0.36, -L * 0.04, L * 0.04, 0, 7); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(L * 0.37, -L * 0.04, L * 0.022, 0, 7); ctx.fill();
+    if (sp.shape === 'cat') { ctx.strokeStyle = sp.c2; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L * 0.45, L * 0.03); ctx.quadraticCurveTo(L * 0.6, L * 0.1, L * 0.62, L * 0.2); ctx.moveTo(L * 0.45, L * 0.04); ctx.quadraticCurveTo(L * 0.55, L * 0.18, L * 0.5, L * 0.26); ctx.stroke(); }
+    if (sp.legend) { ctx.shadowColor = '#e0e7ff'; ctx.shadowBlur = 20; }
+  }
+  ctx.restore();
+}
+// arka plan balık gölgeleri
+const SWIM = Array.from({ length: 9 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: (0.01 + Math.random() * 0.02) * (Math.random() < 0.5 ? -1 : 1), L: 20 + Math.random() * 30, ph: Math.random() * 6 }));
+function depthAt(fx) { return 0.15 + 0.85 * Math.pow(clamp(fx, 0, 1), 0.8); } // 0..1 kıyıdan uzaklık → derinlik
+function draw(now) {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const [s1, s2] = skyColors(), wy = G.waterY;
+  let g = cx.createLinearGradient(0, 0, 0, wy); g.addColorStop(0, s1); g.addColorStop(1, s2); cx.fillStyle = g; cx.fillRect(0, 0, W, wy);
+  const night = isNight(), h = hour();
+  if (night || h < 6.5 || h > 19.5) { cx.fillStyle = '#fff'; for (const [x, y, r] of STARS) { cx.globalAlpha = 0.4 + 0.4 * Math.sin(now / 700 + x * 50); cx.beginPath(); cx.arc(x * W, y * wy, r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+  // güneş / ay
+  const ang = ((h - 6) / 14) * Math.PI;
+  if (!night) { const sx = W * 0.1 + (W * 0.8) * ((h - 6) / 14), sy = wy - Math.sin(ang) * wy * 0.8; cx.fillStyle = '#fde68a'; cx.beginPath(); cx.arc(sx, sy, 28, 0, 7); cx.fill(); }
+  else { const hh = h < 6 ? h + 24 : h, k = (hh - 20) / 10, mx = W * 0.15 + W * 0.7 * k, my = wy - Math.sin(k * Math.PI) * wy * 0.75; cx.fillStyle = '#f8fafc'; cx.beginPath(); cx.arc(mx, my, fullMoon() ? 30 : 22, 0, 7); cx.fill(); if (!fullMoon()) { cx.fillStyle = s1; cx.beginPath(); cx.arc(mx + 10, my - 6, 20, 0, 7); cx.fill(); } else { cx.fillStyle = 'rgba(224,231,255,.25)'; cx.beginPath(); cx.arc(mx, my, 50, 0, 7); cx.fill(); } }
+  // uzak kıyı / tepeler
+  cx.fillStyle = night ? '#14261e' : '#3f7d4e'; cx.beginPath(); cx.moveTo(G.dockX, wy); for (let x = G.dockX; x <= W; x += 30) cx.lineTo(x, wy - 30 - Math.sin(x / 90) * 18 - Math.sin(x / 37) * 6); cx.lineTo(W, wy); cx.fill();
+  cx.fillStyle = night ? '#0f1f18' : '#2f6b3d'; for (let k = 0; k < 9; k++) { const tx = G.dockX + 40 + k * (W - G.dockX) / 9, th = 40 + (k * 37 % 30); cx.beginPath(); cx.moveTo(tx, wy - 22 - th); cx.lineTo(tx + 14, wy - 18); cx.lineTo(tx - 14, wy - 18); cx.fill(); }
+  // su
+  const wg = cx.createLinearGradient(0, wy, 0, H); wg.addColorStop(0, night ? '#123047' : '#2f86a8'); wg.addColorStop(1, night ? '#061520' : '#0f3d55'); cx.fillStyle = wg; cx.fillRect(0, wy, W, H - wy);
+  // dip profili
+  cx.fillStyle = night ? '#0b1a14' : '#3b4f2a'; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 10) { const f = (x - G.dockX) / G.castMax; const d = x < G.dockX ? 0.15 : depthAt(f); cx.lineTo(x, wy + (H - wy) * (0.15 + d * 0.82)); } cx.lineTo(W, H); cx.fill();
+  // arka balıklar
+  for (const f of SWIM) { f.x += f.v / 60; if (f.x > 1.1) f.x = -0.1; if (f.x < -0.1) f.x = 1.1; f.ph += 0.05; const x = G.dockX + f.x * (W - G.dockX), y = wy + (H - wy) * (0.2 + f.y * 0.5); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(x, y + Math.sin(f.ph) * 3, f.L * 0.5, f.L * 0.18, 0, 0, 7); cx.fill(); }
+  // su yüzeyi parıltısı
+  cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 1.5; for (let k = 0; k < 4; k++) { cx.beginPath(); for (let x = G.dockX; x <= W; x += 12) cx.lineTo(x, wy + 4 + k * 10 + Math.sin(x / 26 + now / 700 + k) * 2); cx.stroke(); }
+  // kıyı ve iskele
+  cx.fillStyle = night ? '#1f3a26' : '#4d8a3f'; cx.beginPath(); cx.moveTo(0, wy - 6); cx.lineTo(G.dockX * 0.7, wy - 6); cx.quadraticCurveTo(G.dockX * 0.85, wy + 20, G.dockX * 0.75, H); cx.lineTo(0, H); cx.fill();
+  cx.fillStyle = '#8b5a2b'; cx.fillRect(G.dockX * 0.4, wy - 10, G.dockX * 0.62, 10); cx.fillStyle = '#6b4220'; for (const px of [0.5, 0.95]) cx.fillRect(G.dockX * px, wy, 7, 60);
+  // balıkçı
+  const fx = G.dockX * 0.82, fy = wy - 10;
+  cx.fillStyle = '#1e3a8a'; cx.fillRect(fx - 9, fy - 30, 18, 22); cx.fillStyle = '#334155'; cx.fillRect(fx - 9, fy - 10, 7, 10); cx.fillRect(fx + 2, fy - 10, 7, 10);
+  cx.fillStyle = '#f2c9a0'; cx.beginPath(); cx.arc(fx, fy - 38, 8, 0, 7); cx.fill();
+  cx.fillStyle = '#ca8a04'; cx.beginPath(); cx.ellipse(fx, fy - 44, 13, 4, 0, 0, 7); cx.fill(); cx.fillRect(fx - 7, fy - 52, 14, 8);
+  // olta
+  const rodBase = { x: fx + 6, y: fy - 24 }, bend = st === 'fight' ? fight.tension * 0.6 : st === 'charge' ? -0.4 * power : 0;
+  const tipX = rodBase.x + Math.cos(-1.0 + bend) * 70, tipY = rodBase.y + Math.sin(-1.0 + bend) * 70;
+  cx.strokeStyle = '#78350f'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(rodBase.x, rodBase.y); cx.quadraticCurveTo(rodBase.x + 40, rodBase.y - 50 + bend * 30, tipX, tipY); cx.stroke();
+  // ip ve mantar
+  if (bob) {
+    cx.strokeStyle = st === 'fight' ? (fight.tension > 0.85 ? '#ef4444' : 'rgba(255,255,255,.9)') : 'rgba(255,255,255,.7)'; cx.lineWidth = 1.2;
+    cx.beginPath(); cx.moveTo(tipX, tipY);
+    const sag = st === 'fight' ? (1 - fight.tension) * 40 : 30;
+    cx.quadraticCurveTo((tipX + bob.x) / 2, Math.max(tipY, bob.y) + sag, bob.x, bob.y); cx.stroke();
+    if (st === 'fight') { const sp = fight.sp; drawFish(cx, sp, bob.x + 30, bob.y + 30 + Math.sin(now / 120) * 6, clamp(30 + fight.kg * 3, 30, 110), -1, true, now / 80); }
+    // mantar
+    cx.fillStyle = '#ef4444'; cx.beginPath(); cx.arc(bob.x, bob.y - 3, 6, Math.PI, 0); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(bob.x, bob.y - 3, 6, 0, Math.PI); cx.fill();
+    cx.fillStyle = '#111'; cx.fillRect(bob.x - 1, bob.y - 14, 2, 6);
+    if (st === 'wait' && bite && bite.real) { cx.fillStyle = '#fde047'; cx.font = '900 30px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText('!', bob.x, bob.y - 26); }
+    for (const r of ripples) { const a = 1 - (now - r.t) / 900; if (a <= 0) continue; cx.strokeStyle = `rgba(255,255,255,${a * 0.6})`; cx.lineWidth = 1.5; cx.beginPath(); cx.ellipse(r.x, r.y, (1 - a) * 30 + 5, ((1 - a) * 30 + 5) * 0.3, 0, 0, 7); cx.stroke(); }
+  }
+  // yağmur
+  if (rain > 0) { cx.strokeStyle = `rgba(200,220,255,${0.45 * rain})`; cx.lineWidth = 1; cx.beginPath(); for (const d of DROPS) { const y = ((d[1] * H + now * 0.6 * d[2]) % H), x = (d[0] * W + y * 0.15) % W; cx.moveTo(x, y); cx.lineTo(x - 3, y + 12); } cx.stroke(); cx.fillStyle = `rgba(30,40,60,${0.25 * rain})`; cx.fillRect(0, 0, W, H); }
+  // gece karartması
+  if (night) { cx.fillStyle = 'rgba(5,10,30,.25)'; cx.fillRect(0, 0, W, H); }
+  // arayüz: güç / gerilim
+  if (st === 'charge') {
+    const bx = W / 2 - 110, by = H - 60; cx.fillStyle = 'rgba(0,0,0,.5)'; rr(bx, by, 220, 18, 9); cx.fill();
+    const pg = cx.createLinearGradient(bx, 0, bx + 220, 0); pg.addColorStop(0, '#22c55e'); pg.addColorStop(0.7, '#eab308'); pg.addColorStop(1, '#ef4444'); cx.fillStyle = pg; rr(bx + 2, by + 2, 216 * power, 14, 7); cx.fill();
+    cx.fillStyle = '#fff'; cx.font = '800 13px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText('GÜÇ: bırakınca atılır', W / 2, by - 6);
+  }
+  if (st === 'fight') {
+    const bx = W / 2 - 120, by = H - 70, w = 240;
+    cx.fillStyle = 'rgba(0,0,0,.55)'; rr(bx, by, w, 20, 10); cx.fill();
+    cx.fillStyle = 'rgba(34,197,94,.45)'; cx.fillRect(bx + w * 0.25, by + 2, w * 0.5, 16);
+    cx.fillStyle = 'rgba(239,68,68,.5)'; cx.fillRect(bx + w * 0.85, by + 2, w * 0.15 - 2, 16);
+    const tx = bx + w * clamp(fight.tension, 0, 1); cx.fillStyle = '#fff'; cx.fillRect(tx - 2, by - 4, 4, 28);
+    cx.fillStyle = 'rgba(0,0,0,.55)'; rr(bx, by + 28, w, 10, 5); cx.fill(); cx.fillStyle = '#38bdf8'; rr(bx + 1, by + 29, (w - 2) * clamp(1 - fight.dist, 0, 1), 8, 4); cx.fill();
+    cx.fillStyle = '#fff'; cx.font = '800 13px system-ui,sans-serif'; cx.textAlign = 'center';
+    cx.fillText(fight.slack > 0.6 ? 'İp çok gevşek! Sar!' : fight.tension > 0.85 ? 'Kopacak! Bırak!' : 'Basılı tut: sar · Bırak: gevşet', W / 2, by - 10);
+  }
+  if (st === 'idle' && !anyOverlay()) { cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '800 15px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText('Basılı tut, sonra bırak: olta at 🎣', W / 2, H - 40); }
+  if (st === 'wait' && !(bite && bite.real)) { cx.fillStyle = 'rgba(255,255,255,.6)'; cx.font = '700 13px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText('Bekle… mantar dalınca dokun', W / 2, H - 40); }
+}
+function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+/* ======== Oyun ======== */
+let st = 'idle', power = 0, pDir = 1, bob = null, castF = 0, bite = null, fight = null, ripples = [], holding = false, waitT = 0;
+function anyOverlay() { return ['menu', 'bookBox', 'catchBox'].some((id) => !$(id).classList.contains('hidden')); }
+function pickFish(f) {
+  const zone = f < 0.33 ? 0 : f < 0.7 ? 1 : 2, n = isNight(), se = season();
+  const pool = [];
+  for (const sp of SPECIES) {
+    if (!sp.d.includes(zone) || !sp.s.includes(se)) continue;
+    if (sp.t === 'g' && n) continue; if (sp.t === 'n' && !n) continue;
+    let w = sp.r; if (sp.legend) w = fullMoon() && n ? 2.5 : 0;
+    if (rain > 0.3 && !sp.junk) w *= 1.3;
+    if (w > 0) pool.push([sp, w]);
+  }
+  let sum = pool.reduce((a, [, w]) => a + w, 0), r = Math.random() * sum;
+  for (const [sp, w] of pool) { r -= w; if (r <= 0) return sp; }
+  return pool[0][0];
+}
+function startCharge() { if (st !== 'idle' || anyOverlay()) return; st = 'charge'; power = 0; pDir = 1; }
+function release() {
+  if (st === 'charge') {
+    st = 'fly'; castF = clamp(power, 0.08, 1);
+    const tx = G.dockX + 20 + castF * G.castMax;
+    bob = { x: G.dockX * 0.82 + 60, y: G.waterY - 90, sx: G.dockX * 0.82 + 60, sy: G.waterY - 90, tx, t: 0 };
+    sCast();
+  }
+}
+function tap() {
+  if (anyOverlay()) return;
+  if (st === 'wait') {
+    if (bite && bite.real) { startFight(bite.sp); }
+    else if (bite) { toast('Çok erken! Balık ürktü'); bite = null; waitT = 2 + Math.random() * 4; sSplash(); }
+    else { reelIn(); }
+  }
+}
+function reelIn() { st = 'idle'; bob = null; bite = null; sReel(); }
+function startFight(sp) {
+  const [a, b] = sp.w, k = Math.pow(Math.random(), 1.8), kg = +(a + (b - a) * k).toFixed(2);
+  fight = { sp, kg, tension: 0.4, dist: 1, slack: 0, t: 0, str: sp.str * (0.7 + k * 0.8) * (rain > 0.3 ? 1.05 : 1), burst: 0 };
+  st = 'fight'; bite = null; sHook();
+}
+function update(dt) {
+  gameMin += dt * 4; // 1 sn = 4 dk
+  rainT -= dt; if (rainT <= 0) { rainT = 40 + Math.random() * 80; rain = Math.random() < 0.25 ? 1 : 0; }
+  if (st === 'charge') { power += pDir * dt * 0.9; if (power >= 1) { power = 1; pDir = -1; } if (power <= 0) { power = 0; pDir = 1; } }
+  if (st === 'fly') {
+    bob.t += dt / 0.8; const t = clamp(bob.t, 0, 1);
+    bob.x = bob.sx + (bob.tx - bob.sx) * t; bob.y = bob.sy + (G.waterY - bob.sy) * t - Math.sin(Math.PI * t) * 120;
+    if (t >= 1) { st = 'wait'; bob.y = G.waterY; ripples.push({ x: bob.x, y: G.waterY, t: performance.now() }); sSplash(); waitT = (rain > 0.3 ? 1.5 : 2.5) + Math.random() * 5; bite = null; }
+  }
+  if (st === 'wait') {
+    const now = performance.now();
+    if (!bite) {
+      waitT -= dt;
+      if (waitT <= 0) {
+        const sp = pickFish(castF);
+        const nibbles = Math.floor(Math.random() * 3);
+        bite = { sp, phase: nibbles, real: false, t: 0.6 + Math.random() * 0.8 };
+      }
+      bob.y = G.waterY + Math.sin(now / 400) * 1.5;
+    } else {
+      bite.t -= dt;
+      if (!bite.real) { bob.y = G.waterY + Math.sin(now / 50) * 2.5; if (bite.t <= 0) { if (bite.phase > 0) { bite.phase--; bite.t = 0.5 + Math.random() * 0.9; ripples.push({ x: bob.x, y: G.waterY, t: now }); sNibble(); } else { bite.real = true; bite.t = 0.9; ripples.push({ x: bob.x, y: G.waterY, t: now }); sBite(); if (navigator.vibrate) try { navigator.vibrate(60); } catch {} } } }
+      else { bob.y = G.waterY + 10; if (bite.t <= 0) { toast('Kaçırdın! Balık yemi aldı gitti'); bite = null; waitT = 2 + Math.random() * 4; } }
+    }
+  }
+  if (st === 'fight') {
+    const f = fight; f.t += dt;
+    if (Math.random() < dt * 0.6) f.burst = 0.6 + Math.random() * 0.8;
+    f.burst = Math.max(0, f.burst - dt);
+    const pull = f.str * (0.45 + 0.35 * Math.sin(f.t * 2.3) + (f.burst > 0 ? 0.9 : 0)) * clamp(0.6 + f.kg / 30, 0.6, 1.3);
+    if (holding) { f.tension += (pull * 0.55 + 0.35) * dt; f.dist -= dt * 0.11 * (1.25 - f.tension * 0.6) / Math.sqrt(1 + f.kg / 8); }
+    else { f.tension -= dt * 0.9; f.dist += dt * pull * 0.06; }
+    f.tension = clamp(f.tension, 0, 1.05);
+    f.slack = f.tension < 0.18 ? f.slack + dt * 0.5 : Math.max(0, f.slack - dt);
+    bob.x = G.dockX + 20 + castF * G.castMax * clamp(f.dist, 0, 1.2); bob.y = G.waterY + Math.sin(f.t * 8) * 4;
+    if (f.t % 0.4 < dt) ripples.push({ x: bob.x, y: G.waterY, t: performance.now() });
+    if (holding && Math.random() < dt * 8) sReelTick();
+    if (f.tension >= 1) { toast('💥 İp koptu!'); sSnap(); st = 'idle'; bob = null; fight = null; return; }
+    if (f.slack >= 1 || f.dist > 1.15) { toast('Balık kaçtı…'); sSplash(); st = 'idle'; bob = null; fight = null; return; }
+    if (f.dist <= 0) caught();
+  }
+}
+function caught() {
+  const f = fight, sp = f.sp; st = 'idle'; bob = null; fight = null; holding = false;
+  const rec = book[sp.id] || { n: 0, best: 0 }, isNew = !rec.n, isBest = f.kg > rec.best;
+  rec.n++; if (isBest) rec.best = f.kg; book[sp.id] = rec; store.set('gol.book', book);
+  store.set('gol.best', Object.keys(book).length);
+  const ccx = $('catchCv').getContext('2d'); ccx.clearRect(0, 0, 480, 240);
+  drawFish(ccx, sp, 240, 120, sp.shape === 'eel' ? 360 : 300, 1, false, 0);
+  $('cName').textContent = sp.n;
+  $('cTags').innerHTML = (isNew ? '<span class="tag">Yeni tür!</span> ' : '') + (!isNew && isBest && !sp.junk ? '<span class="tag">Rekor!</span>' : '') + (sp.legend ? ' <span class="tag">Efsanevi!</span>' : '');
+  $('cInfo').textContent = sp.junk ? (sp.id === 'sandik' ? 'İçinden eski bir harita ve birkaç bozuk para çıktı!' : 'Bu bir balık değil ama… defterine yine de yazdın 😄') : `${f.kg.toFixed(2)} kg · Bugüne kadar ${rec.n} tane · En büyüğü ${rec.best.toFixed(2)} kg`;
+  $('catchBox').classList.remove('hidden');
+  isNew || isBest ? sWin() : sCatch();
+  hud();
+}
+
+/* ======== Defter ======== */
+function renderBook() {
+  const got = Object.keys(book).length;
+  $('bookSub').textContent = `${got} / ${SPECIES.length} kayıt`;
+  const box = $('book'); box.innerHTML = '';
+  for (const sp of SPECIES) {
+    const rec = book[sp.id], d = document.createElement('div'); d.className = 'fish' + (rec ? '' : ' no');
+    const c = document.createElement('canvas'); c.width = 240; c.height = 112; d.appendChild(c);
+    const cc = c.getContext('2d'); drawFish(cc, sp, 120, 56, sp.shape === 'eel' ? 190 : 150, 1, !rec, 0);
+    const when = sp.legend ? 'Dolunay gecesi · derin' : `${sp.t === 'g' ? 'Gündüz' : sp.t === 'n' ? 'Gece' : 'Her saat'} · ${sp.s.length === 4 ? 'her mevsim' : sp.s.map((s) => SEASONS[s]).join(', ')} · ${sp.d.map((x) => ['sığ', 'orta', 'derin'][x]).join('/')}`;
+    d.insertAdjacentHTML('beforeend', `<b>${rec ? sp.n : '???'}</b><small>${rec ? (sp.junk ? `${rec.n} kez` : `${rec.n} tane · en büyük ${rec.best.toFixed(2)} kg`) : ''}<br>${when}</small>`);
+    box.appendChild(d);
+  }
+  $('bookBox').classList.remove('hidden');
+}
+
+/* ======== HUD ======== */
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1700); }
+function hud() {
+  const h = Math.floor(hour()), m = Math.floor(gameMin % 60);
+  $('pTime').textContent = `${isNight() ? (fullMoon() ? '🌕' : '🌙') : '☀️'} ${String(h).padStart(2, '0')}:${String(m - m % 10).padStart(2, '0')}${rain > 0 ? ' 🌧️' : ''}`;
+  $('pSeason').textContent = `${SICON[season()]} ${SEASONS[season()]} · ${dayNo() + 1}. gün`;
+  $('pBook').textContent = `📖 ${Object.keys(book).length}/${SPECIES.length}`;
+}
+
+/* ======== Ses ======== */
+let actx = null, muted = store.get('gol.mute', false), amb = null;
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, d = 0.1, type = 'sine', v = 0.1, when = 0, f2) { if (muted) return; const c = ac(); if (!c) return; const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+function noiseHit(d, f, v) { if (muted) return; const c = ac(); if (!c) return; const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(); }
+function ambience() {
+  const c = ac(); if (!c || amb) return;
+  const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = (last + (Math.random() * 2 - 1) * 0.02) * 0.995; x[i] = last * 3; }
+  const s = c.createBufferSource(); s.buffer = b; s.loop = true; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 600; const g = c.createGain(); g.gain.value = muted ? 0 : 0.25;
+  s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(); amb = g;
+}
+const sCast = () => tone(900, 0.4, 'sine', 0.06, 0, 300);
+const sSplash = () => noiseHit(0.3, 1200, 0.25);
+const sNibble = () => noiseHit(0.08, 2000, 0.12);
+const sBite = () => { noiseHit(0.25, 900, 0.4); tone(700, 0.15, 'triangle', 0.1); };
+const sHook = () => tone(300, 0.2, 'square', 0.06, 0, 600);
+const sReel = () => { for (let k = 0; k < 5; k++) tone(1800, 0.02, 'square', 0.02, k * 0.04); };
+const sReelTick = () => tone(1600 + Math.random() * 300, 0.02, 'square', 0.015);
+const sSnap = () => tone(1200, 0.25, 'sawtooth', 0.08, 0, 100);
+const sCatch = () => [523, 659, 784].forEach((f, k) => tone(f, 0.2, 'triangle', 0.1, k * 0.08));
+const sWin = () => [523, 659, 784, 1046, 1318].forEach((f, k) => tone(f, 0.3, 'triangle', 0.1, k * 0.1));
+
+/* ======== Girdi ======== */
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); ac(); ambience(); holding = true; if (st === 'idle') startCharge(); else tap(); });
+const up = () => { holding = false; release(); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') { for (const id of ['bookBox', 'catchBox']) if (!$(id).classList.contains('hidden')) { $(id).classList.add('hidden'); return; } $('menu').classList.toggle('hidden'); return; }
+  if (e.code === 'KeyM') { setMute(!muted); return; }
+  if (e.code === 'KeyB') { renderBook(); return; }
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!$('catchBox').classList.contains('hidden')) { $('catchBox').classList.add('hidden'); return; } if (anyOverlay() || e.repeat) return; ac(); ambience(); holding = true; if (st === 'idle') startCharge(); else tap(); }
+});
+addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'Enter') up(); });
+$('btnPlay').onclick = () => { ac(); ambience(); $('menu').classList.add('hidden'); };
+$('btnMenu').onclick = () => $('menu').classList.remove('hidden');
+$('btnBook').onclick = renderBook;
+$('btnBookClose').onclick = () => $('bookBox').classList.add('hidden');
+$('btnCatchOk').onclick = () => $('catchBox').classList.add('hidden');
+function setMute(m) { muted = m; store.set('gol.mute', m); if (amb) amb.gain.value = m ? 0 : 0.25; $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none'; $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); }
+$('btnMute').onclick = () => setMute(!muted);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { store.set('gol.time', gameMin); if (actx) actx.suspend(); } else if (actx) actx.resume(); });
+
+/* ======== Döngü ======== */
+let lastT = 0, saveT = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+  if (!anyOverlay() || st === 'fight') update(dt);
+  saveT += dt; if (saveT > 5) { saveT = 0; store.set('gol.time', gameMin); hud(); }
+  ripples = ripples.filter((r) => t - r.t < 900);
+  draw(t);
+}
+setMute(muted); hud();
+requestAnimationFrame(loop);
+window.__gk = { get st() { return st; }, set holding(v) { holding = v; }, startCharge, release, tap, get bite() { return bite; }, get fight() { return fight; }, SPECIES, drawFish, renderBook, set gameMin(v) { gameMin = v; } };
+})();
+</script>
+</body>
+</html>

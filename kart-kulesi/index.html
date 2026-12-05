@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a22">
+  <title>Kart Kulesi</title>
+  <meta name="description" content="Açık kartın bir üstünü ya da altını al, seriyi uzat, kartlardan kuleyi bitir. 12 şekil, 3 zorluk, 36 bölüm. Hepsinin çözümü var.">
+  <link rel="canonical" href="https://abarow.com/noadgames/kart-kulesi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Kart Kulesi · Mini Oyunlar">
+  <meta property="og:description" content="Açık kartın bir üstünü ya da altını al, seriyi uzat, kartlardan kuleyi bitir. 12 şekil, 3 zorluk, 36 bölüm. Hepsinin çözümü var.">
+  <meta property="og:url" content="https://abarow.com/noadgames/kart-kulesi/">
+  <style>
+    :root { --bg:#0f2a22; --panel:rgba(255,255,255,.08); --panel-hover:rgba(255,255,255,.15); --text:#f1f7f3; --muted:#a3bdb1; --accent:#fbbf24; --cw:60px; --ch:86px; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at 50% 30%,#1f5a45 0%,#123d30 55%,var(--bg) 100%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:6px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px; height:40px; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .lvl { flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:700; color:var(--muted); }
+    .lvl b { color:var(--text); }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { position:relative; width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; font:inherit; padding:0; }
+    .icon-btn:hover:not(:disabled) { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn .cnt { position:absolute; right:-3px; top:-3px; min-width:16px; height:16px; border-radius:8px; background:var(--accent); color:#3b2a05; font-size:10.5px; font-weight:800; display:grid; place-items:center; padding:0 3px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    @media (max-width:420px) { .icon-btn { width:33px; height:34px; } .actions { gap:3px; } .back { padding:0 8px; } .back span { display:none; } .lvl { font-size:13px; } }
+
+    #table { position:relative; flex:1 1 0; min-height:0; width:100%; max-width:1100px; margin:0 auto; touch-action:none; }
+    .card { position:absolute; left:0; top:0; width:var(--cw); height:var(--ch); perspective:600px; cursor:default; transition:transform .32s cubic-bezier(.3,.7,.3,1); will-change:transform; }
+    .card .in { position:absolute; inset:0; transition:transform .35s; transform-style:preserve-3d; }
+    .card.down .in { transform:rotateY(180deg); }
+    .card .face, .card .bk { position:absolute; inset:0; border-radius:calc(var(--cw) * .1); backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+    .card .face { background:linear-gradient(160deg,#fff,#f1ede4); color:#1f2937; border:1px solid rgba(0,0,0,.18); }
+    .card.red .face { color:#c0262d; }
+    .card .bk { transform:rotateY(180deg); background:#1e40af; border:calc(var(--cw) * .05) solid #f8fafc; background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 4px, transparent 4px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 4px, transparent 4px 9px); }
+    .card .tl { position:absolute; left:7%; top:4%; display:flex; flex-direction:column; align-items:center; line-height:.95; font-weight:800; font-size:calc(var(--cw) * .3); }
+    .card .tl i { font-style:normal; font-size:calc(var(--cw) * .24); }
+    .card .mid { position:absolute; right:10%; bottom:6%; font-size:calc(var(--cw) * .5); line-height:1; }
+    .card.free { cursor:pointer; }
+    .card.free:hover .face { box-shadow:0 0 0 2px rgba(251,191,36,.6), 0 4px 10px rgba(0,0,0,.4); }
+    .card.ok .face { box-shadow:0 0 0 2px rgba(251,191,36,.0), 0 2px 6px rgba(0,0,0,.35); }
+    .card.hint .face { box-shadow:0 0 0 3px #fbbf24, 0 0 18px #fbbf24; }
+    .card.shake { animation:shake .3s; }
+    @keyframes shake { 25% { margin-left:-5px; } 75% { margin-left:5px; } }
+    #deck { position:absolute; width:var(--cw); height:var(--ch); cursor:pointer; border-radius:calc(var(--cw) * .1); }
+    #deck .stk { position:absolute; inset:0; border-radius:inherit; background:#1e40af; border:calc(var(--cw) * .05) solid #f8fafc; background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 4px, transparent 4px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 4px, transparent 4px 9px); box-shadow:0 2px 6px rgba(0,0,0,.35); }
+    #deck .stk:nth-child(1) { transform:translate(-4px,-4px); } #deck .stk:nth-child(2) { transform:translate(-2px,-2px); }
+    #deck.empty .stk { display:none; }
+    #deck.empty { border:2px dashed rgba(255,255,255,.25); cursor:default; }
+    #deck.hint .stk:last-of-type { box-shadow:0 0 0 3px #fbbf24, 0 0 18px #fbbf24; }
+    #deck .num { position:absolute; left:50%; bottom:-22px; transform:translateX(-50%); font-weight:800; font-size:13px; color:var(--muted); white-space:nowrap; }
+    #wasteSlot { position:absolute; width:var(--cw); height:var(--ch); border-radius:calc(var(--cw) * .1); border:2px dashed rgba(255,255,255,.2); }
+    #streak { position:absolute; display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:800; }
+    #streak .s { font-size:26px; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums; }
+    #streak small { color:var(--muted); font-size:11px; letter-spacing:.05em; }
+    #score { position:absolute; display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:800; }
+    #score .s { font-size:22px; line-height:1; font-variant-numeric:tabular-nums; }
+    #score small { color:var(--muted); font-size:11px; letter-spacing:.05em; }
+    .pop { position:absolute; pointer-events:none; font-weight:900; color:#fde68a; font-size:18px; text-shadow:0 2px 6px rgba(0,0,0,.5); animation:pop .8s ease-out forwards; z-index:999; }
+    @keyframes pop { from { opacity:1; transform:translate(-50%,0); } to { opacity:0; transform:translate(-50%,-40px); } }
+
+    .toast { position:fixed; left:50%; top:58px; transform:translateX(-50%); background:rgba(15,42,34,.96); box-shadow:0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:1000; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+    .toast.show { opacity:1; }
+    .overlay { position:fixed; inset:0; z-index:1001; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(8,22,17,.86); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .ocard { max-width:520px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:38px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:var(--text); }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#3b2a05; background:var(--accent); cursor:pointer; box-shadow:0 0 22px rgba(251,191,36,.3); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; box-shadow:none; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .tier { width:100%; text-align:left; font-weight:800; font-size:14px; color:var(--muted); margin:4px 0 -4px; }
+    .levels { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; width:100%; }
+    .lv { aspect-ratio:1; border:0; border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-weight:800; font-size:16px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+    .lv:hover:not(:disabled) { background:var(--panel-hover); }
+    .lv small { font-size:10px; color:var(--accent); letter-spacing:-1px; }
+    .lv:disabled { opacity:.3; cursor:default; }
+    .lv.cur { box-shadow:inset 0 0 0 2px var(--accent); }
+    .stars { font-size:40px; letter-spacing:4px; color:var(--accent); }
+    .stars .off { color:rgba(255,255,255,.2); }
+    #logo { width:150px; }
+    @media (max-height:520px) { .title { font-size:28px; } #logo { width:100px; } .ocard { gap:8px; } .help { font-size:13px; gap:4px; } .levels { grid-template-columns:repeat(12, minmax(0,1fr)); } .lv { font-size:13px; } }
+    @media (prefers-reduced-motion: reduce) { .card, .card .in { transition:none; } .overlay, .pop, .card.shake { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+    <div class="lvl" id="hudMid"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btnUndo" title="Geri al (U)" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="cnt" id="undoCnt">3</span></button>
+      <button class="icon-btn" id="btnHint" title="İpucu (H)" aria-label="İpucu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+      <button class="icon-btn" id="btnRestart" title="Bölümü yeniden başlat (R)" aria-label="Yeniden başlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Bölümler (Esc)" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="table">
+    <div id="wasteSlot"></div>
+    <div id="deck" role="button" aria-label="Desteden kart çek" tabindex="0"><div class="stk"></div><div class="stk"></div><div class="stk"></div><div class="num" id="deckNum"></div></div>
+    <div id="streak"><span class="s" id="strk">0</span><small>SERİ</small></div>
+    <div id="score"><span class="s" id="scoreV">0</span><small>PUAN</small></div>
+  </main>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="ocard">
+    <svg id="logo" viewBox="0 0 150 90" aria-hidden="true"><g transform="rotate(-14 50 60)"><rect x="25" y="20" width="44" height="62" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="31" y="38" font-family="system-ui" font-weight="800" font-size="15" fill="#c0262d">7</text><text x="52" y="74" font-size="20" fill="#c0262d">♥</text></g><rect x="53" y="10" width="44" height="62" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="59" y="28" font-family="system-ui" font-weight="800" font-size="15" fill="#1f2937">8</text><text x="79" y="64" font-size="20" fill="#1f2937">♠</text><g transform="rotate(14 100 60)"><rect x="81" y="20" width="44" height="62" rx="5" fill="#fff" stroke="#cbd5e1"/><text x="87" y="38" font-family="system-ui" font-weight="800" font-size="15" fill="#c0262d">9</text><text x="108" y="74" font-size="20" fill="#c0262d">♦</text></g></svg>
+    <h1 class="title">Kart <span class="accent">Kulesi</span></h1>
+    <p class="sub">Açık kartın bir üstünü ya da bir altını al, seriyi uzat, kuleyi bitir.</p>
+    <ul class="help">
+      <li>🃏 Masadaki <b>açık</b> bir karta dokun: alttaki açık kartın (atık) değerinden <b>bir büyük ya da bir küçükse</b> o kart alınır. As ile Papaz da birbirine bağlanır (A ↔ K).</li>
+      <li>📚 Uygun kart yoksa <b>desteye</b> dokun, yeni bir kart açılır. Bu, serini sıfırlar.</li>
+      <li>🔥 Desteye dokunmadan ardı ardına aldığın kartlar <b>seri</b> yapar. Seri uzadıkça kart başına puan artar.</li>
+      <li>⭐ Masadaki bütün kartları topla. Destede ne kadar çok kart kalırsa o kadar çok yıldız alırsın. Her bölümün en az bir çözümü vardır.</li>
+    </ul>
+    <div id="lvGrid" style="width:100%;display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="ocard" style="max-width:400px">
+    <h2 class="title" id="endTitle"></h2>
+    <div class="stars" id="endStars"></div>
+    <p class="sub" id="endSub"></p>
+    <div class="row"><button class="btn" id="btnEndNext">Sonraki bölüm</button><button class="btn secondary" id="btnEndRetry">Tekrar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- Şekiller ---------- */
+const SHAPES = [
+  { n: 'Piramit', rows: ['   X   ', '  X X  ', ' X X X ', 'X X X X'] },
+  { n: 'Elmas', rows: ['   X   ', '  X X  ', ' X X X ', '  X X  ', '   X   '] },
+  { n: 'İkiz Kule', rows: ['  X     X  ', ' X X   X X ', 'X X X X X X'] },
+  { n: 'Duvar', rows: ['X X X X X', ' X X X X ', 'X X X X X'] },
+  { n: 'Kum Saati', rows: ['X X X X', ' X X X ', '  X X  ', ' X X X ', 'X X X X'] },
+  { n: 'Kale', rows: ['X   X   X', 'X X X X X', ' X X X X ', 'X X X X X'] },
+  { n: 'Üç Tepe', rows: ['  X     X     X  ', ' X X   X X   X X ', 'X X X X X X X X X'] },
+  { n: 'Köprü', rows: ['X X       X X', ' X X     X X ', '  X X X X X  ', ' X X X X X X '] },
+  { n: 'Yıldız', rows: ['     X     ', '    X X    ', 'X X X X X X', ' X X X X X ', '    X X    ', '     X     '] },
+  { n: 'V Vadisi', rows: ['X X     X X', ' X X   X X ', '  X X X X  ', '   X X X   ', '    X X    '] },
+  { n: 'Büyük Piramit', rows: ['     X     ', '    X X    ', '   X X X   ', '  X X X X  ', ' X X X X X ', 'X X X X X X'] },
+  { n: 'Dev Duvar', rows: ['X X X X X X X', ' X X X X X X ', 'X X X X X X X', ' X X X X X X '] },
+];
+const TIERS = [
+  { n: 'Kolay', chain: 0.86, extra: 9 },
+  { n: 'Orta', chain: 0.74, extra: 6 },
+  { n: 'Zor', chain: 0.62, extra: 4 },
+];
+const NLEV = SHAPES.length * TIERS.length;
+// Her bölümde destede bırakılabilecek en fazla kart (çözücüyle hesaplandı)
+const OPT = [4,9,9,1,11,10,6,5,4,9,5,8,1,0,7,1,6,5,8,8,3,7,5,10,0,4,0,6,2,0,2,2,0,4,0,3];
+function parseShape(sh) {
+  const cards = [];
+  sh.rows.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === 'X') cards.push({ row: r, col: c }); });
+  const cols = Math.max(...sh.rows.map((r) => r.length));
+  cards.forEach((cd, i) => { cd.id = i; });
+  cards.forEach((cd) => { cd.coveredBy = cards.filter((o) => o.row === cd.row + 1 && Math.abs(o.col - cd.col) <= 1).map((o) => o.id); });
+  return { cards, cols, rows: sh.rows.length };
+}
+function mulberry(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const up = (r) => r === 13 ? 1 : r + 1, dn = (r) => r === 1 ? 13 : r - 1;
+function deal(level) {
+  const sh = SHAPES[level % SHAPES.length], tier = TIERS[Math.floor(level / SHAPES.length)], P = parseShape(sh);
+  const rnd = mulberry(level * 7919 + 17);
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  // çözüm sırası
+  const removed = new Set(), order = [];
+  while (order.length < P.cards.length) {
+    const free = P.cards.filter((c) => !removed.has(c.id) && c.coveredBy.every((o) => removed.has(o)));
+    // önde olanlara (alt sıra) biraz öncelik
+    const c = rnd() < 0.5 ? pick(free) : free.sort((a, b) => b.row - a.row)[0];
+    order.push(c.id); removed.add(c.id);
+  }
+  const cnt = new Array(14).fill(0);
+  const randRank = () => { let r; do { r = 1 + Math.floor(rnd() * 13); } while (cnt[r] >= 4); return r; };
+  const need = []; let cur = randRank(); cnt[cur]++; need.push(cur);
+  const tabRank = {};
+  for (const id of order) {
+    let next = null;
+    if (rnd() < tier.chain) { const o = [up(cur), dn(cur)].filter((r) => cnt[r] < 4); if (o.length) next = pick(o); }
+    let guard = 0;
+    while (next == null && guard++ < 50) { const d = randRank(); cnt[d]++; need.push(d); cur = d; const o = [up(cur), dn(cur)].filter((r) => cnt[r] < 4); if (o.length) next = pick(o); }
+    cnt[next]++; tabRank[id] = next; cur = next;
+  }
+  const extras = []; for (let k = 0; k < tier.extra; k++) { const r = randRank(); cnt[r]++; extras.push(r); }
+  // destedeki sıra: gerekli kartlar sırasıyla, aralara fazlalar serpiştirilir
+  const deckRanks = need.slice(1); // ilk kart atığa açılır
+  for (const e of extras) deckRanks.splice(Math.floor(rnd() * (deckRanks.length + 1)), 0, e);
+  // renkler (her değer için 4 farklı takım)
+  const suitsFor = {}; for (let r = 1; r <= 13; r++) { const s = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; } suitsFor[r] = s; }
+  const card = (r) => ({ r, s: suitsFor[r].pop() });
+  const tab = P.cards.map((c) => Object.assign({}, c, card(tabRank[c.id])));
+  return { shape: sh, P, tab, waste0: card(need[0]), deck: deckRanks.map(card), extra: tier.extra, tier: tier.n };
+}
+
+/* ---------- Durum ---------- */
+let prog = store.get('kartkule.prog', {}); // {level: stars}
+let level = Math.min(store.get('kartkule.level', 0), NLEV - 1);
+let S = null; // {tab: [...{removed}], deck:[], waste:[], streak, score, undos, hist, over}
+const RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUIT = ['♠', '♥', '♦', '♣'];
+const els = new Map(); // anahtar -> element
+const table = $('table');
+function startLevel(lv) {
+  level = lv; store.set('kartkule.level', lv);
+  const D = deal(lv);
+  S = { D, tab: D.tab.map((c) => Object.assign({ removed: false }, c)), deck: D.deck.map((c, i) => Object.assign({ key: 'd' + i }, c)), waste: [Object.assign({ key: 'w0' }, D.waste0)], streak: 0, best: 0, score: 0, undos: 3, hist: [], over: false };
+  S.tab.forEach((c) => { c.key = 't' + c.id; });
+  for (const el of els.values()) el.remove(); els.clear();
+  $('endScreen').classList.add('hidden');
+  layout(); render(true); hud();
+}
+function isFree(c) { return !c.removed && c.coveredBy.every((o) => S.tab[o].removed); }
+const top = () => S.waste[S.waste.length - 1];
+const fits = (a, b) => a === up(b) || a === dn(b);
+
+/* ---------- Yerleşim ---------- */
+let G = null;
+function layout() {
+  if (!S) return;
+  const W = table.clientWidth, H = table.clientHeight; if (!W || !H) return;
+  const P = S.D.P, colsW = (P.cols + 1) / 2; // kart genişliği cinsinden
+  const rowStep = 0.42, tabH = (P.rows - 1) * rowStep + 1;
+  const bottomH = 1.45;
+  let cw = Math.min(W / (colsW + 0.25), (H - 26) / (tabH + bottomH + 0.25) / 1.43, 112);
+  const ch = cw * 1.43;
+  const tw = colsW * cw, x0 = (W - tw) / 2, y0 = Math.max(4, (H - 26 - (tabH + bottomH) * ch) / 2);
+  const by = y0 + tabH * ch + ch * 0.35;
+  document.documentElement.style.setProperty('--cw', cw + 'px');
+  document.documentElement.style.setProperty('--ch', ch + 'px');
+  const mid = W / 2;
+  G = { cw, ch, x0, y0, rowStep, by, deckX: mid - cw * 1.75, wasteX: mid - cw * 0.5 };
+  Object.assign($('deck').style, { left: G.deckX + 'px', top: by + 'px' });
+  Object.assign($('wasteSlot').style, { left: G.wasteX + 'px', top: by + 'px' });
+  Object.assign($('streak').style, { left: mid + cw * 0.85 + 'px', top: by + ch * 0.5 - 46 + 'px' });
+  Object.assign($('score').style, { left: mid + cw * 0.85 + 'px', top: by + ch * 0.5 + 4 + 'px' });
+  render(true);
+}
+function cardEl(c) {
+  let el = els.get(c.key);
+  if (!el) {
+    el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = `<div class="in"><div class="face"><div class="tl">${RANK[c.r]}<i>${SUIT[c.s]}</i></div><div class="mid">${SUIT[c.s]}</div></div><div class="bk"></div></div>`;
+    if (c.s === 1 || c.s === 2) el.classList.add('red');
+    el.dataset.key = c.key; el.setAttribute('aria-label', `${RANK[c.r]} ${['maça', 'kupa', 'karo', 'sinek'][c.s]}`);
+    table.appendChild(el); els.set(c.key, el);
+  }
+  return el;
+}
+function place(el, x, y, z, instant) {
+  if (instant) { el.style.transition = 'none'; }
+  el.style.transform = `translate(${x}px, ${y}px)`; el.style.zIndex = z;
+  if (instant) { void el.offsetWidth; el.style.transition = ''; }
+}
+function render(instant) {
+  if (!G || !S) return;
+  for (const c of S.tab) {
+    if (c.removed) continue;
+    const el = cardEl(c), x = G.x0 + c.col * G.cw / 2, y = G.y0 + c.row * G.rowStep * G.ch;
+    place(el, x, y, 10 + c.row * 20 + c.col, instant);
+    const free = isFree(c);
+    el.classList.toggle('down', !free); el.classList.toggle('free', free);
+  }
+  const n = S.waste.length;
+  S.waste.forEach((c, i) => {
+    const el = cardEl(c);
+    if (i < n - 3) { el.style.display = 'none'; return; }
+    el.style.display = ''; el.classList.remove('down', 'free', 'hint');
+    place(el, G.wasteX, G.by, 500 + i, instant);
+  });
+  // destedeki kartlar için element yok; sadece sayaç
+  for (const c of S.deck) { const el = els.get(c.key); if (el) { el.remove(); els.delete(c.key); } }
+  $('deck').classList.toggle('empty', !S.deck.length);
+  $('deckNum').textContent = S.deck.length ? `Deste ${S.deck.length}` : 'Deste bitti';
+  $('strk').textContent = S.streak;
+  $('scoreV').textContent = S.score;
+}
+function hud() {
+  if (!S) return;
+  const t = Math.floor(level / SHAPES.length);
+  $('hudMid').innerHTML = `<b>${level + 1}. ${S.D.shape.n}</b> · ${TIERS[t].n}`;
+  $('undoCnt').textContent = S.undos; $('btnUndo').disabled = !S.undos || !S.hist.length || S.over;
+}
+
+/* ---------- Hamleler ---------- */
+function snapshot() { return { tab: S.tab.map((c) => c.removed), deck: S.deck.slice(), waste: S.waste.slice(), streak: S.streak, score: S.score, best: S.best }; }
+function takeCard(c) {
+  if (S.over || !isFree(c)) return;
+  const el = els.get(c.key);
+  if (!fits(c.r, top().r)) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sBad(); return; }
+  clearHint();
+  S.hist.push(snapshot());
+  c.removed = true; S.streak++; S.best = Math.max(S.best, S.streak);
+  const pts = 50 + (S.streak - 1) * 25; S.score += pts;
+  S.waste.push(c);
+  popText(`+${pts}`, G.wasteX + G.cw / 2, G.by - 10);
+  sTake(S.streak);
+  render(false); hud();
+  if (S.tab.every((x) => x.removed)) { win(); return; }
+  checkStuck();
+}
+function drawCard() {
+  if (S.over || !S.deck.length) return;
+  clearHint();
+  S.hist.push(snapshot());
+  const c = S.deck.shift();
+  const el = cardEl(c);
+  el.classList.add('down'); place(el, G.deckX, G.by, 600 + S.waste.length, true);
+  S.waste.push(c);
+  if (S.streak >= 3) toast(`🔥 ${S.streak} kartlık seri!`);
+  S.streak = 0;
+  sFlip();
+  requestAnimationFrame(() => render(false));
+  hud(); checkStuck();
+}
+function undo() {
+  if (!S.undos || !S.hist.length || S.over) return;
+  const h = S.hist.pop(); S.undos--;
+  S.tab.forEach((c, i) => { c.removed = h.tab[i]; });
+  // atıktan masaya dönenlerin elementleri kalsın, desteye dönenleri kaldır
+  S.deck = h.deck; S.waste = h.waste; S.streak = h.streak; S.score = h.score; S.best = h.best;
+  for (const c of S.deck) { const el = els.get(c.key); if (el) { el.remove(); els.delete(c.key); } }
+  clearHint(); render(false); hud(); sFlip();
+}
+function playable() { return S.tab.filter((c) => isFree(c) && fits(c.r, top().r)); }
+function checkStuck() {
+  if (S.deck.length || playable().length) return;
+  S.over = true; hud();
+  setTimeout(() => {
+    sLose();
+    $('endTitle').textContent = 'Kartlar tükendi';
+    $('endStars').innerHTML = '<span class="off">★★★</span>';
+    $('endSub').textContent = `Masada ${S.tab.filter((c) => !c.removed).length} kart kaldı. ${S.undos ? 'Geri alarak başka yol deneyebilirsin.' : 'Yeniden dene!'}`;
+    $('btnEndNext').textContent = S.undos && S.hist.length ? 'Geri al' : 'Tekrar';
+    $('btnEndNext').onclick = () => { $('endScreen').classList.add('hidden'); if (S.undos && S.hist.length) { S.over = false; undo(); } else startLevel(level); };
+    $('btnEndRetry').textContent = 'Bölümler'; $('btnEndRetry').onclick = () => { $('endScreen').classList.add('hidden'); openMenu(); };
+    $('endScreen').classList.remove('hidden');
+  }, 700);
+}
+function win() {
+  S.over = true; hud();
+  const left = S.deck.length, bonus = left * 100; S.score += bonus;
+  const opt = OPT[level] || 0, stars = left >= opt ? 3 : left >= Math.floor(opt / 2) ? 2 : 1;
+  const prev = prog[level] || 0; if (stars > prev) { prog[level] = stars; store.set('kartkule.prog', prog); }
+  const total = Object.values(prog).reduce((a, b) => a + b, 0); store.set('kartkule.best', total);
+  const bestScores = store.get('kartkule.scores', {}); const newBest = S.score > (bestScores[level] || 0); if (newBest) { bestScores[level] = S.score; store.set('kartkule.scores', bestScores); }
+  setTimeout(() => {
+    sWin();
+    $('endTitle').textContent = 'Kule bitti! 🎉';
+    $('endStars').innerHTML = '★'.repeat(stars) + `<span class="off">${'★'.repeat(3 - stars)}</span>`;
+    $('endSub').textContent = `Puan ${S.score}${newBest ? ' (bölüm rekoru!)' : ''} · En uzun seri ${S.best} · Destede ${left} kart kaldı${left ? ` (+${bonus})` : ''}.${stars < 3 ? ` 3 yıldız için en az ${opt} kart bırak.` : ''}`;
+    const last = level >= NLEV - 1;
+    $('btnEndNext').textContent = last ? 'Bölümler' : 'Sonraki bölüm';
+    $('btnEndNext').onclick = () => { $('endScreen').classList.add('hidden'); if (last) openMenu(); else startLevel(level + 1); };
+    $('btnEndRetry').textContent = 'Tekrar'; $('btnEndRetry').onclick = () => startLevel(level);
+    $('endScreen').classList.remove('hidden');
+  }, 600);
+}
+let hintT = 0;
+function clearHint() { clearTimeout(hintT); for (const el of els.values()) el.classList.remove('hint'); $('deck').classList.remove('hint'); }
+function hint() {
+  if (!S || S.over) return; clearHint();
+  const p = playable();
+  if (p.length) { p.sort((a, b) => b.row - a.row); els.get(p[0].key).classList.add('hint'); }
+  else if (S.deck.length) $('deck').classList.add('hint');
+  hintT = setTimeout(clearHint, 1800);
+}
+function popText(t, x, y) { const d = document.createElement('div'); d.className = 'pop'; d.textContent = t; d.style.left = x + 'px'; d.style.top = y + 'px'; table.appendChild(d); setTimeout(() => d.remove(), 850); }
+
+/* ---------- Ses ---------- */
+let actx = null, muted = store.get('kartkule.mute', false);
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, d = 0.1, type = 'sine', v = 0.14, when = 0) {
+  if (muted) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const SC = [523, 587, 659, 698, 784, 880, 988, 1046, 1175, 1318, 1397, 1568];
+const sTake = (k) => { tone(SC[Math.min(k - 1, SC.length - 1)], 0.16, 'triangle', 0.14); };
+const sFlip = () => { tone(300, 0.05, 'square', 0.04); tone(500, 0.04, 'triangle', 0.06, 0.02); };
+const sBad = () => tone(160, 0.15, 'sawtooth', 0.06);
+const sWin = () => [523, 659, 784, 1046, 1318].forEach((f, k) => tone(f, 0.3, 'triangle', 0.13, k * 0.1));
+const sLose = () => [392, 330, 262].forEach((f, k) => tone(f, 0.3, 'triangle', 0.1, k * 0.15));
+
+/* ---------- Girdi ---------- */
+table.addEventListener('pointerdown', (e) => {
+  ac();
+  const el = e.target.closest('.card');
+  if (el && el.dataset.key[0] === 't') { const c = S.tab[+el.dataset.key.slice(1)]; if (c && !c.removed) takeCard(c); return; }
+  if (e.target.closest('#deck')) drawCard();
+});
+$('deck').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drawCard(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if ($('menu').classList.contains('hidden')) openMenu(); else if (S) closeMenu(); return; }
+  if (!$('menu').classList.contains('hidden') || !$('endScreen').classList.contains('hidden')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'u') undo(); else if (k === 'h') hint(); else if (k === 'r') startLevel(level); else if (k === 'm') setMute(!muted);
+  else if (k === ' ' || k === 'd') { e.preventDefault(); drawCard(); }
+});
+
+/* ---------- Menü ---------- */
+function unlocked(i) { return i === 0 || prog[i - 1] > 0 || prog[i] > 0; }
+function renderMenu() {
+  const g = $('lvGrid'); g.innerHTML = '';
+  TIERS.forEach((t, ti) => {
+    const h = document.createElement('div'); h.className = 'tier'; h.textContent = t.n; g.appendChild(h);
+    const box = document.createElement('div'); box.className = 'levels';
+    for (let k = 0; k < SHAPES.length; k++) {
+      const i = ti * SHAPES.length + k, b = document.createElement('button');
+      b.className = 'lv' + (i === level ? ' cur' : ''); b.disabled = !unlocked(i);
+      const st = prog[i] || 0;
+      b.innerHTML = `${i + 1}<small>${st ? '★'.repeat(st) : '&nbsp;'}</small>`;
+      b.title = `${i + 1}. ${SHAPES[k].n}`;
+      b.onclick = () => { ac(); closeMenu(); startLevel(i); };
+      box.appendChild(b);
+    }
+    g.appendChild(box);
+  });
+}
+function openMenu() { renderMenu(); $('menu').classList.remove('hidden'); }
+function closeMenu() { $('menu').classList.add('hidden'); if (!S) startLevel(level); }
+$('btnMenu').onclick = openMenu;
+$('btnUndo').onclick = undo;
+$('btnHint').onclick = hint;
+$('btnRestart').onclick = () => startLevel(level);
+function setMute(m) { muted = m; store.set('kartkule.mute', m); $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none'; $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); }
+$('btnMute').onclick = () => setMute(!muted);
+setMute(muted);
+new ResizeObserver(() => layout()).observe(table);
+renderMenu();
+startLevel(level);
+window.__kk = { deal, get S() { return S; }, takeCard, drawCard, isFree, NLEV, startLevel, fits };
+})();
+</script>
+</body>
+</html>

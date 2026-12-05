@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1c3a">
+  <title>Kule Okçuları</title>
+  <meta name="description" content="Çöp adamlar kulelerin tepesinden birbirine ok atıyor. Yayı geri çek, rüzgârı hesapla, kafadan vur! Bilgisayara karşı ya da iki kişi.">
+  <link rel="canonical" href="https://abarow.com/noadgames/kule-okculari/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Kule Okçuları · Mini Oyunlar">
+  <meta property="og:description" content="Çöp adamlar kulelerin tepesinden birbirine ok atıyor. Yayı geri çek, rüzgârı hesapla, kafadan vur! Bilgisayara karşı ya da iki kişi.">
+  <meta property="og:url" content="https://abarow.com/noadgames/kule-okculari/">
+  <style>
+    :root { --bg:#0f1c3a; --panel:rgba(255,255,255,.08); --panel-hover:rgba(255,255,255,.15); --text:#eef4ff; --muted:#9fb0c8; --accent:#f59e0b; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; touch-action:none; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#22325a 0%,var(--bg) 65%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+    #app { position:fixed; inset:0; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
+    .hud { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; height:42px; }
+    .score { display:flex; align-items:center; gap:10px; font-weight:800; font-size:15px; white-space:nowrap; min-width:0; }
+    .score .s { font-size:24px; font-variant-numeric:tabular-nums; }
+    .score .p1 { color:#93c5fd; } .score .p2 { color:#fca5a5; }
+    .score .nm { font-size:13px; color:var(--muted); font-weight:700; overflow:hidden; text-overflow:ellipsis; max-width:30vw; }
+    .hidden { display:none !important; }
+    .actions { display:flex; gap:6px; flex:none; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stageWrap { flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:crosshair; }
+    #stage { border-radius:18px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.55); }
+    canvas#cv { display:block; touch-action:none; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#2a1700; background:var(--accent); cursor:pointer; }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(5,10,24,.82); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; touch-action:pan-y; overflow-y:auto; cursor:default; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:480px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:36px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .title.good { color:#4ade80; } .title.bad { color:#f87171; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:6px; color:var(--muted); line-height:1.4; font-size:14.5px; text-align:left; }
+    .help b { color:var(--text); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .big { font-size:46px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+    .big .p1 { color:#93c5fd; } .big .p2 { color:#fca5a5; }
+    .tabs { display:flex; gap:6px; background:var(--panel); padding:4px; border-radius:999px; }
+    .tab { border:0; background:transparent; color:var(--muted); font:inherit; font-weight:700; font-size:14px; padding:.5em 1.1em; border-radius:999px; cursor:pointer; }
+    .tab[aria-pressed="true"] { background:var(--accent); color:#2a1700; }
+    .opts { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; font-size:13.5px; color:var(--muted); align-items:center; }
+    .chip { border:0; background:var(--panel); color:var(--text); font:inherit; font-size:13px; font-weight:700; padding:.4em .9em; border-radius:999px; cursor:pointer; }
+    .chip[aria-pressed="true"] { background:rgba(245,158,11,.25); box-shadow:inset 0 0 0 1.5px var(--accent); }
+    .rot { display:none; }
+    @media (orientation:portrait) and (max-width:700px) { .rot { display:block; } }
+    @media (max-height:560px) { .title { font-size:28px; } .help { font-size:13px; gap:3px; } .card { gap:8px; } }
+    @media (max-height:440px) { #help1 { display:none; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="score" aria-live="polite">
+      <span class="nm p1" id="nm1">Sen</span><span class="s p1" id="sc1">0</span>
+      <span style="color:var(--muted)">–</span>
+      <span class="s p2" id="sc2">0</span><span class="nm p2" id="nm2">Rakip</span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stageWrap"><div id="stage"><canvas id="cv" aria-label="İki kule arasında okçu düellosu"></canvas></div></div>
+</div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <h1 class="title">Kule <span class="accent">Okçuları</span></h1>
+    <div class="tabs" role="group" aria-label="Oyun türü">
+      <button class="tab" id="tab1" aria-pressed="true">Bilgisayara karşı</button>
+      <button class="tab" id="tab2" aria-pressed="false">İki kişi</button>
+    </div>
+    <div class="opts" id="diffRow"><span>Rakip:</span>
+      <button class="chip" data-diff="easy">Kolay</button>
+      <button class="chip" data-diff="normal">Orta</button>
+      <button class="chip" data-diff="hard">Zor</button>
+    </div>
+    <div class="opts"><span>Maç:</span>
+      <button class="chip" data-first="1">Tek tur</button>
+      <button class="chip" data-first="2">3 turda 2</button>
+      <button class="chip" data-first="3">5 turda 3</button>
+    </div>
+    <ul class="help" id="help1">
+      <li>🏹 Ekranın herhangi bir yerine dokun, <b>geri çek ve bırak</b>. Ne kadar çekersen o kadar güçlü atarsın.</li>
+      <li>🌬 <b>Rüzgâr</b> her atışta değişir ve oku yoldan çıkarır. Kulelerdeki bayraklara bak.</li>
+      <li>🎯 <b>Kafaya</b> isabet çok daha fazla can götürür. Son atışının soluk izi ekranda kalır.</li>
+      <li>⌨ Klavye: <b>↑ ↓</b> açı, <b>← →</b> güç, <b>Boşluk</b> at.</li>
+    </ul>
+    <p class="hint" id="bestTxt"></p>
+    <p class="hint" id="pvpTxt">Sırayla atın: aynı ekranı paylaşın, sıra kimdeyse o çeksin.</p>
+    <p class="hint rot">📱 Telefonu yan çevirirsen kuleler daha büyük görünür.</p>
+    <button class="btn" id="btnStart">Başla</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="card">
+    <h2 class="title">Duraklatıldı</h2>
+    <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnQuit">Menü</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultScreen">
+  <div class="card">
+    <h2 class="title" id="resTitle"></h2>
+    <div class="big" id="resScore"></div>
+    <p class="hint" id="resText"></p>
+    <div class="row"><button class="btn" id="btnAgain">Tekrar oyna</button><button class="btn secondary" id="btnMenu">Menü</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  // Dünya her zaman 1000x560 birimde hesaplanır, ekrana sığacak şekilde ölçeklenir.
+  const LW = 1000, LH = 560, GROUND = 500, GRAV = 600, WIND_ACC = 80, STEP = 1 / 60, SUB = 4;
+  const COLORS = ["#3b82f6", "#ef4444"], INK = "#0b0f1a";
+  const canvas = $("cv"), ctx = canvas.getContext("2d"), wrap = $("stageWrap");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const speedOf = (p) => 300 + p * 800;
+
+  // Bilgisayarın isabeti: a derece ve p güç sapmasıyla başlar, her atışta düzelir (floor'a kadar).
+  const DIFF = {
+    easy: { a: 7, p: 0.08, floor: 0.45, head: 0 },
+    normal: { a: 4.5, p: 0.05, floor: 0.28, head: 0.15 },
+    hard: { a: 2.6, p: 0.03, floor: 0.12, head: 0.4 },
+  };
+  const BEST_KEY = "okcu.best", STREAK_KEY = "okcu.streak", MUTE_KEY = "okcu.mute", OPT_KEY = "okcu.opts";
+
+  let opts = { mode: "cpu", diff: "normal", firstTo: 2 };
+  try { Object.assign(opts, JSON.parse(load(OPT_KEY) || "{}")); } catch { /* yoksay */ }
+  let best = parseInt(load(BEST_KEY), 10) || 0;
+  let streak = parseInt(load(STREAK_KEY), 10) || 0;
+
+  // ---------- ses ----------
+  let AC = null, muted = load(MUTE_KEY) === "1";
+  function audio() {
+    if (muted) return null;
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(freq, dur, type = "sine", vol = 0.15, slide = 0) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.2, freq = 1200) {
+    const a = audio(); if (!a) return;
+    const n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = a.createBufferSource(); s.buffer = b;
+    const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq;
+    const g = a.createGain(); g.gain.value = vol;
+    s.connect(f).connect(g).connect(a.destination); s.start();
+  }
+  const sfx = {
+    shoot() { tone(240, 0.18, "triangle", 0.18, -130); noise(0.12, 0.1, 2600); },
+    thunk() { tone(150, 0.12, "square", 0.07, -70); noise(0.07, 0.15, 600); },
+    hit() { tone(190, 0.2, "sawtooth", 0.1, -110); noise(0.1, 0.25, 900); },
+    head() { tone(880, 0.12, "square", 0.07); setTimeout(() => tone(1320, 0.22, "square", 0.07), 80); noise(0.1, 0.22, 1300); },
+    win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.25, "triangle", 0.14), i * 120)); },
+    lose() { [392, 330, 262].forEach((f, i) => setTimeout(() => tone(f, 0.3, "triangle", 0.12), i * 160)); },
+  };
+  function setMute(m) {
+    muted = m; store(MUTE_KEY, m ? "1" : "0");
+    $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none";
+    $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat");
+  }
+
+  // ---------- oyun durumu ----------
+  // state: menu | banner | aim | cpu | flight | after | fall | over
+  let state = "menu", paused = false;
+  let towers = [], archers = [], arrow = null, stuck = [], parts = [], texts = [], clouds = [], hills = [];
+  let turn = 0, wind = 0, round = 1, wins = [0, 0], shots = [0, 0], timer = 0, shake = 0, banner = null, time = 0;
+  let ghost = [null, null], cpuPlan = null, drag = null, keyAim = false;
+
+  const names = () => (opts.mode === "cpu" ? ["Sen", "Rakip"] : ["Mavi", "Kırmızı"]);
+  const isCpu = (side) => opts.mode === "cpu" && side === 1;
+  const inMatch = () => state !== "menu" && state !== "over";
+
+  function mkTower(cx, h, side) {
+    const w = 64;
+    return { cx, w, x: cx - w / 2, top: GROUND - h, side };
+  }
+  function mkArcher(side, t, prev) {
+    return {
+      side, facing: side === 0 ? 1 : -1, x: t.cx, y: t.top, hp: 100, hpShow: 100, flinch: 0, stuck: [],
+      dead: false, landed: false, rot: 0, vx: 0, vy: 0, vr: 0,
+      aim: prev ? prev.aim : 0.55, pow: prev ? prev.pow : 0.6, pull: 0,
+    };
+  }
+  function genHills() {
+    hills = [0, 1].map((layer) => {
+      const pts = [], base = layer ? 440 : 405, amp = layer ? 38 : 72, ph = rand(0, 6);
+      for (let x = -40; x <= LW + 40; x += 40) pts.push([x, base - Math.sin(x * 0.006 + ph) * amp * 0.6 - Math.sin(x * 0.017 + ph * 2) * amp * 0.4 - rand(0, 6)]);
+      return pts;
+    });
+  }
+  function newRound() {
+    towers = [mkTower(rand(105, 165), rand(130, 250), 0), mkTower(LW - rand(105, 165), rand(130, 250), 1)];
+    const prev = archers;
+    archers = [mkArcher(0, towers[0], prev[0]), mkArcher(1, towers[1], prev[1])];
+    stuck = []; arrow = null; parts = []; texts = []; ghost = [null, null]; shots = [0, 0];
+    wind = rand(-0.5, 0.5);
+    genHills();
+  }
+  function hud() {
+    const n = names();
+    $("nm1").textContent = n[0]; $("nm2").textContent = n[1];
+    $("sc1").textContent = wins[0]; $("sc2").textContent = wins[1];
+  }
+
+  // ---------- geometri ----------
+  function aimDir(a) { return { x: Math.cos(a.aim) * a.facing, y: -Math.sin(a.aim) }; }
+  function launch(a, ang, pow) {
+    const d = { x: Math.cos(ang) * a.facing, y: -Math.sin(ang) }, sp = speedOf(pow);
+    return { x: a.x + d.x * 32, y: a.y - 54 + d.y * 32, vx: d.x * sp, vy: d.y * sp };
+  }
+  function segDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+    const t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0;
+    return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+  }
+  function inTower(t, x, y) {
+    if (x >= t.x && x <= t.x + t.w && y >= t.top && y <= GROUND) return true;
+    // mazgallar
+    if (y >= t.top - 12 && y <= t.top && ((x >= t.x - 4 && x <= t.x + 12) || (x >= t.x + t.w - 12 && x <= t.x + t.w + 4))) return true;
+    return false;
+  }
+  function hitZone(a, x, y) {
+    const lx = x - a.x, ly = y - a.y;
+    if (Math.hypot(lx, ly + 72) < 12) return "head";
+    if (segDist(lx, ly, 0, -62, 0, -30) < 7) return "body";
+    if (segDist(lx, ly, 0, -30, -9, 0) < 5 || segDist(lx, ly, 0, -30, 9, 0) < 5) return "legs";
+    return null; // yay kolu bilerek yok: oklar kola yığılmasın, gövdeye gelsin
+  }
+  function stepBody(o, dt) { o.vx += wind * WIND_ACC * dt; o.vy += GRAV * dt; o.x += o.vx * dt; o.y += o.vy * dt; }
+
+  // ---------- bilgisayar ----------
+  // Okun hedefin x'ine vardığında hangi yükseklikte olduğunu bulur; kuleye ya da yere çarparsa null.
+  function simTo(a, ang, pow, tx) {
+    const o = launch(a, ang, pow), dt = 1 / 120;
+    for (let i = 0; i < 700; i++) {
+      const px = o.x, py = o.y;
+      stepBody(o, dt);
+      if ((a.facing > 0 && o.x >= tx) || (a.facing < 0 && o.x <= tx)) {
+        const k = (tx - px) / (o.x - px || 1e-6);
+        return py + (o.y - py) * k;
+      }
+      if (o.y >= GROUND) return null;
+      for (const t of towers) if (inTower(t, o.x, o.y)) return null;
+    }
+    return null;
+  }
+  function planShot(side) {
+    const s = archers[side], t = archers[1 - side], D = DIFF[opts.diff];
+    const ty = t.y - (Math.random() < D.head ? 72 : 46);
+    let bestShot = null;
+    const tryShot = (deg, p) => {
+      const y = simTo(s, deg * Math.PI / 180, p, t.x);
+      if (y == null) return;
+      const err = Math.abs(y - ty) + Math.max(0, deg - 35) * 0.15;
+      if (!bestShot || err < bestShot.err) bestShot = { err, deg, p };
+    };
+    for (let deg = -10; deg <= 78; deg += 1.5) for (let p = 0.1; p <= 1.0001; p += 0.02) tryShot(deg, p);
+    if (bestShot) {
+      const b = bestShot;
+      for (let deg = b.deg - 1.5; deg <= b.deg + 1.5; deg += 0.25) for (let p = b.p - 0.02; p <= b.p + 0.02; p += 0.004) tryShot(deg, clamp(p, 0.05, 1));
+    } else bestShot = { deg: 40, p: 0.8 };
+    const k = Math.max(D.floor, Math.pow(0.7, shots[side]));
+    return {
+      ang: clamp((bestShot.deg + gauss() * D.a * k) * Math.PI / 180, -0.5, 1.45),
+      pow: clamp(bestShot.p + gauss() * D.p * k, 0.08, 1),
+      from: s.aim,
+    };
+  }
+
+  // ---------- akış ----------
+  function startMatch() {
+    store(OPT_KEY, JSON.stringify(opts));
+    wins = [0, 0]; round = 1; turn = 0; archers = [];
+    newRound(); hud();
+    hide("menuScreen"); hide("resultScreen");
+    $("btnPause").disabled = false;
+    showBanner("1. tur", opts.firstTo > 1 ? `${opts.firstTo} turu ilk alan kazanır` : "Tek tur, tek kazanan");
+  }
+  function showBanner(text, sub) { banner = { text, sub, life: 1.6 }; state = "banner"; timer = 0; }
+  function beginTurn() {
+    arrow = null; drag = null; keyAim = false;
+    if (isCpu(turn)) { state = "cpu"; timer = 0; cpuPlan = planShot(turn); }
+    else state = "aim";
+  }
+  function shoot() {
+    const a = archers[turn], o = launch(a, a.aim, a.pow);
+    arrow = Object.assign(o, { owner: turn, t: 0, trail: [[o.x, o.y]], minD: 1e9 });
+    a.pull = 0; shots[turn]++; drag = null; keyAim = false;
+    state = "flight"; sfx.shoot();
+  }
+  function endShot(hit) {
+    const o = arrow;
+    ghost[o.owner] = o.trail;
+    if (!hit && o.minD < 42) texts.push({ x: clamp(o.x, 60, LW - 60), y: archers[1 - o.owner].y - 110, text: "Kıl payı!", color: "#e2e8f0", life: 1.2, max: 1.2, big: false });
+    arrow = null; state = "after"; timer = 0;
+  }
+  function stickWorld(o, ang, kind) {
+    stuck.push({ x: o.x, y: o.y, ang, color: COLORS[o.owner] });
+    if (stuck.length > 40) stuck.shift();
+    burst(o.x, o.y, kind === "ground" ? "#a8a37a" : "#cbd5e1", 7);
+    sfx.thunk();
+    endShot(false);
+  }
+  function onHit(a, zone, o, ang) {
+    const base = { head: 40, body: 24, legs: 14 }[zone];
+    const sp = Math.hypot(o.vx, o.vy);
+    const dmg = Math.round(base * (0.85 + 0.3 * clamp((sp - 300) / 800, 0, 1)));
+    a.hp = Math.max(0, a.hp - dmg); a.flinch = 1;
+    a.stuck.push({ lx: o.x - a.x + Math.cos(ang) * 5, ly: o.y - a.y + Math.sin(ang) * 5, ang, color: COLORS[o.owner] });
+    const head = zone === "head";
+    texts.push({ x: o.x, y: o.y - 24, text: head ? `KAFADAN! −${dmg}` : `−${dmg}`, color: head ? "#facc15" : "#ffffff", life: 1.4, max: 1.4, big: head });
+    burst(o.x, o.y, head ? "#facc15" : "#ffffff", head ? 18 : 10);
+    shake = head ? 10 : 6;
+    if (head) sfx.head(); else sfx.hit();
+    if (a.hp <= 0) {
+      a.dead = true;
+      a.vx = Math.sign(o.vx || 1) * rand(70, 130); a.vy = -210; a.vr = Math.sign(o.vx || 1) * rand(4, 6);
+    }
+    endShot(true);
+  }
+  function roundOver(w) {
+    wins[w]++; hud();
+    if (wins[w] >= opts.firstTo) { matchOver(w); return; }
+    round++; turn = 1 - w; // kaybeden başlar
+    newRound();
+    const who = opts.mode === "cpu" ? (w === 0 ? "Turu sen aldın" : "Turu rakip aldı") : `Turu ${names()[w]} aldı`;
+    showBanner(`${round}. tur`, `${who} · ${wins[0]} – ${wins[1]}`);
+  }
+  function matchOver(w) {
+    state = "over"; $("btnPause").disabled = true;
+    const n = names();
+    let title, cls, text, newBest = false;
+    if (opts.mode === "cpu") {
+      if (w === 0) {
+        streak++; if (streak > best) { best = streak; newBest = true; store(BEST_KEY, best); }
+        title = "Kazandın!"; cls = "good";
+        text = `Galibiyet serin: <b>${streak}</b>${newBest ? " · Yeni rekor!" : ""}`;
+        sfx.win();
+      } else {
+        streak = 0; title = "Kaybettin"; cls = "bad";
+        text = "Rakip bu sefer daha isabetliydi. Rüzgâra dikkat, bir daha dene!";
+        sfx.lose();
+      }
+      store(STREAK_KEY, streak);
+    } else {
+      title = `${n[w]} kazandı!`; cls = "good"; text = "Rövanş?"; sfx.win();
+    }
+    setTimeout(() => {
+      $("resTitle").textContent = title; $("resTitle").className = "title " + cls;
+      $("resScore").innerHTML = `<span class="p1">${wins[0]}</span> – <span class="p2">${wins[1]}</span>`;
+      $("resText").innerHTML = text;
+      show("resultScreen");
+    }, 700);
+  }
+  function burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), s = rand(60, 230), life = rand(0.45, 0.9);
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life, max: life, color, size: rand(2, 3.6) });
+    }
+  }
+
+  // ---------- güncelleme ----------
+  function update(dt) {
+    for (const c of clouds) {
+      c.x += (6 + wind * 40) * dt * c.s;
+      if (c.x > LW + 130) c.x = -130; if (c.x < -130) c.x = LW + 130;
+    }
+    for (const a of archers) {
+      a.flinch = Math.max(0, a.flinch - dt * 3);
+      a.hpShow += (a.hp - a.hpShow) * Math.min(1, dt * 6);
+      if (a.dead && !a.landed) {
+        a.vy += GRAV * dt; a.x = clamp(a.x + a.vx * dt, 62, LW - 62); a.y += a.vy * dt; a.rot += a.vr * dt;
+        if (a.y >= GROUND + 30 && a.vy > 0) {
+          a.landed = true; a.y = GROUND + 30;
+          a.rot = Math.round((a.rot - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2;
+          burst(a.x, GROUND - 4, "#a8a37a", 14); sfx.thunk(); shake = 6;
+        }
+      }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      if (p.life <= 0) parts.splice(i, 1);
+    }
+    for (let i = texts.length - 1; i >= 0; i--) { const t = texts[i]; t.y -= 32 * dt; t.life -= dt; if (t.life <= 0) texts.splice(i, 1); }
+    shake = Math.max(0, shake - dt * 30);
+
+    if (state === "banner") {
+      timer += dt; banner.life -= dt;
+      if (timer > 1.5) { banner = null; beginTurn(); }
+    } else if (state === "cpu") {
+      timer += dt;
+      const a = archers[turn];
+      if (timer > 0.5) {
+        const k = clamp((timer - 0.5) / 0.7, 0, 1), e = k * k * (3 - 2 * k);
+        a.aim = lerp(cpuPlan.from, cpuPlan.ang, e); a.pow = cpuPlan.pow; a.pull = e * cpuPlan.pow;
+        if (timer > 1.45) shoot();
+      }
+    } else if (state === "flight") {
+      const o = arrow, t = archers[1 - o.owner];
+      for (let i = 0; i < SUB && arrow; i++) {
+        stepBody(o, dt / SUB); o.t += dt / SUB;
+        o.minD = Math.min(o.minD, Math.hypot(o.x - t.x, o.y - (t.y - 46)));
+        const ang = Math.atan2(o.vy, o.vx);
+        let done = false;
+        for (const a of archers) {
+          if (a.side === o.owner || a.dead) continue;
+          const z = hitZone(a, o.x, o.y);
+          if (z) { onHit(a, z, o, ang); done = true; break; }
+        }
+        if (done) break;
+        let inT = null;
+        for (const tw of towers) if (inTower(tw, o.x, o.y)) { inT = tw; break; }
+        if (inT) { stickWorld(o, ang, "tower"); break; }
+        if (o.y >= GROUND) { o.y = GROUND; stickWorld(o, ang, "ground"); break; }
+        if (o.x < -260 || o.x > LW + 260 || o.t > 9) { endShot(false); break; }
+      }
+      if (arrow) arrow.trail.push([arrow.x, arrow.y]);
+    } else if (state === "after") {
+      timer += dt;
+      if (archers.some((a) => a.dead)) { state = "fall"; timer = 0; }
+      else if (timer > 0.75) {
+        turn = 1 - turn;
+        wind = clamp(wind + rand(-0.45, 0.45), -1, 1);
+        beginTurn();
+      }
+    } else if (state === "fall") {
+      const d = archers.find((a) => a.dead);
+      if (d.landed) { timer += dt; if (timer > 1.1) roundOver(1 - d.side); }
+    }
+  }
+
+  // ---------- çizim ----------
+  function drawArrow(x, y, ang, color, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang);
+    ctx.strokeStyle = "#d6b98c"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-3, 0); ctx.stroke();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-6, -3.6); ctx.lineTo(-6, 3.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(-29, 0); ctx.lineTo(-37, -5); ctx.lineTo(-34, 0); ctx.lineTo(-37, 5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawTower(t) {
+    const { x, top, w } = t, h = GROUND - top;
+    ctx.fillStyle = "#5b6478"; ctx.fillRect(x, top, w, h);
+    ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(x + w * 0.62, top, w * 0.38, h);
+    ctx.strokeStyle = "rgba(0,0,0,.24)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let yy = top + 14, r = 0; yy < GROUND; yy += 14, r++) {
+      ctx.moveTo(x, yy); ctx.lineTo(x + w, yy);
+      for (let xx = x + (r % 2 ? 10 : 21); xx < x + w; xx += 22) { ctx.moveTo(xx, yy - 14); ctx.lineTo(xx, yy); }
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#6b7489";
+    ctx.fillRect(x - 4, top - 3, w + 8, 6);
+    ctx.fillRect(x - 4, top - 12, 16, 10); ctx.fillRect(x + w - 12, top - 12, 16, 10);
+    ctx.fillStyle = "#1b1f2a";
+    ctx.beginPath(); ctx.roundRect(x + w / 2 - 4, top + 40, 8, 20, 4); ctx.fill();
+    // bayrak: dış taraftaki mazgalda, rüzgâr yönünde dalgalanır
+    const px = t.side === 0 ? x + 2 : x + w - 2, py = top - 12;
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 42); ctx.stroke();
+    const dir = wind >= 0 ? 1 : -1, len = 10 + Math.abs(wind) * 26, droop = (1 - Math.abs(wind)) * 10;
+    ctx.fillStyle = COLORS[t.side];
+    ctx.beginPath(); ctx.moveTo(px, py - 42);
+    const n = 6;
+    for (let i = 1; i <= n; i++) { const k = i / n; ctx.lineTo(px + dir * len * k, py - 42 + droop * k + Math.sin(time * 9 + k * 4) * 2 * k); }
+    for (let i = n; i >= 0; i--) { const k = i / n; ctx.lineTo(px + dir * len * k, py - 28 + droop * k + Math.sin(time * 9 + k * 4) * 2 * k); }
+    ctx.closePath(); ctx.fill();
+  }
+  function drawArcher(a) {
+    const col = COLORS[a.side], f = a.facing;
+    ctx.save(); ctx.translate(a.x, a.y);
+    if (a.dead) { ctx.translate(0, -40); ctx.rotate(a.rot); ctx.translate(0, 40); }
+    else if (a.flinch > 0) ctx.rotate(-f * a.flinch * 0.22);
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(0, -30); ctx.lineTo(9, 0); ctx.moveTo(0, -30); ctx.lineTo(0, -61); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -72, 10, 0, Math.PI * 2); ctx.fill();
+    // bandana
+    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-9.6, -75); ctx.lineTo(9.6, -75);
+    const tail = Math.sin(time * 8 + a.side) * 2;
+    ctx.moveTo(-f * 9, -75); ctx.quadraticCurveTo(-f * 16, -76 + tail, -f * 22, -71 + tail); ctx.stroke();
+    // kollar ve yay
+    const d = aimDir(a), S = { x: 0, y: -54 }, B = { x: d.x * 24, y: -54 + d.y * 24 };
+    const back = 8 + a.pull * 20, D = { x: B.x - d.x * back, y: B.y - d.y * back }, nx = -d.y, ny = d.x;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(S.x, S.y); ctx.lineTo(B.x, B.y); ctx.moveTo(S.x, S.y); ctx.lineTo(D.x - nx * 2, D.y - ny * 2); ctx.lineTo(D.x, D.y); ctx.stroke();
+    const T1 = { x: B.x + nx * 19 - d.x * 5, y: B.y + ny * 19 - d.y * 5 }, T2 = { x: B.x - nx * 19 - d.x * 5, y: B.y - ny * 19 - d.y * 5 };
+    ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(T1.x, T1.y); ctx.quadraticCurveTo(B.x + d.x * 10, B.y + d.y * 10, T2.x, T2.y); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(T1.x, T1.y); ctx.lineTo(D.x, D.y); ctx.lineTo(T2.x, T2.y); ctx.stroke();
+    if (!a.dead && turn === a.side && (state === "aim" || state === "cpu")) drawArrow(D.x + d.x * 34, D.y + d.y * 34, Math.atan2(d.y, d.x), col);
+    for (const s of a.stuck) drawArrow(s.lx, s.ly, s.ang, s.color);
+    ctx.restore();
+  }
+  function drawHp(a) {
+    const W = 270, H = 14, x = a.side === 0 ? 22 : LW - 22 - W, y = 30, n = names()[a.side];
+    const myTurn = turn === a.side && (state === "aim" || state === "cpu");
+    ctx.font = "800 15px system-ui, sans-serif"; ctx.textBaseline = "alphabetic";
+    ctx.textAlign = a.side === 0 ? "left" : "right";
+    ctx.fillStyle = myTurn ? "#ffffff" : "rgba(255,255,255,.7)";
+    ctx.fillText((myTurn && a.side === 1 ? "▶ " : "") + n + (myTurn && a.side === 0 ? " ◀" : ""), a.side === 0 ? x : x + W, y - 6);
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.roundRect(x, y, W, H, 7); ctx.fill();
+    const w = W * clamp(a.hpShow, 0, 100) / 100;
+    ctx.fillStyle = a.hp > 50 ? COLORS[a.side] : a.hp > 25 ? "#f59e0b" : "#ef4444";
+    if (w > 1) { ctx.beginPath(); ctx.roundRect(a.side === 0 ? x : x + W - w, y, w, H, 7); ctx.fill(); }
+    ctx.font = "800 11px system-ui, sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+    ctx.fillText(String(Math.ceil(a.hp)), x + W / 2, y + 11);
+  }
+  function drawWind() {
+    const cx = LW / 2, y = 26, kmh = Math.round(Math.abs(wind) * 30);
+    ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "700 11px system-ui, sans-serif";
+    ctx.fillText("RÜZGÂR", cx, y);
+    if (kmh === 0) { ctx.font = "700 14px system-ui, sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText("esinti yok", cx, y + 20); return; }
+    const len = 14 + Math.abs(wind) * 60, dir = wind > 0 ? 1 : -1, ay = y + 14;
+    ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx - dir * len / 2, ay); ctx.lineTo(cx + dir * len / 2, ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + dir * (len / 2 + 7), ay); ctx.lineTo(cx + dir * (len / 2 - 3), ay - 6); ctx.lineTo(cx + dir * (len / 2 - 3), ay + 6); ctx.closePath(); ctx.fill();
+    ctx.font = "700 13px system-ui, sans-serif"; ctx.fillText(`${kmh} km/sa`, cx, ay + 22);
+  }
+  function toWorld(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (cx - r.left) / r.width * LW, y: (cy - r.top) / r.height * LH };
+  }
+  function draw() {
+    ctx.save();
+    if (shake > 0 && !reducedMotion) ctx.translate(rand(-shake, shake) * 0.5, rand(-shake, shake) * 0.5);
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, "#0f1c3a"); sky.addColorStop(0.55, "#4a5a8c"); sky.addColorStop(1, "#f2a76b");
+    ctx.fillStyle = sky; ctx.fillRect(-20, -20, LW + 40, GROUND + 20);
+    const sun = ctx.createRadialGradient(720, 330, 10, 720, 330, 120);
+    sun.addColorStop(0, "rgba(255,226,170,.9)"); sun.addColorStop(0.3, "rgba(255,200,140,.35)"); sun.addColorStop(1, "rgba(255,200,140,0)");
+    ctx.fillStyle = sun; ctx.fillRect(560, 190, 320, 300);
+    ctx.fillStyle = "rgba(255,255,255,.16)";
+    for (const c of clouds) {
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, 46 * c.s, 14 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x + 26 * c.s, c.y - 8 * c.s, 30 * c.s, 13 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x - 24 * c.s, c.y - 4 * c.s, 24 * c.s, 10 * c.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ["#2b3555", "#1f2a44"].forEach((col, i) => {
+      const pts = hills[i]; if (!pts) return;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-40, GROUND);
+      for (const [x, y] of pts) ctx.lineTo(x, y);
+      ctx.lineTo(LW + 40, GROUND); ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = "#26402b"; ctx.fillRect(-20, GROUND, LW + 40, LH - GROUND + 20);
+    ctx.fillStyle = "#3f6b3a"; ctx.fillRect(-20, GROUND, LW + 40, 6);
+
+    // önceki atışın soluk izi (yalnızca nişan alan insan oyuncu için)
+    if (state === "aim" && ghost[turn]) {
+      ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2; ctx.setLineDash([4, 7]);
+      ctx.beginPath(); ghost[turn].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const t of towers) drawTower(t);
+    for (const s of stuck) drawArrow(s.x, s.y, s.ang, s.color);
+    for (const a of archers) drawArcher(a);
+
+    if (arrow) {
+      const tr = arrow.trail, from = Math.max(0, tr.length - 14);
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); for (let i = from; i < tr.length; i++) (i === from ? ctx.moveTo(...tr[i]) : ctx.lineTo(...tr[i])); ctx.stroke();
+      drawArrow(arrow.x, arrow.y, Math.atan2(arrow.vy, arrow.vx), COLORS[arrow.owner]);
+      if (arrow.y < 0) {
+        const x = clamp(arrow.x, 14, LW - 14);
+        ctx.fillStyle = COLORS[arrow.owner];
+        ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x - 8, 18); ctx.lineTo(x + 8, 18); ctx.closePath(); ctx.fill();
+      }
+    }
+    for (const p of parts) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
+    ctx.globalAlpha = 1;
+
+    // nişan: kısa nokta yolu (rüzgârsız), açı ve güç
+    if (state === "aim" && !paused && (drag || keyAim)) {
+      const a = archers[turn], o = launch(a, a.aim, a.pow);
+      for (let i = 1; i <= 10; i++) {
+        for (let k = 0; k < 8; k++) { o.vy += GRAV / 240; o.x += o.vx / 240; o.y += o.vy / 240; }
+        ctx.fillStyle = `rgba(255,255,255,${0.95 - i * 0.07})`;
+        ctx.beginPath(); ctx.arc(o.x, o.y, 3.4 - i * 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.font = "800 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+      ctx.fillText(`${Math.round(a.aim * 180 / Math.PI)}°  ·  %${Math.round(a.pow * 100)}`, a.x, a.y - 98);
+      if (drag) {
+        const s = toWorld(drag.sx, drag.sy), c = toWorld(drag.cx, drag.cy);
+        ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 10, 0, Math.PI * 2); ctx.moveTo(s.x, s.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    for (const t of texts) {
+      ctx.globalAlpha = clamp(t.life / 0.4, 0, 1);
+      ctx.font = `900 ${t.big ? 26 : 20}px system-ui, sans-serif`; ctx.textAlign = "center";
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
+    }
+    ctx.globalAlpha = 1;
+
+    if (archers.length) { drawHp(archers[0]); drawHp(archers[1]); drawWind(); }
+    if (inMatch() && (state === "aim" || state === "cpu")) {
+      const who = opts.mode === "cpu" ? "Sıra sende" : `Sıra ${["Mavi'de", "Kırmızı'da"][turn]}`;
+      let msg = isCpu(turn) ? "Rakip nişan alıyor…" : `${who}: dokun, geri çek, bırak`;
+      if (!isCpu(turn) && (shots[turn] > 0 || round > 1)) msg = who;
+      ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.fillText(msg, LW / 2, 98);
+    }
+    if (banner) {
+      const al = clamp(banner.life / 0.35, 0, 1);
+      ctx.globalAlpha = al; ctx.fillStyle = "rgba(5,10,24,.55)"; ctx.fillRect(0, LH / 2 - 70, LW, 120);
+      ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "900 52px system-ui, sans-serif";
+      ctx.fillText(banner.text, LW / 2, LH / 2 - 8);
+      ctx.font = "700 17px system-ui, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.fillText(banner.sub, LW / 2, LH / 2 + 28);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // ---------- giriş ----------
+  const maxPull = () => clamp(Math.min(window.innerWidth, window.innerHeight) * 0.35, 110, 220);
+  function applyDrag() {
+    const a = archers[turn], dx = drag.sx - drag.cx, dy = drag.sy - drag.cy, len = Math.hypot(dx, dy);
+    if (len < 6) { a.pull = 0; return; }
+    a.aim = clamp(Math.atan2(-dy, dx * a.facing), -0.5, 1.45);
+    a.pow = clamp(len / maxPull(), 0.05, 1);
+    a.pull = a.pow;
+  }
+  wrap.addEventListener("pointerdown", (e) => {
+    if (state !== "aim" || paused || drag) return;
+    audio();
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
+    try { wrap.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+    e.preventDefault();
+  });
+  wrap.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id || state !== "aim") return;
+    drag.cx = e.clientX; drag.cy = e.clientY; applyDrag();
+  });
+  wrap.addEventListener("pointerup", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (state !== "aim") { drag = null; return; }
+    drag.cx = e.clientX; drag.cy = e.clientY; applyDrag();
+    const ok = Math.hypot(drag.sx - drag.cx, drag.sy - drag.cy) > 18;
+    drag = null;
+    if (ok) shoot(); else archers[turn].pull = 0;
+  });
+  wrap.addEventListener("pointercancel", () => { if (drag && archers[turn]) archers[turn].pull = 0; drag = null; });
+
+  document.addEventListener("keydown", (e) => {
+    const k = e.key;
+    if (k === "m" || k === "M") { setMute(!muted); return; }
+    if (state === "menu" && k === "Enter" && !$("menuScreen").classList.contains("hidden")) { startMatch(); return; }
+    if ((k === "p" || k === "P" || k === "Escape") && inMatch()) { paused ? resume() : pause(); e.preventDefault(); return; }
+    if (state !== "aim" || paused) return;
+    const a = archers[turn], fine = e.shiftKey ? 0.25 : 1;
+    if (k === "ArrowUp") a.aim = clamp(a.aim + 0.0175 * fine, -0.5, 1.45);
+    else if (k === "ArrowDown") a.aim = clamp(a.aim - 0.0175 * fine, -0.5, 1.45);
+    else if (k === "ArrowRight") a.pow = clamp(a.pow + 0.01 * fine, 0.05, 1);
+    else if (k === "ArrowLeft") a.pow = clamp(a.pow - 0.01 * fine, 0.05, 1);
+    else if (k === " " || k === "Enter") { if (keyAim || a.pow >= 0.1) { audio(); shoot(); } e.preventDefault(); return; }
+    else return;
+    keyAim = true; a.pull = a.pow; e.preventDefault();
+  });
+
+  // ---------- menüler ----------
+  const show = (id) => $(id).classList.remove("hidden");
+  const hide = (id) => $(id).classList.add("hidden");
+  function syncMenu() {
+    $("tab1").setAttribute("aria-pressed", opts.mode === "cpu");
+    $("tab2").setAttribute("aria-pressed", opts.mode === "pvp");
+    $("diffRow").classList.toggle("hidden", opts.mode !== "cpu");
+    $("bestTxt").classList.toggle("hidden", opts.mode !== "cpu");
+    $("pvpTxt").classList.toggle("hidden", opts.mode !== "pvp");
+    document.querySelectorAll("[data-diff]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.diff === opts.diff));
+    document.querySelectorAll("[data-first]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.first === opts.firstTo));
+    $("bestTxt").innerHTML = best ? `En uzun galibiyet serin: <b>${best}</b>${streak ? ` · Şu anki seri: <b>${streak}</b>` : ""}` : "Bilgisayarı üst üste yen, serini büyüt.";
+    hud();
+  }
+  $("tab1").onclick = () => { opts.mode = "cpu"; syncMenu(); };
+  $("tab2").onclick = () => { opts.mode = "pvp"; syncMenu(); };
+  document.querySelectorAll("[data-diff]").forEach((b) => (b.onclick = () => { opts.diff = b.dataset.diff; syncMenu(); }));
+  document.querySelectorAll("[data-first]").forEach((b) => (b.onclick = () => { opts.firstTo = +b.dataset.first; syncMenu(); }));
+  $("btnStart").onclick = () => { audio(); startMatch(); };
+  $("btnAgain").onclick = () => { audio(); startMatch(); };
+  function toMenu() {
+    paused = false; state = "menu"; banner = null; arrow = null; drag = null;
+    hide("pauseScreen"); hide("resultScreen"); show("menuScreen");
+    $("btnPause").disabled = true; syncMenu();
+  }
+  $("btnMenu").onclick = toMenu;
+  $("btnQuit").onclick = toMenu;
+  function pause() { if (!inMatch() || paused) return; paused = true; drag = null; if (archers[turn] && state === "aim") archers[turn].pull = keyAim ? archers[turn].pow : 0; show("pauseScreen"); }
+  function resume() { paused = false; hide("pauseScreen"); }
+  $("btnPause").onclick = pause;
+  $("btnResume").onclick = resume;
+  $("btnMute").onclick = () => setMute(!muted);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  // ---------- boyut ve döngü ----------
+  function resize() {
+    const r = wrap.getBoundingClientRect(), sc = Math.min(r.width / LW, r.height / LH);
+    const cw = Math.max(1, Math.floor(LW * sc)), ch = Math.max(1, Math.floor(LH * sc)), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.style.width = cw + "px"; canvas.style.height = ch + "px";
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(canvas.width / LW, 0, 0, canvas.height / LH, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  for (let i = 0; i < 6; i++) clouds.push({ x: rand(0, LW), y: rand(70, 230), s: rand(0.6, 1.3) });
+  newRound(); setMute(muted); syncMenu(); resize();
+
+  let last = performance.now(), acc = 0;
+  function frame(now) {
+    let dt = (now - last) / 1000; last = now;
+    if (dt > 0.1) dt = 0.1;
+    if (!paused) {
+      time += dt; acc += dt;
+      while (acc >= STEP) { update(STEP); acc -= STEP; }
+    } else acc = 0;
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

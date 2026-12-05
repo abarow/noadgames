@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#16121c">
+  <title>Harf Yağmuru</title>
+  <meta name="description" content="Düşen Türkçe kelimeleri yere değmeden yaz. Hızını ve doğruluğunu ölç.">
+  <link rel="canonical" href="https://abarow.com/noadgames/harf-yagmuru/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Harf Yağmuru · Mini Oyunlar">
+  <meta property="og:description" content="Düşen Türkçe kelimeleri yere değmeden yaz. Hızını ve doğruluğunu ölç.">
+  <meta property="og:url" content="https://abarow.com/noadgames/harf-yagmuru/">
+  <style>
+    :root {
+      --bg: #16121c;
+      --panel: rgba(255, 255, 255, 0.07);
+      --panel-hover: rgba(255, 255, 255, 0.14);
+      --text: #f2f2f5;
+      --muted: #a3a3ad;
+      --accent: #ff9f43;
+      --accent-hover: #ffb26b;
+      --danger: #ff5a3c;
+      --gold: #ffc542;
+      --s: 1;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #2a1f33 0%, var(--bg) 60%);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; min-height: 100dvh;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #app { display: flex; flex-direction: column; gap: 10px; user-select: none; -webkit-user-select: none; }
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 44px; }
+    .stats { display: flex; gap: 12px; font-size: 14px; color: var(--muted); white-space: nowrap; align-items: baseline; }
+    .stats b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
+    .hearts { color: var(--danger); font-size: 16px; letter-spacing: 1px; }
+    .hearts .empty { color: rgba(255,255,255,.18); }
+    .mult { color: var(--gold) !important; }
+    .actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--panel); border: 0; border-radius: 10px;
+      color: var(--text); cursor: pointer; text-decoration: none;
+      transition: background .15s;
+    }
+    .icon-btn:hover { background: var(--panel-hover); }
+    .icon-btn:disabled { opacity: .35; cursor: default; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #stage { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+    canvas { display: block; touch-action: manipulation; }
+
+    #typeBox {
+      position: absolute;
+      left: 50%; bottom: calc(12px * var(--s));
+      transform: translateX(-50%);
+      width: 72%;
+      padding: calc(8px * var(--s)) 12px;
+      font: 700 max(16px, calc(19px * var(--s))) system-ui, sans-serif;
+      letter-spacing: .06em;
+      text-align: center;
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 2px solid rgba(255,255,255,.18);
+      border-radius: 10px;
+      outline: none;
+      caret-color: var(--accent);
+      transition: border-color .15s, background .15s;
+    }
+    #typeBox:focus { border-color: var(--accent); background: rgba(255,159,67,.08); }
+    #typeBox::placeholder { color: rgba(255,255,255,.35); font-weight: 500; letter-spacing: 0; }
+    #typeBox.error { border-color: var(--danger); background: rgba(255,90,60,.15); animation: shake .25s; }
+    #typeBox:disabled { opacity: 0; pointer-events: none; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(-50%); }
+      25% { transform: translateX(calc(-50% - 6px)); }
+      75% { transform: translateX(calc(-50% + 6px)); }
+    }
+
+    .overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: calc(14px * var(--s)); padding: 24px; text-align: center;
+      background: rgba(14, 10, 20, 0.76);
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      font-size: max(13px, calc(15px * var(--s)));
+      animation: fade .2s ease-out;
+    }
+    .overlay.hidden { display: none; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .title { margin: 0; font-size: max(30px, calc(40px * var(--s))); font-weight: 800; letter-spacing: .02em; }
+    .title .accent { color: var(--accent); }
+    .crash { color: var(--danger); }
+    .help { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--muted); line-height: 1.4; }
+    .help strong { color: var(--text); font-weight: 600; }
+    kbd {
+      display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 5px;
+      background: rgba(255,255,255,.12); border-bottom: 2px solid rgba(255,255,255,.2);
+      color: var(--text); font: inherit; font-size: .9em;
+    }
+    .btn {
+      border: 0; border-radius: 999px; padding: .75em 2em;
+      font: inherit; font-weight: 700; font-size: 1.1em;
+      color: #2a1600; background: var(--accent); cursor: pointer;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 40%, transparent);
+      transition: background .15s, transform .1s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(.97); }
+    .btn.secondary { background: transparent; color: var(--text); box-shadow: none; border: 1px solid rgba(255,255,255,.25); font-weight: 600; font-size: 1em; }
+    .btn.secondary:hover { background: var(--panel); }
+    .hint { color: var(--muted); font-size: .85em; margin: 0; }
+    .final-score { font-size: max(48px, calc(64px * var(--s))); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .label { color: var(--muted); font-size: .85em; text-transform: uppercase; letter-spacing: .12em; }
+    .badge { background: var(--gold); color: #1a1a1a; font-weight: 800; font-size: .85em; padding: 4px 12px; border-radius: 999px; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+    .badge.hidden { display: none; }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 18px; color: var(--muted); font-size: .9em; }
+    .result-grid b { display: block; color: var(--text); font-size: 1.35em; font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { .overlay, .badge, #typeBox.error { animation: none; } }
+  </style>
+<style id="side-hud">/* Yatay telefon: bilgi çubuğu solda */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.side-hud-ok #app { flex-direction: row !important; align-items: center; gap: 12px; width: auto !important; }
+  body.side-hud-ok .hud { flex-direction: column; height: auto; justify-content: center; align-items: stretch; gap: 12px; max-width: 150px; }
+  body.side-hud-ok .hud .stats { flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+  body.side-hud-ok .hud .actions { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; justify-content: start; }
+  body.side-hud-ok .rotate-hint { display: none !important; }
+}
+</style>
+<script>
+  window.__side = () => document.body.classList.contains("side-hud-ok") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  window.__sideW = (hud) => (window.__side() ? hud.offsetWidth + 14 : 0);
+  window.__sideH = (hud, extra) => (window.__side() ? 20 : hud.offsetHeight + extra);
+</script>
+</head>
+<body class="side-hud-ok">
+
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Skor <b id="hudScore">0</b></span>
+      <span>En iyi <b id="hudBest">0</b></span>
+      <span class="hearts" id="hudLives" aria-label="Can">♥♥♥</span>
+      <b class="mult" id="hudMult"></b>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      </a>
+      <button class="icon-btn" id="btnPause" title="Duraklat (Esc)" aria-label="Duraklat" disabled>
+        <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <input id="typeBox" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="kelimeyi yaz…" aria-label="Kelimeyi yaz" disabled>
+
+    <div class="overlay" id="menuScreen">
+      <h1 class="title">Harf <span class="accent">Yağmuru</span></h1>
+      <ul class="help">
+        <li>Düşen kelimeleri <strong>yere değmeden</strong> yaz</li>
+        <li>Yazmaya başladığın kelime <strong>turuncu</strong> yanar</li>
+        <li>Hatasız seri yaptıkça <strong>puan çarpanı</strong> artar</li>
+        <li>Türkçe klavyen yoksa <strong>ç→c, ş→s, ı→i</strong> gibi yazabilirsin</li>
+        <li><strong>Duraklat:</strong> <kbd>Esc</kbd></li>
+      </ul>
+      <button class="btn" id="btnStart">Başla</button>
+      <p class="hint"><kbd>Enter</kbd> ile de başlayabilirsin</p>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h2 class="title">Duraklatıldı</h2>
+      <div class="row">
+        <button class="btn" id="btnResume">Devam Et</button>
+        <button class="btn secondary" id="btnRestartFromPause">Yeniden Başla</button>
+      </div>
+      <p class="hint"><kbd>Esc</kbd> ile devam et</p>
+    </div>
+
+    <div class="overlay hidden" id="overScreen">
+      <h2 class="title crash">OYUN BİTTİ</h2>
+      <div>
+        <div class="label">Skor</div>
+        <div class="final-score" id="finalScore">0</div>
+      </div>
+      <span class="badge hidden" id="newRecord">YENİ REKOR!</span>
+      <div class="result-grid">
+        <div>En iyi<b id="finalBest">0</b></div>
+        <div>Kelime/dk<b id="finalWpm">0</b></div>
+        <div>Doğruluk<b id="finalAcc">0%</b></div>
+      </div>
+      <button class="btn" id="btnRestart">Tekrar Oyna</button>
+      <p class="hint"><kbd>Enter</kbd> ile hemen tekrar başla</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Kelimeler ----------
+  const WORDS = [...new Set((
+    "elma armut kiraz çilek muz üzüm erik incir kavun karpuz limon portakal mandalina nar ayva şeftali kayısı vişne ceviz fındık badem " +
+    "kedi köpek kuş balık inek koyun keçi tavşan aslan kaplan ayı kurt tilki geyik fil zürafa maymun penguen yunus kartal baykuş serçe güvercin karınca arı kelebek " +
+    "ev okul kapı pencere masa sandalye kitap kalem defter silgi çanta saat lamba halı yatak yastık bardak tabak kaşık çatal bıçak tencere çaydanlık " +
+    "çay süt ekmek peynir zeytin bal reçel yumurta çorba pilav makarna köfte börek simit pasta kurabiye dondurma " +
+    "güneş yıldız bulut yağmur kar rüzgar fırtına gökkuşağı deniz göl nehir dağ orman ağaç çiçek yaprak toprak taş kum ada vadi şelale " +
+    "kırmızı mavi yeşil sarı mor turuncu pembe beyaz siyah gri kahverengi " +
+    "bir iki üç dört beş altı yedi sekiz dokuz yüz bin " +
+    "araba otobüs tren uçak gemi bisiklet motor taksi metro yol köprü tünel şehir köy sokak cadde park bahçe pazar market fırın hastane eczane kütüphane müze sinema tiyatro stadyum " +
+    "doktor öğretmen mühendis aşçı pilot şoför çiftçi ressam yazar şair müzik şarkı gitar piyano davul keman resim boya oyun top futbol basketbol voleybol yüzme koşu satranç " +
+    "zaman sabah öğle akşam gece hafta yıl bugün yarın dün mutlu üzgün sevinç umut sevgi dostluk cesaret sabır merak hayal rüya macera keşif yolculuk " +
+    "harita pusula fener çadır kamp ateş odun duman ışık gölge ses hız kuvvet enerji dünya gezegen uzay roket astronot meteor galaksi " +
+    "bilgisayar telefon klavye ekran fare internet program oyuncak balon uçurtma kaydırak salıncak " +
+    "kuzu civciv horoz tavuk ördek kaz kirpi sincap kunduz kaplumbağa ahtapot denizanası istiridye " +
+    "pamuk ipek yün kumaş düğme iğne makas ayna tarak sabun havlu terlik ayakkabı çorap gömlek ceket şapka eldiven atkı " +
+    "bulmaca bilmece masal efsane kahraman ejderha şato kale hazine korsan gemici kaptan liman fener"
+  ).split(/\s+/).filter((w) => w.length >= 3))];
+
+  const FOLD = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u" };
+  const fold = (s) => s.replace(/[çğıöşü]/g, (c) => FOLD[c]);
+
+  // ---------- Sabitler ----------
+  const W = 360, H = 600;
+  const GROUND_Y = H - 72;
+  const MAX_LIVES = 3;
+  const WORD_FONT = "700 18px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const STORE_BEST = "harf.best", STORE_MUTED = "harf.muted";
+
+  // ---------- DOM ----------
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const input = $("typeBox");
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), over: $("overScreen") };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // ---------- Durum ----------
+  let state = "menu";
+  let best = parseInt(load(STORE_BEST), 10) || 0;
+  let score, lives, streak, wordsDone, level, playTime, correctChars, mistakes;
+  let words, particles, popups, spawnT, target, prevLen;
+  let toast = null, shake = 0, flash = 0, groundFlash = 0, overReady = false, overTimer = null;
+  const menuDrops = Array.from({ length: 18 }, () => ({ x: rand(10, W - 10), y: rand(-H, H), v: rand(20, 60), ch: "abcçdefgğhıijklmnoöprsştuüvyz"[Math.floor(Math.random() * 29)] }));
+
+  function reset() {
+    score = 0; lives = MAX_LIVES; streak = 0; wordsDone = 0; level = 1; playTime = 0;
+    correctChars = 0; mistakes = 0;
+    words = []; particles = []; popups = [];
+    spawnT = 0.5; target = null; prevLen = 0;
+    toast = null; shake = 0; flash = 0; groundFlash = 0;
+    input.value = "";
+    updateHud();
+  }
+
+  const multiplier = () => Math.min(5, 1 + Math.floor(streak / 5));
+  const fallSpeed = () => Math.min(110, 26 + level * 6);
+  const spawnGap = () => Math.max(0.85, 2.4 - level * 0.16);
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1";
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, { type = "square", vol = 0.04, delay = 0, slideTo = 0 } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    key: () => tone(1100 + Math.random() * 200, 0.025, { type: "triangle", vol: 0.035 }),
+    wrong: () => tone(180, 0.12, { type: "square", vol: 0.04 }),
+    word: (m) => { tone(660 + m * 60, 0.07, { type: "triangle", vol: 0.06 }); tone(990 + m * 60, 0.1, { type: "triangle", vol: 0.05, delay: 0.06 }); },
+    lose: () => tone(300, 0.35, { type: "sawtooth", vol: 0.06, slideTo: 80 }),
+    levelUp: () => { tone(660, 0.1); tone(990, 0.14, { delay: 0.1 }); },
+    over: () => { tone(400, 0.2, { type: "sawtooth", vol: 0.06 }); tone(300, 0.2, { type: "sawtooth", vol: 0.06, delay: 0.18 }); tone(200, 0.4, { type: "sawtooth", vol: 0.06, delay: 0.36 }); },
+    start: () => { tone(440, 0.08); tone(660, 0.12, { delay: 0.08 }); },
+  };
+  function setMuted(m) {
+    muted = m; save(STORE_MUTED, m ? "1" : "0");
+    $("icoSound").style.display = m ? "none" : "";
+    $("icoMuted").style.display = m ? "" : "none";
+    $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat");
+  }
+
+  // ---------- Arayüz ----------
+  function showScreen(name) { for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  function updateHud() {
+    $("hudScore").textContent = score;
+    $("hudBest").textContent = Math.max(best, score);
+    let h = "";
+    for (let i = 0; i < MAX_LIVES; i++) h += i < lives ? "♥" : '<span class="empty">♥</span>';
+    $("hudLives").innerHTML = h;
+    $("hudLives").setAttribute("aria-label", `Can: ${lives}`);
+    const m = multiplier();
+    $("hudMult").textContent = m > 1 ? `x${m}` : "";
+  }
+  function setPauseIcon(p) {
+    $("icoPause").style.display = p ? "none" : "";
+    $("icoPlay").style.display = p ? "" : "none";
+    $("btnPause").setAttribute("aria-label", p ? "Devam et" : "Duraklat");
+  }
+  function showToast(text, color = "#ffc542") { toast = { text, color, t: 1.3, max: 1.3 }; }
+  function burst(x, y, color, count, power) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, s = Math.random() * power;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.3, 0.7), max: 0.7, color, size: rand(1.5, 3.5) });
+    }
+  }
+  function errorFlash() {
+    input.classList.remove("error");
+    void input.offsetWidth;               // animasyonu yeniden başlat
+    input.classList.add("error");
+    clearTimeout(errorFlash.t);
+    errorFlash.t = setTimeout(() => input.classList.remove("error"), 260);
+  }
+
+  // ---------- Durum geçişleri ----------
+  function focusInput() { if (state === "playing") input.focus({ preventScroll: true }); }
+
+  function startGame() {
+    ensureAudio(); clearTimeout(overTimer); reset();
+    state = "playing"; overReady = false;
+    showScreen(null); $("btnPause").disabled = false; setPauseIcon(false);
+    input.disabled = false; focusInput();
+    sfx.start();
+  }
+  function pauseGame() {
+    if (state !== "playing") return;
+    state = "paused"; setPauseIcon(true); showScreen("pause");
+    input.disabled = true;
+  }
+  function resumeGame() {
+    if (state !== "paused") return;
+    ensureAudio(); state = "playing"; setPauseIcon(false); showScreen(null);
+    input.disabled = false; focusInput();
+  }
+  function gameOver() {
+    state = "over";
+    shake = reducedMotion ? 0 : 0.4; flash = 1;
+    sfx.over();
+    if (navigator.vibrate) navigator.vibrate(200);
+    $("btnPause").disabled = true;
+    input.blur(); input.disabled = true; input.value = "";
+    const isRecord = score > best;
+    if (isRecord) { best = score; save(STORE_BEST, best); }
+    const minutes = playTime / 60;
+    const total = correctChars + mistakes;
+    $("finalScore").textContent = score;
+    $("finalBest").textContent = best;
+    $("finalWpm").textContent = minutes > 0.05 ? Math.round(wordsDone / minutes) : 0;
+    $("finalAcc").textContent = total ? Math.round((correctChars / total) * 100) + "%" : "–";
+    $("newRecord").classList.toggle("hidden", !(isRecord && score > 0));
+    updateHud();
+    overTimer = setTimeout(() => { showScreen("over"); overReady = true; }, 800);
+  }
+
+  // ---------- Kelime üretimi ----------
+  function pickWord() {
+    const maxLen = Math.min(11, 4 + level);
+    const minLen = level >= 4 ? 4 : 3;
+    const pool = WORDS.filter((w) => w.length >= minLen && w.length <= maxLen);
+    const onScreen = new Set(words.map((w) => w.text));
+    const firstLetters = new Set(words.map((w) => w.fold[0]));
+    let fallback = null;
+    for (let i = 0; i < 20; i++) {
+      const w = pool[Math.floor(Math.random() * pool.length)];
+      if (onScreen.has(w)) continue;
+      fallback = fallback || w;
+      // Aynı harfle başlayan kelimeler ekranda olmasın: hangisini yazdığın net olsun
+      if (!firstLetters.has(fold(w)[0])) return w;
+    }
+    return fallback;
+  }
+
+  function spawnWord() {
+    const text = pickWord();
+    if (!text) return;
+    ctx.font = WORD_FONT;
+    const w = ctx.measureText(text).width + 20;
+    let x = rand(8, W - w - 8);
+    // Yeni kelime üstteki kelimelerle çakışmasın
+    for (let i = 0; i < 10; i++) {
+      const clash = words.some((o) => o.y < 50 && x < o.x + o.w + 8 && x + w + 8 > o.x);
+      if (!clash) break;
+      x = rand(8, W - w - 8);
+    }
+    const lenFactor = 1 - (text.length - 3) * 0.03;
+    words.push({ text, fold: fold(text), x, y: -12, w, v: fallSpeed() * lenFactor * rand(0.9, 1.1) });
+  }
+
+  // ---------- Yazma ----------
+  input.addEventListener("input", () => {
+    if (state !== "playing") { input.value = ""; return; }
+    const raw = input.value.toLocaleLowerCase("tr").replace(/\s+/g, "");
+    const v = fold(raw);
+
+    if (!v) { input.value = ""; target = null; prevLen = 0; return; }
+
+    let cand = null;
+    if (target && words.includes(target) && target.fold.startsWith(v)) cand = target;
+    else {
+      for (const w of words) if (w.fold.startsWith(v) && (!cand || w.y > cand.y)) cand = w;
+    }
+
+    if (!cand) {
+      // Yanlış harf: kabul etme, seriyi sıfırla
+      mistakes++; streak = 0;
+      input.value = raw.slice(0, -1);
+      prevLen = input.value.length;
+      errorFlash(); sfx.wrong(); updateHud();
+      return;
+    }
+
+    if (raw.length > prevLen) { correctChars += raw.length - prevLen; sfx.key(); }
+    prevLen = raw.length;
+    target = cand;
+    input.value = raw;
+
+    if (cand.fold === v) completeWord(cand);
+  });
+
+  function completeWord(w) {
+    streak++; wordsDone++;
+    const m = multiplier();
+    const pts = w.text.length * m;
+    score += pts;
+    burst(w.x + w.w / 2, w.y, "#ff9f43", 18, 160);
+    popups.push({ x: w.x + w.w / 2, y: w.y - 10, text: `+${pts}`, t: 0.8 });
+    words.splice(words.indexOf(w), 1);
+    target = null; input.value = ""; prevLen = 0;
+    sfx.word(m);
+    if (streak > 0 && streak % 5 === 0 && m <= 5) showToast(`SERİ x${m}!`);
+    const newLevel = 1 + Math.floor(wordsDone / 8);
+    if (newLevel > level) { level = newLevel; showToast(`SEVİYE ${level}`, "#ff9f43"); sfx.levelUp(); }
+    updateHud();
+  }
+
+  // ---------- Klavye ----------
+  window.addEventListener("keydown", (e) => {
+    const code = e.code || e.key;
+    const isConfirm = code === "Enter" || code === "NumpadEnter" || (code === "Space" && state !== "playing");
+    if (isConfirm && e.target instanceof HTMLButtonElement) return;
+
+    if (code === "Escape") { state === "playing" ? pauseGame() : resumeGame(); return; }
+
+    if (state === "playing") {
+      if (code === "Enter" || code === "NumpadEnter") { e.preventDefault(); return; }
+      // Odak kaybolduysa yazmaya başlayınca kutuya geri dön
+      if (document.activeElement !== input && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) focusInput();
+      return;
+    }
+
+    if (isConfirm) {
+      e.preventDefault();
+      if (state === "menu" || (state === "over" && overReady)) startGame();
+      else if (state === "paused") resumeGame();
+    }
+  });
+
+  canvas.addEventListener("pointerdown", () => focusInput());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  window.addEventListener("blur", () => pauseGame());
+
+  $("btnStart").addEventListener("click", startGame);
+  $("btnRestart").addEventListener("click", startGame);
+  $("btnRestartFromPause").addEventListener("click", startGame);
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnPause").addEventListener("click", (e) => {
+    e.currentTarget.blur();
+    state === "playing" ? pauseGame() : resumeGame();
+  });
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); focusInput(); });
+
+  // ---------- Güncelleme ----------
+  function update(dt) {
+    playTime += dt;
+    spawnT -= dt;
+    if (spawnT <= 0) { spawnWord(); spawnT = spawnGap() * rand(0.8, 1.2); }
+
+    for (let i = words.length - 1; i >= 0; i--) {
+      const w = words[i];
+      w.y += w.v * dt;
+      if (w.y + 12 >= GROUND_Y) {
+        words.splice(i, 1);
+        lives--; streak = 0;
+        if (target === w) { target = null; input.value = ""; prevLen = 0; }
+        burst(w.x + w.w / 2, GROUND_Y, "#ff5a3c", 20, 180);
+        groundFlash = 1; shake = reducedMotion ? 0 : 0.25;
+        if (navigator.vibrate) navigator.vibrate(80);
+        sfx.lose(); updateHud();
+        if (lives <= 0) { gameOver(); return; }
+      }
+    }
+  }
+
+  function updateEffects(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      popups[i].y -= 40 * dt; popups[i].t -= dt;
+      if (popups[i].t <= 0) popups.splice(i, 1);
+    }
+    if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
+    if (shake > 0) shake = Math.max(0, shake - dt);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+    if (groundFlash > 0) groundFlash = Math.max(0, groundFlash - dt * 2);
+    if (state === "menu") for (const d of menuDrops) { d.y += d.v * dt; if (d.y > H) { d.y = -20; d.x = rand(10, W - 10); } }
+  }
+
+  // ---------- Çizim ----------
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawWord(w) {
+    const isTarget = w === target;
+    const danger = Math.max(0, (w.y - (GROUND_Y - 140)) / 140);
+    const h = 28, top = w.y - h / 2;
+
+    ctx.fillStyle = isTarget ? "rgba(255,159,67,0.18)" : "rgba(20,16,28,0.88)";
+    roundRect(w.x, top, w.w, h, 8); ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = isTarget ? "#ff9f43" : `rgba(255,${Math.round(255 - danger * 165)},${Math.round(255 - danger * 195)},${0.2 + danger * 0.6})`;
+    ctx.stroke();
+
+    ctx.font = WORD_FONT;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    let x = w.x + 10;
+    const typed = isTarget ? input.value.length : 0;
+    const a = w.text.slice(0, typed), b = w.text.slice(typed);
+    ctx.fillStyle = "#ff9f43"; ctx.fillText(a, x, w.y + 1);
+    x += ctx.measureText(a).width;
+    ctx.fillStyle = "#f2f2f5"; ctx.fillText(b, x, w.y + 1);
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) { const m = shake * 12; ctx.translate(rand(-0.5, 0.5) * m, rand(-0.5, 0.5) * m); }
+
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#1e1828"); g.addColorStop(1, "#120e18");
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    if (state === "menu") {
+      ctx.font = "700 22px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(255,159,67,0.25)";
+      for (const d of menuDrops) ctx.fillText(d.ch, d.x, d.y);
+    }
+
+    // Zemin
+    ctx.fillStyle = `rgba(255,90,60,${0.08 + groundFlash * 0.35})`;
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.fillStyle = `rgba(255,90,60,${0.5 + groundFlash * 0.5})`;
+    ctx.fillRect(0, GROUND_Y, W, 2);
+
+    if (state !== "menu") words.forEach(drawWord);
+
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const p of popups) {
+      ctx.globalAlpha = Math.min(1, p.t * 2);
+      ctx.fillStyle = "#ffc542"; ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+
+    if (toast) {
+      const k = toast.t / toast.max;
+      ctx.globalAlpha = Math.min(1, k * 3);
+      ctx.font = "800 30px system-ui, sans-serif";
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,0.6)";
+      const y = H * 0.3 - (1 - k) * 20;
+      ctx.strokeText(toast.text, W / 2, y);
+      ctx.fillStyle = toast.color; ctx.fillText(toast.text, W / 2, y);
+      ctx.globalAlpha = 1;
+    }
+
+    if (flash > 0) { ctx.fillStyle = `rgba(255,90,60,${flash * 0.35})`; ctx.fillRect(0, 0, W, H); }
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+  }
+
+  // ---------- Döngü ----------
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - last) / 1000);
+    last = now;
+    if (state === "playing") update(dt);
+    if (state !== "paused") updateEffects(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.max(0.45, Math.min((vw - 24 - __sideW(hud)) / W, (vh - __sideH(hud, 34)) / H, 1.6));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);
+    const dpr = window.devicePixelRatio || 1;
+    app.style.width = cssW + "px";
+    stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    stage.style.setProperty("--s", scale.toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  // Sanal klavye (özellikle iOS): sayfa yüksekliğini görünür alana eşitle, kaydırılan görünümü geri al
+  function fitToVisual() {
+    const vv = window.visualViewport; if (!vv) return;
+    document.body.style.height = vv.height + "px"; document.body.style.minHeight = "0";
+    if (vv.offsetTop > 0 || window.scrollY > 0) window.scrollTo(0, 0);
+  }
+  window.addEventListener("resize", () => { fitToVisual(); resize(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => { fitToVisual(); resize(); });
+    window.visualViewport.addEventListener("scroll", fitToVisual);
+  }
+  fitToVisual(); resize(); reset(); setMuted(muted);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

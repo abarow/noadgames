@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3e8ff">
+  <title>Defile Yarışması</title>
+  <meta name="description" content="Tema ve günün rengine göre giydir, podyuma çık. Kedi, köpek ve tavşan hakemler puan verir.">
+  <link rel="canonical" href="https://abarow.com/noadgames/defile-yarismasi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Defile Yarışması · Mini Oyunlar">
+  <meta property="og:description" content="Tema ve günün rengine göre giydir, podyuma çık. Kedi, köpek ve tavşan hakemler puan verir.">
+  <meta property="og:url" content="https://abarow.com/noadgames/defile-yarismasi/">
+  <style>
+    :root {
+      --bg1: #f3e8ff; --bg2: #ffe4f1;
+      --card: #ffffff; --text: #3b2a4a; --muted: #8a7a99;
+      --accent: #a855f7; --accent-soft: #f3e8ff; --pink: #ff5fa2; --gold: #f5b301; --line: #efe6f7;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; color: var(--text); background: linear-gradient(160deg, var(--bg1), var(--bg2)); background-color: var(--bg1); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 14px 16px 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: clamp(22px, 5vw, 32px); font-weight: 800; }
+    h1 span { color: var(--accent); }
+    .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 700; box-shadow: 0 2px 8px rgba(120, 60, 140, .1); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pill.warn { background: #ffe1e1; color: #c81e1e; }
+    .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; box-shadow: 0 2px 8px rgba(120, 60, 140, .1); }
+    .icon-btn svg { width: 22px; height: 22px; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .layout { display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 16px; align-items: start; }
+    .left { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .theme { width: 100%; background: var(--card); border-radius: 18px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+    .theme .em { font-size: 36px; line-height: 1; }
+    .theme .info { flex: 1; }
+    .theme .name { font-weight: 800; font-size: 17px; }
+    .theme .color { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .theme .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ddd; }
+    .speak { border: 0; background: var(--accent-soft); border-radius: 12px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; flex: none; }
+    .stage { position: relative; width: min(100%, calc((100dvh - 170px) * 300 / 520)); aspect-ratio: 300 / 520; background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 8px 30px rgba(120, 60, 140, .15); }
+    .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .panel { background: var(--card); border-radius: 24px; padding: 14px; box-shadow: 0 8px 30px rgba(120, 60, 140, .12); }
+    .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab { border: 0; border-radius: 16px; padding: 8px 2px; cursor: pointer; background: #faf5fc; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .tab .em { font-size: 24px; line-height: 1.1; }
+    .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .section-title { margin: 4px 2px 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .item { border: 3px solid transparent; border-radius: 18px; padding: 4px; cursor: pointer; background: #faf5fc; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; font-size: 12px; font-weight: 600; color: var(--text); transition: border-color .15s, transform .1s; }
+    .item svg { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; }
+    .item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .item:active { transform: scale(.95); }
+    .palette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); cursor: pointer; }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
+    .swatch.theme-color::after { content: "★"; display: block; text-align: center; line-height: 34px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.6); font-size: 14px; }
+    .palette-wrap.hidden { display: none; }
+    .go { width: 100%; margin-top: 16px; border: 0; border-radius: 999px; padding: 16px; cursor: pointer; font: inherit; font-weight: 800; font-size: 20px; color: #fff; background: linear-gradient(90deg, var(--accent), var(--pink)); box-shadow: 0 6px 18px rgba(168, 85, 247, .35); }
+    .go:active { transform: scale(.98); }
+
+    .modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(30, 20, 50, .55); z-index: 10; animation: fade .2s ease-out; }
+    .modal.hidden { display: none; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .sheet { background: var(--card); border-radius: 28px; padding: 22px; width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+    .sheet h2 { margin: 0; font-size: 26px; }
+    .muted { color: var(--muted); margin: 0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .btn { border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; color: var(--text); background: #f3eef8; text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(168, 85, 247, .35); }
+    .big-stars { font-size: 44px; letter-spacing: 6px; color: var(--gold); }
+    .big-stars .dim { color: #e9e3ef; }
+
+    /* Podyum */
+    .runway { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #1c1030; border-radius: 28px; padding: 16px; color: #fff; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
+    .catwalk { position: relative; width: 100%; height: min(46dvh, 380px); border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,220,.35), transparent 60%), linear-gradient(#2c1a4d, #12081f); }
+    .catwalk::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 22%; background: linear-gradient(#5b2d8a, #2c1550); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
+    .walker { position: absolute; left: 50%; bottom: 6%; height: 92%; aspect-ratio: 300 / 520; transform: translateX(-50%); z-index: 1; }
+    .walker svg { width: 100%; height: 100%; display: block; }
+    .walker.walk { animation: walk 1.8s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes walk { 0% { transform: translateX(-250%); } 100% { transform: translateX(-50%); } }
+    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 2; transition: opacity .08s; }
+    .judges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+    .judge { background: rgba(255,255,255,.08); border-radius: 16px; padding: 10px 6px; opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; }
+    .judge.show { opacity: 1; transform: none; }
+    .judge .face { font-size: 34px; }
+    .judge .role { font-size: 12px; color: #cdb8e8; }
+    .judge .score { font-size: 32px; font-weight: 800; color: #ffd166; font-variant-numeric: tabular-nums; }
+    .judge .comment { font-size: 12.5px; line-height: 1.3; min-height: 3.9em; }
+    .total { font-size: 20px; font-weight: 800; }
+    .runway .btn { background: rgba(255,255,255,.12); color: #fff; }
+    .runway .btn.primary { background: var(--pink); }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .left { position: relative; top: 0; }
+      .stage { aspect-ratio: auto; width: 100%; height: 46vh; height: 46dvh; }
+      .items { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+      .tab { font-size: 11px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .wrap { padding-top: 8px; padding-bottom: 12px; } header { margin-bottom: 6px; } h1 { font-size: 22px; }
+      .layout { grid-template-columns: minmax(170px, 36%) 1fr; gap: 12px; }
+      .stage { position: sticky; top: 6px; height: calc(100dvh - 150px); width: 100%; max-height: none; aspect-ratio: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .walker.walk, .modal { animation: none; } .judge, .item, .flash { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Defile <span>Yarışması</span></h1>
+    <div class="hud">
+      <span class="pill" id="hudRound">Tur 1/5</span>
+      <span class="pill">🏆 <span id="hudScore">0</span></span>
+      <span class="pill" id="hudTimer" hidden>⏱ 1:30</span>
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnMute" title="Ses" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="left">
+      <div class="theme" aria-live="polite">
+        <div class="em" id="thEm">🎉</div>
+        <div class="info">
+          <div class="name">Tema: <span id="thName">Parti</span></div>
+          <div class="color">Günün rengi: <span class="dot" id="thDot"></span> <span id="thColor">Mor</span></div>
+        </div>
+        <button class="speak" id="btnSpeakTheme" title="Sesli oku" aria-label="Temayı sesli oku">🔊</button>
+      </div>
+      <div class="stage" id="stage" aria-label="Bebek"></div>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="section-title" id="itemsTitle"></div>
+      <div class="items" id="items"></div>
+      <div class="palette-wrap" id="paletteWrap">
+        <div class="section-title" style="margin-top:14px">Renk seç <small>(★ günün rengi)</small></div>
+        <div class="palette" id="palette"></div>
+      </div>
+      <button class="go" id="btnGo">Podyuma çık! 👠</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="sheet">
+    <div style="font-size:48px" aria-hidden="true">👗✨🐱🐶🐰</div>
+    <h2 id="introTitle">Defile Yarışması</h2>
+    <p class="muted">Her turda bir <strong>tema</strong> ve <strong>günün rengi</strong> var. Bebeği giydir, podyuma çıkar. Üç hakem puan verir: 🐱 tema, 🐶 renk, 🐰 stil.</p>
+    <div class="row">
+      <button class="btn" id="btnRelaxed">🌸 Rahat oyna</button>
+      <button class="btn primary" id="btnTimed">⏱ Süreli oyna</button>
+    </div>
+    <p class="muted" style="font-size:13px">Rahat oyunda süre yok. Süreli oyunda her tur 90 saniye.</p>
+  </div>
+</div>
+
+<div class="modal hidden" id="runwayModal" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+  <div class="runway">
+    <h2 id="rwTitle" style="margin:0;font-size:22px">Podyum 🌟</h2>
+    <div class="catwalk"><div class="walker" id="walker"></div><div class="flash" id="flash"></div></div>
+    <div class="judges" id="judges"></div>
+    <div class="total" id="rwTotal"></div>
+    <div class="big-stars" id="rwStars"></div>
+    <div class="row">
+      <button class="btn" id="btnSpeakRw">🔊 Dinle</button>
+      <button class="btn primary" id="btnNext">Sonraki tur ➜</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="sheet">
+    <h2 id="endTitle">Defile bitti! 🎉</h2>
+    <div class="big-stars" id="endStars"></div>
+    <p class="muted" id="endText"></p>
+    <div class="row">
+      <a class="btn" href="../index.html">Tüm oyunlar</a>
+      <button class="btn primary" id="btnAgain">Tekrar oyna</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ROUNDS = 5, ROUND_TIME = 90;
+
+  // ---------- Renkler ----------
+  const SKINS = ["#ffe0c7", "#f6c9a8", "#e0a57e", "#b9784f", "#8a5536"];
+  const COLORS = ["#ff7eb6", "#ef4444", "#fb923c", "#facc15", "#4ade80", "#2dd4bf", "#60a5fa", "#a78bfa", "#f8fafc", "#94a3b8", "#1f2937", "#a0522d"];
+  const COLOR_NAMES = { "#ff7eb6": "Pembe", "#ef4444": "Kırmızı", "#fb923c": "Turuncu", "#facc15": "Sarı", "#4ade80": "Yeşil", "#2dd4bf": "Turkuaz", "#60a5fa": "Mavi", "#a78bfa": "Mor", "#f8fafc": "Beyaz", "#94a3b8": "Gri", "#1f2937": "Siyah", "#a0522d": "Kahverengi" };
+  const THEME_COLORS = COLORS.slice(0, 8);
+  const HAIR_COLORS = ["#2b1d16", "#6b4226", "#a0652e", "#e7c46a", "#c2502a", "#ff8fc8", "#6aa8ff", "#a07cff"];
+
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+    r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  const P = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" ${extra}/>`;
+  const C = (cx, cy, r, fill, extra = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+  const E = (cx, cy, rx, ry, fill, extra = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+  const S = (d, stroke, w, extra = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  function star(cx, cy, R, r, fill) {
+    let d = "";
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; d += (i ? "L" : "M") + (cx + Math.cos(a) * rr).toFixed(1) + " " + (cy + Math.sin(a) * rr).toFixed(1); }
+    return P(d + "Z", fill);
+  }
+
+  // ---------- Saçlar ----------
+  const BANGS = (c) => P("M94 112 Q92 50 150 48 Q208 50 206 112 Q198 86 178 76 Q168 90 150 84 Q132 92 120 78 Q102 88 94 112 Z", c);
+  const SIDE_BANGS = (c) => P("M94 114 Q90 46 150 46 Q210 46 206 114 Q204 80 176 70 Q140 70 112 92 Q100 100 94 114 Z", c);
+  const SHORT_BACK = (c) => P("M90 112 Q86 42 150 42 Q214 42 210 112 Q211 138 196 146 L104 146 Q89 138 90 112 Z", c);
+  const SHINE = S("M118 64 Q140 54 162 58", "rgba(255,255,255,.35)", 4);
+  const HAIR = {
+    long: { name: "Uzun", back: (c) => P("M88 112 Q84 40 150 40 Q216 40 212 112 L218 300 Q184 316 150 306 Q116 316 82 300 Z", c), front: (c) => SIDE_BANGS(c) + SHINE },
+    bob: { name: "Küt", back: (c) => P("M88 112 Q84 40 150 40 Q216 40 212 112 L214 172 Q196 180 184 170 L116 170 Q104 180 86 172 Z", c), front: (c) => BANGS(c) + SHINE },
+    pony: { name: "At kuyruğu", back: (c) => SHORT_BACK(c) + P("M196 64 Q252 70 248 150 Q246 210 222 250 Q226 200 214 160 Q206 120 196 96 Z", c) + C(200, 72, 7, "#ff5fa2"), front: (c) => SIDE_BANGS(c) + SHINE },
+    braids: {
+      name: "Örgü",
+      back: (c) => {
+        let s = SHORT_BACK(c);
+        for (const x of [98, 202]) {
+          for (let k = 0; k < 7; k++) s += E(x, 150 + k * 20, 11, 12, k % 2 ? shade(c, -0.12) : c);
+          s += `<rect x="${x - 7}" y="286" width="14" height="6" rx="3" fill="#ff5fa2"/>` + P(`M${x - 8} 292 L${x} 312 L${x + 8} 292 Z`, c);
+        }
+        return s;
+      },
+      front: (c) => BANGS(c) + SHINE,
+    },
+    bun: { name: "Topuz", back: (c) => SHORT_BACK(c) + C(150, 40, 25, c) + E(150, 60, 18, 5, "#ff5fa2"), front: (c) => BANGS(c) + SHINE },
+    curly: {
+      name: "Kıvırcık",
+      back: (c) => [[92, 100], [86, 135], [90, 170], [102, 202], [208, 100], [214, 135], [210, 170], [198, 202], [110, 58], [150, 42], [190, 58], [128, 46], [172, 46]].map(([x, y]) => C(x, y, 23, c)).join(""),
+      front: (c) => [[108, 76], [128, 62], [150, 58], [172, 62], [192, 76]].map(([x, y]) => C(x, y, 18, c)).join("") + SHINE,
+    },
+  };
+
+  // ---------- Kıyafetler (fit: parti, okul, spor, masal, piknik) ----------
+  const fit = (party, school, sport, fairy, picnic) => ({ party, school, sport, fairy, picnic });
+  const TSHIRT_BODY = (c) => P("M120 184 Q150 176 180 184 L182 272 Q150 278 118 272 Z", c);
+  const SHORT_SLEEVES = (c) => P("M120 186 Q104 196 100 220 L116 226 Q120 210 126 204 Z", c) + P("M180 186 Q196 196 200 220 L184 226 Q180 210 174 204 Z", c);
+  const LONG_SLEEVES = (c) => S("M120 190 Q100 230 98 280", c, 24) + S("M180 190 Q200 230 202 280", c, 24) + S("M98 274 L98 284", shade(c, -0.18), 24, 'stroke-linecap="butt"') + S("M202 274 L202 284", shade(c, -0.18), 24, 'stroke-linecap="butt"');
+  const TOPS = {
+    tshirt: { name: "Tişört", fit: fit(0, 1, 2, 0, 2), draw: (c) => SHORT_SLEEVES(c) + TSHIRT_BODY(c) + S("M136 181 Q150 194 164 181", shade(c, -0.2), 3) },
+    tank: { name: "Askılı", fit: fit(1, 0, 2, 0, 2), draw: (c) => P("M124 198 Q150 206 176 198 L180 272 Q150 278 120 272 Z", c) + S("M132 199 L130 182", c, 5) + S("M168 199 L170 182", c, 5) },
+    sweater: { name: "Kazak", fit: fit(0, 2, 0, 0, 1), draw: (c) => LONG_SLEEVES(c) + TSHIRT_BODY(c) + `<rect x="118" y="262" width="64" height="10" fill="${shade(c, -0.18)}"/><rect x="138" y="168" width="24" height="18" rx="7" fill="${shade(c, -0.1)}"/>` },
+    blouse: { name: "Fırfırlı", fit: fit(2, 2, 0, 1, 1), draw: (c) => TSHIRT_BODY(c) + C(118, 194, 16, c) + C(182, 194, 16, c) + [[136, 184], [143, 190], [150, 192], [157, 190], [164, 184]].map(([x, y]) => C(x, y, 6, "#fff")).join("") },
+    star: { name: "Yıldızlı", fit: fit(1, 1, 1, 1, 1), draw: (c) => LONG_SLEEVES(c) + TSHIRT_BODY(c) + star(150, 226, 20, 9, c === "#facc15" ? "#fff" : "#facc15") },
+  };
+  const BAND = (c) => `<rect x="121" y="256" width="58" height="9" rx="3" fill="${shade(c, -0.2)}"/>`;
+  function scallopSkirt(y0, y1, spread, c) {
+    const L = 122 - spread, R = 178 + spread, n = 7;
+    let d = `M122 ${y0} L178 ${y0} L${R} ${y1}`;
+    for (let i = n; i > 0; i--) { const x0 = L + (R - L) * (i / n), x1 = L + (R - L) * ((i - 1) / n); d += ` Q${((x0 + x1) / 2).toFixed(1)} ${y1 + 12} ${x1.toFixed(1)} ${y1}`; }
+    return P(d + " Z", c);
+  }
+  const BOTTOMS = {
+    shortSkirt: { name: "Kısa etek", fit: fit(1, 1, 1, 0, 1), draw: (c) => P("M122 258 L178 258 L198 332 Q150 344 102 332 Z", c) + BAND(c) },
+    longSkirt: { name: "Uzun etek", fit: fit(1, 1, 0, 1, 1), draw: (c) => P("M122 258 L178 258 L206 410 Q150 424 94 410 Z", c) + BAND(c) },
+    pants: { name: "Pantolon", fit: fit(0, 2, 1, 0, 1), draw: (c) => P("M121 262 L150 262 L149 432 L123 432 Z", c) + P("M150 262 L179 262 L177 432 L151 432 Z", c) + BAND(c) + S("M150 270 L150 290", shade(c, -0.2), 2) },
+    shorts: { name: "Şort", fit: fit(0, 0, 2, 0, 2), draw: (c) => P("M121 262 L150 262 L149 312 L119 312 Z", c) + P("M150 262 L179 262 L181 312 L151 312 Z", c) + BAND(c) },
+    tutu: { name: "Tütü", fit: fit(2, 0, 0, 2, 0), draw: (c) => scallopSkirt(258, 322, 34, shade(c, 0.35)) + scallopSkirt(258, 312, 26, shade(c, 0.15)) + scallopSkirt(258, 300, 18, c) + BAND(c) },
+  };
+  const DOTS = (pts) => pts.map(([x, y]) => C(x, y, 4.5, "#fff", 'opacity=".9"')).join("");
+  const DRESSES = {
+    none: { name: "Yok", fit: fit(0, 0, 0, 0, 0), draw: () => "" },
+    princess: { name: "Balo", fit: fit(2, 0, 0, 2, 0), draw: (c) => P("M128 256 L172 256 Q232 352 238 428 Q150 446 62 428 Q68 352 128 256 Z", c) + P("M124 184 Q150 178 176 184 L172 262 Q150 268 128 262 Z", shade(c, -0.08)) + C(120, 192, 15, shade(c, 0.2)) + C(180, 192, 15, shade(c, 0.2)) + `<rect x="126" y="252" width="48" height="10" rx="4" fill="${shade(c, -0.25)}"/>` + [[110, 360], [150, 330], [190, 360], [96, 410], [140, 400], [178, 410], [205, 400], [120, 300], [182, 300]].map(([x, y]) => C(x, y, 2.5, "#fff")).join("") },
+    summer: { name: "Yazlık", fit: fit(1, 0, 0, 1, 2), draw: (c) => S("M132 199 L130 182", c, 5) + S("M168 199 L170 182", c, 5) + P("M124 196 Q150 204 176 196 L178 262 L212 360 Q150 374 88 360 L122 262 Z", c) + [[120, 320], [160, 300], [190, 340], [140, 350], [150, 230]].map(([x, y]) => C(x, y, 6, "#fff") + C(x, y, 2.5, "#facc15")).join("") },
+    polka: { name: "Puantiye", fit: fit(2, 1, 0, 1, 2), draw: (c) => SHORT_SLEEVES(c) + P("M120 184 Q150 176 180 184 L178 262 L202 342 Q150 354 98 342 L122 262 Z", c) + `<rect x="121" y="254" width="58" height="9" rx="3" fill="${shade(c, -0.22)}"/>` + DOTS([[136, 210], [164, 210], [150, 236], [130, 290], [170, 290], [150, 310], [114, 326], [186, 326], [150, 280], [132, 336], [168, 336]]) },
+    overall: { name: "Tulum", fit: fit(0, 2, 0, 0, 2), draw: (c) => P("M121 262 L150 262 L149 432 L123 432 Z", c) + P("M150 262 L179 262 L177 432 L151 432 Z", c) + `<rect x="128" y="208" width="44" height="60" rx="6" fill="${c}"/>` + S("M131 212 L124 184", c, 6) + S("M169 212 L176 184", c, 6) + C(134, 216, 3.5, "#facc15") + C(166, 216, 3.5, "#facc15") },
+  };
+  const FEET = [134, 166];
+  const SHOES = {
+    sneaker: { name: "Spor", fit: fit(0, 2, 2, 0, 2), draw: (c) => FEET.map((x) => P(`M${x - 15} 440 Q${x} 432 ${x + 15} 440 L${x + 16} 452 Q${x} 458 ${x - 16} 452 Z`, "#fff", 'stroke="#ddd"') + S(`M${x - 11} 445 L${x + 11} 445`, c, 3) + `<rect x="${x - 16}" y="450" width="32" height="5" rx="2" fill="${c}"/>`).join("") },
+    ballet: { name: "Babet", fit: fit(2, 1, 0, 2, 0), draw: (c) => FEET.map((x) => E(x, 447, 15, 8, c) + C(x, 441, 3.5, shade(c, -0.25))).join("") },
+    boots: { name: "Bot", fit: fit(1, 1, 0, 1, 1), draw: (c) => FEET.map((x) => P(`M${x - 12} 398 L${x + 12} 398 L${x + 13} 444 Q${x + 17} 456 ${x} 457 L${x - 15} 457 Q${x - 17} 446 ${x - 13} 444 Z`, c) + `<rect x="${x - 13}" y="396" width="26" height="8" rx="3" fill="${shade(c, -0.2)}"/>`).join("") },
+    sandal: { name: "Sandalet", fit: fit(1, 0, 0, 1, 2), draw: (c) => FEET.map((x) => E(x, 454, 15, 4, shade(c, -0.25)) + S(`M${x - 12} 444 L${x + 12} 444`, c, 4) + S(`M${x - 11} 450 L${x + 11} 450`, c, 4)).join("") },
+  };
+  const ACC = {
+    crown: { name: "Taç", crop: "60 0 180 200", fit: fit(1, 0, -1, 2, 0), draw: (c) => P("M116 64 L124 34 L137 52 L150 26 L163 52 L176 34 L184 64 Z", "#fcd34d", 'stroke="#d4a017" stroke-width="2"') + C(150, 48, 4.5, c) + C(126, 54, 3.5, c) + C(174, 54, 3.5, c) },
+    bow: { name: "Fiyonk", crop: "60 0 180 200", fit: fit(1, 1, 0, 1, 1), draw: (c) => P("M192 64 L168 48 L170 80 Z", c) + P("M192 64 L216 48 L214 80 Z", c) + C(192, 64, 7, shade(c, -0.25)) },
+    hat: { name: "Şapka", crop: "40 -10 220 200", fit: fit(0, 0, 1, 0, 2), draw: (c) => P("M108 66 Q110 16 150 16 Q190 16 192 66 Z", "#f5d491") + `<rect x="108" y="50" width="84" height="12" fill="${c}"/>` + E(150, 68, 94, 15, "#f0c96f") },
+    glasses: { name: "Gözlük", crop: "80 60 140 120", fit: fit(0, 1, 0, 0, 0), draw: (c) => C(130, 120, 15, "rgba(255,255,255,.25)", `stroke="${c}" stroke-width="3.5"`) + C(170, 120, 15, "rgba(255,255,255,.25)", `stroke="${c}" stroke-width="3.5"`) + S("M145 118 Q150 113 155 118", c, 3) },
+    necklace: { name: "Kolye", crop: "100 150 100 100", fit: fit(2, 0, -1, 1, 0), draw: (c) => S("M134 184 Q150 212 166 184", "#fcd34d", 2.5) + P("M150 216 C141 207 141 199 150 203 C159 199 159 207 150 216 Z", c) },
+    bag: { name: "Çanta", crop: "160 240 100 100", fit: fit(1, 2, 0, 0, 1), draw: (c) => S("M196 290 Q210 262 224 290", shade(c, -0.3), 3) + `<rect x="190" y="288" width="40" height="30" rx="7" fill="${c}"/>` + C(210, 300, 3.5, "#fcd34d") },
+    wings: { name: "Peri kanadı", crop: "0 120 300 220", fit: fit(0, -1, -1, 2, 0), draw: (c) => `<g opacity=".55" stroke="#fff" stroke-width="2">${E(96, 200, 52, 34, c, 'transform="rotate(-25 96 200)"')}${E(204, 200, 52, 34, c, 'transform="rotate(25 204 200)"')}${E(108, 262, 30, 22, c, 'transform="rotate(20 108 262)"')}${E(192, 262, 30, 22, c, 'transform="rotate(-20 192 262)"')}</g>` },
+  };
+  const BGS = {
+    room: () => `<rect width="300" height="520" fill="#ffe1ee"/><rect y="400" width="300" height="120" fill="#e9b98c"/><rect x="24" y="60" width="86" height="104" rx="6" fill="#fff"/><rect x="31" y="67" width="72" height="90" fill="#bfe6ff"/>${E(150, 470, 125, 24, "#ffb3d1")}`,
+    park: () => `<rect width="300" height="520" fill="#bfe6ff"/>${C(250, 64, 30, "#ffe066")}<rect y="380" width="300" height="140" fill="#8fdc7b"/><rect x="34" y="300" width="14" height="90" fill="#8b5a2b"/>${C(41, 290, 40, "#5cbf5c")}`,
+    stage: () => `<rect width="300" height="520" fill="#2c1a4d"/><path d="M150 0 L50 520 L250 520 Z" fill="rgba(255,255,220,.16)"/><rect y="440" width="300" height="80" fill="#6b4423"/><path d="M0 0 L70 0 Q40 260 64 520 L0 520 Z" fill="#c0262d"/><path d="M300 0 L230 0 Q260 260 236 520 L300 520 Z" fill="#c0262d"/>`,
+    school: () => `<rect width="300" height="520" fill="#fff6d6"/><rect x="40" y="50" width="220" height="110" rx="6" fill="#2f5d3a" stroke="#8b5a2b" stroke-width="8"/><text x="150" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="700" fill="#fff">A B C</text><rect y="400" width="300" height="120" fill="#d6a273"/>`,
+    fairy: () => `<rect width="300" height="520" fill="#2b1c55"/>${[[40, 50], [90, 120], [250, 70], [210, 160], [60, 220], [260, 250], [150, 40]].map(([x, y]) => star(x, y, 6, 2.5, "#fff3b0")).join("")}${C(240, 90, 26, "#fff7cc")}<path d="M0 420 Q150 380 300 420 L300 520 L0 520 Z" fill="#3f6f4a"/>`,
+  };
+
+  // ---------- Temalar ----------
+  const THEMES = {
+    party: { name: "Parti", em: "🎉", bg: "stage", hint: "Parti için parlak bir elbise, babet ve kolye dene ✨" },
+    school: { name: "Okul", em: "🏫", bg: "school", hint: "Okul için rahat bir pantolon, spor ayakkabı ve çanta dene 🎒" },
+    sport: { name: "Spor", em: "⚽", bg: "park", hint: "Spor için şort, tişört ve spor ayakkabı dene 🏃" },
+    fairy: { name: "Masal", em: "🧚", bg: "fairy", hint: "Masal için balo elbisesi, taç ya da peri kanadı dene 🪄" },
+    picnic: { name: "Piknik", em: "🧺", bg: "park", hint: "Piknik için yazlık bir elbise ve şapka dene 🌼" },
+  };
+
+  // ---------- Durum ----------
+  let looks, startLooks, outfit, themeKey, themeColor, rounds, idx, totalScore, timed = false, timeLeft = 0, timerId = null, cat;
+  let best = parseInt(load("defile.best"), 10) || 0;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const BASE = () => ({ top: { id: "tshirt", c: "#94a3b8" }, bottom: { id: "pants", c: "#94a3b8" }, dress: null, shoes: { id: "sneaker", c: "#94a3b8" }, acc: {}, accColor: "#ff7eb6" });
+
+  function dollSVG(o, lk, viewBox = "0 0 300 520", bg = THEMES[themeKey].bg) {
+    const skin = SKINS[lk.skin];
+    let s = bg ? BGS[bg]() : "";
+    s += E(150, 458, 62, 10, "rgba(0,0,0,.12)");
+    if (o.acc.wings) s += ACC.wings.draw(o.accColor);
+    s += HAIR[lk.hair].back(lk.hairColor);
+    s += S("M138 272 L136 440", skin, 20) + S("M162 272 L164 440", skin, 20) + E(134, 446, 13, 7, skin) + E(166, 446, 13, 7, skin);
+    s += `<rect x="141" y="158" width="18" height="26" fill="${shade(skin, -0.12)}"/>`;
+    s += P("M118 182 Q150 172 182 182 L178 272 Q150 280 122 272 Z", skin);
+    s += P("M122 186 Q150 180 178 186 L176 268 Q150 274 124 268 Z", "#f8f8f8") + P("M122 262 L178 262 L180 300 L154 300 L150 286 L146 300 L120 300 Z", "#ececec");
+    if (!o.dress) s += BOTTOMS[o.bottom.id].draw(o.bottom.c);
+    if (o.dress && o.dress.id === "overall") s += DRESSES.overall.draw(o.dress.c);
+    s += SHOES[o.shoes.id].draw(o.shoes.c);
+    s += S("M120 190 Q100 230 98 285", skin, 16) + S("M180 190 Q200 230 202 285", skin, 16) + C(98, 290, 9, skin) + C(202, 290, 9, skin);
+    if (o.dress && o.dress.id !== "overall") s += DRESSES[o.dress.id].draw(o.dress.c);
+    else if (!o.dress) s += TOPS[o.top.id].draw(o.top.c);
+    if (o.acc.necklace) s += ACC.necklace.draw(o.accColor);
+    s += C(95, 120, 10, skin) + C(205, 120, 10, skin) + C(150, 110, 56, skin);
+    s += E(130, 120, 7, 9, "#2d2d3a") + E(170, 120, 7, 9, "#2d2d3a") + C(132.5, 116, 2.6, "#fff") + C(172.5, 116, 2.6, "#fff");
+    s += S("M121 107 L118 104 M124 105 L122 101", "#2d2d3a", 1.8) + S("M179 107 L182 104 M176 105 L178 101", "#2d2d3a", 1.8);
+    s += E(116, 138, 9, 5, "#ff9eb5", 'opacity=".6"') + E(184, 138, 9, 5, "#ff9eb5", 'opacity=".6"');
+    s += S("M140 142 Q150 152 160 142", "#c4506a", 3);
+    s += HAIR[lk.hair].front(lk.hairColor);
+    for (const k of ["hat", "crown", "bow", "glasses", "bag"]) if (o.acc[k]) s += ACC[k].draw(o.accColor);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+
+  // ---------- Kategoriler ----------
+  const CATS = [
+    { id: "hair", em: "💇‍♀️", name: "Saç", crop: "60 0 180 220", items: HAIR, palette: HAIR_COLORS,
+      isOn: (k) => looks.hair === k, apply: (k) => { looks.hair = k; }, color: () => looks.hairColor, setColor: (c) => { looks.hairColor = c; } },
+    { id: "top", em: "👚", name: "Üst", crop: "80 160 140 130", items: TOPS, palette: COLORS,
+      isOn: (k) => !outfit.dress && outfit.top.id === k, apply: (k) => { outfit.top.id = k; outfit.dress = null; }, color: () => (outfit.dress ? null : outfit.top.c), setColor: (c) => { outfit.top.c = c; } },
+    { id: "bottom", em: "👖", name: "Alt", crop: "70 240 160 210", items: BOTTOMS, palette: COLORS,
+      isOn: (k) => !outfit.dress && outfit.bottom.id === k, apply: (k) => { outfit.bottom.id = k; outfit.dress = null; }, color: () => (outfit.dress ? null : outfit.bottom.c), setColor: (c) => { outfit.bottom.c = c; } },
+    { id: "dress", em: "👗", name: "Elbise", crop: "50 160 200 290", items: DRESSES, palette: COLORS,
+      isOn: (k) => (k === "none" ? !outfit.dress : outfit.dress?.id === k), apply: (k) => { outfit.dress = k === "none" ? null : { id: k, c: outfit.dress?.c || themeColor }; }, color: () => outfit.dress?.c, setColor: (c) => { if (outfit.dress) outfit.dress.c = c; } },
+    { id: "shoes", em: "👟", name: "Ayakkabı", crop: "100 385 100 85", items: SHOES, palette: COLORS,
+      isOn: (k) => outfit.shoes.id === k, apply: (k) => { outfit.shoes.id = k; }, color: () => outfit.shoes.c, setColor: (c) => { outfit.shoes.c = c; } },
+    { id: "acc", em: "👑", name: "Takı", items: ACC, palette: COLORS, multi: true,
+      isOn: (k) => !!outfit.acc[k], apply: (k) => { outfit.acc[k] = !outfit.acc[k]; if (k === "hat" && outfit.acc.hat) outfit.acc.crown = false; if (k === "crown" && outfit.acc.crown) outfit.acc.hat = false; }, color: () => outfit.accColor, setColor: (c) => { outfit.accColor = c; } },
+  ];
+
+  // ---------- Puanlama ----------
+  function judge() {
+    const t = themeKey, o = outfit;
+    const accFits = Object.keys(o.acc).filter((k) => o.acc[k]).map((k) => ACC[k].fit[t]);
+    const posAcc = accFits.filter((f) => f > 0).sort((a, b) => b - a).slice(0, 2).reduce((a, b) => a + b, 0);
+    const negAcc = accFits.filter((f) => f < 0).reduce((a, b) => a + b, 0);
+    const clothes = o.dress ? DRESSES[o.dress.id].fit[t] * 2 : TOPS[o.top.id].fit[t] + BOTTOMS[o.bottom.id].fit[t];
+    const themeFit = clothes + SHOES[o.shoes.id].fit[t] + posAcc + negAcc;
+    const bestOf = (g) => Math.max(...Object.values(g).map((x) => x.fit[t]));
+    const bestAcc = Object.values(ACC).map((x) => x.fit[t]).filter((f) => f > 0).sort((a, b) => b - a).slice(0, 2).reduce((a, b) => a + b, 0);
+    const maxFit = Math.max(bestOf(TOPS) + bestOf(BOTTOMS), bestOf(DRESSES) * 2) + bestOf(SHOES) + bestAcc;
+    const ratio = Math.max(0, Math.min(1, themeFit / maxFit));
+    const sTheme = Math.round(3 + 7 * ratio);
+
+    // Renk: günün rengindeki parça sayısı
+    const pieces = o.dress ? [o.dress.c, o.shoes.c] : [o.top.c, o.bottom.c, o.shoes.c];
+    if (accFits.length) pieces.push(o.accColor);
+    const matches = pieces.filter((c) => c === themeColor).length;
+    const sColor = Math.min(10, 3 + matches * 3);
+
+    // Stil: saç değişimi, takı dengesi, renk çeşitliliği
+    let sStyle = 5;
+    if (looks.hair !== startLooks.hair || looks.hairColor !== startLooks.hairColor) sStyle += 2;
+    if (accFits.length >= 1 && accFits.length <= 2) sStyle += 2; else if (accFits.length > 3) sStyle -= 2;
+    if (new Set(pieces).size >= 2) sStyle += 1;
+    if (!pieces.includes("#94a3b8")) sStyle += 1;     // başlangıçtaki gri kıyafetle çıkmadı
+    sStyle = Math.max(3, Math.min(10, sStyle));
+
+    const cName = COLOR_NAMES[themeColor];
+    return [
+      { face: "🐱", role: "Tema hakemi", score: sTheme, comment: sTheme >= 9 ? "Tam temaya uygun! 😻" : sTheme >= 6 ? "Temaya oldukça uygun." : THEMES[t].hint },
+      { face: "🐶", role: "Renk hakemi", score: sColor, comment: matches >= 2 ? `${cName} çok yakışmış! 🐾` : matches === 1 ? `Biraz daha ${cName.toLocaleLowerCase("tr")} ekleyebilirsin.` : `Günün rengi ${cName.toLocaleLowerCase("tr")}! Hiç kullanmadın.` },
+      { face: "🐰", role: "Stil hakemi", score: sStyle, comment: sStyle >= 9 ? "Çok şık! 🐰💖" : sStyle >= 7 ? "Güzel bir kombin." : "Yeni bir saç modeli ya da bir takı dene." },
+    ];
+  }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load("defile.muted") === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(f, d, { vol = 0.05, delay = 0, type = "sine" } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function applause(dur = 1.4) {
+    if (muted || !audioCtx) return;
+    const len = Math.floor(audioCtx.sampleRate * dur), buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) { const env = Math.min(1, i / (len * 0.1)) * (1 - i / len); d[i] = (Math.random() * 2 - 1) * env * (Math.random() < 0.3 ? 1 : 0.3); }
+    const src = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    f.type = "bandpass"; f.frequency.value = 1800; g.gain.value = 0.25;
+    src.buffer = buf; src.connect(f).connect(g).connect(audioCtx.destination); src.start();
+  }
+  const sfx = {
+    pick: () => tone(880 + Math.random() * 200, 0.08),
+    color: () => tone(1200, 0.06, { vol: 0.04 }),
+    click: () => tone(1600, 0.03, { vol: 0.04, type: "square" }),
+    tick: () => tone(1000, 0.05, { vol: 0.03, type: "square" }),
+    score: (n) => tone(400 + n * 60, 0.15, { type: "triangle" }),
+    end: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, { delay: i * 0.1 })),
+  };
+  function setMuted(m) { muted = m; save("defile.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); if (m && canSpeak) speechSynthesis.cancel(); }
+  const canSpeak = "speechSynthesis" in window;
+  function speak(text) {
+    if (!canSpeak || muted) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ""));
+      u.lang = "tr-TR"; u.rate = 0.95;
+      const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith("tr"));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch { /* yoksay */ }
+  }
+  if (!canSpeak) { $("btnSpeakTheme").style.display = "none"; $("btnSpeakRw").style.display = "none"; }
+
+  // ---------- Arayüz ----------
+  function renderDoll() { $("stage").innerHTML = dollSVG(outfit, looks); }
+  function renderTheme() {
+    const th = THEMES[themeKey];
+    $("thEm").textContent = th.em; $("thName").textContent = th.name;
+    $("thDot").style.background = themeColor; $("thColor").textContent = COLOR_NAMES[themeColor];
+    $("hudRound").textContent = `Tur ${idx + 1}/${ROUNDS}`; $("hudScore").textContent = totalScore;
+  }
+  function renderTabs() {
+    const tabs = $("tabs"); tabs.innerHTML = "";
+    for (const c of CATS) {
+      const b = document.createElement("button");
+      b.className = "tab"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", c === cat);
+      b.innerHTML = `<span class="em" aria-hidden="true">${c.em}</span>${c.name}`;
+      b.addEventListener("click", () => { cat = c; ensureAudio(); sfx.color(); renderTabs(); renderItems(); });
+      tabs.appendChild(b);
+    }
+  }
+  function renderItems() {
+    $("itemsTitle").textContent = cat.multi ? "Dokunarak tak ya da çıkar" : `${cat.name} seç`;
+    const box = $("items"); box.innerHTML = "";
+    for (const k of Object.keys(cat.items)) {
+      const it = cat.items[k];
+      const sO = outfit, sL = looks;
+      outfit = clone(sO); looks = clone(sL);
+      if (cat.multi) outfit.acc[k] = true; else cat.apply(k);
+      const svg = dollSVG(outfit, looks, it.crop || cat.crop);
+      outfit = sO; looks = sL;
+      const b = document.createElement("button");
+      b.className = "item"; b.setAttribute("aria-pressed", cat.isOn(k));
+      b.innerHTML = svg + `<span>${it.name}</span>`;
+      b.addEventListener("click", () => { ensureAudio(); cat.apply(k); sfx.pick(); renderDoll(); renderItems(); });
+      box.appendChild(b);
+    }
+    renderPalette();
+  }
+  function renderPalette() {
+    const wrap = $("paletteWrap"), pal = $("palette");
+    const current = cat.color ? cat.color() : null;
+    if (!cat.palette || current == null) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden"); pal.innerHTML = "";
+    for (const c of cat.palette) {
+      const b = document.createElement("button");
+      b.className = "swatch" + (c === themeColor && cat.id !== "hair" ? " theme-color" : ""); b.style.background = c;
+      b.setAttribute("aria-label", `Renk: ${COLOR_NAMES[c] || c}`); b.setAttribute("aria-pressed", c === current);
+      b.addEventListener("click", () => { ensureAudio(); cat.setColor(c); sfx.color(); renderDoll(); renderItems(); });
+      pal.appendChild(b);
+    }
+  }
+
+  function setTimer(start = ROUND_TIME) {
+    clearInterval(timerId);
+    const el = $("hudTimer");
+    el.hidden = !timed;
+    if (!timed) return;
+    timeLeft = start;
+    const show = () => { el.textContent = `⏱ ${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}`; el.classList.toggle("warn", timeLeft <= 10); };
+    show();
+    timerId = setInterval(() => {
+      timeLeft--; show();
+      if (timeLeft <= 10 && timeLeft > 0) sfx.tick();
+      if (timeLeft <= 0) { clearInterval(timerId); goRunway(); }
+    }, 1000);
+  }
+
+  function startRound() {
+    themeKey = rounds[idx].theme; themeColor = rounds[idx].color;
+    outfit = BASE(); startLooks = clone(looks); cat = CATS[1];
+    renderTheme(); renderDoll(); renderTabs(); renderItems(); setTimer();
+  }
+  function newGame(isTimed) {
+    timed = isTimed;
+    looks = { skin: Math.floor(Math.random() * SKINS.length), hair: pick(Object.keys(HAIR)), hairColor: pick(HAIR_COLORS.slice(0, 5)) };
+    const themes = Object.keys(THEMES).sort(() => Math.random() - 0.5);
+    const colors = THEME_COLORS.slice().sort(() => Math.random() - 0.5);
+    rounds = themes.map((t, i) => ({ theme: t, color: colors[i] }));
+    idx = 0; totalScore = 0;
+    startRound();
+  }
+
+  let lastJudges = null, lastTotal = 0;
+  function goRunway() {
+    clearInterval(timerId);
+    ensureAudio();
+    if (canSpeak) speechSynthesis.cancel();
+    lastJudges = judge();
+    lastTotal = lastJudges.reduce((a, j) => a + j.score, 0);
+    const walker = $("walker");
+    walker.innerHTML = dollSVG(outfit, looks, "0 0 300 520", null);
+    walker.classList.remove("walk"); void walker.offsetWidth; walker.classList.add("walk");
+    const judges = $("judges"); judges.innerHTML = "";
+    for (const j of lastJudges) {
+      const d = document.createElement("div");
+      d.className = "judge";
+      d.innerHTML = `<div class="face">${j.face}</div><div class="role">${j.role}</div><div class="score">0</div><div class="comment">${j.comment}</div>`;
+      judges.appendChild(d);
+    }
+    $("rwTotal").textContent = ""; $("rwStars").innerHTML = ""; $("btnNext").hidden = true;
+    $("btnNext").textContent = idx + 1 < ROUNDS ? "Sonraki tur ➜" : "Sonuçları gör ➜";
+    $("runwayModal").classList.remove("hidden");
+
+    // Fotoğraf flaşları ve alkış
+    const flash = $("flash");
+    if (!reducedMotion) for (let i = 0; i < 6; i++) setTimeout(() => { flash.style.opacity = 0.7; sfx.click(); setTimeout(() => (flash.style.opacity = 0), 90); }, 300 + i * 260 + Math.random() * 120);
+    applause(1.8);
+
+    // Hakemler sırayla puan verir
+    const base = reducedMotion ? 200 : 2000;
+    [...judges.children].forEach((card, i) => {
+      setTimeout(() => {
+        card.classList.add("show");
+        const target = lastJudges[i].score, el = card.querySelector(".score");
+        let v = 0;
+        const iv = setInterval(() => { v++; el.textContent = v; if (v >= target) { clearInterval(iv); sfx.score(target); } }, 60);
+      }, base + i * 900);
+    });
+    setTimeout(() => {
+      const stars = lastTotal >= 25 ? 3 : lastTotal >= 18 ? 2 : 1;
+      $("rwTotal").textContent = `Toplam: ${lastTotal} / 30`;
+      $("rwStars").innerHTML = "★".repeat(stars) + `<span class="dim">${"★".repeat(3 - stars)}</span>`;
+      $("btnNext").hidden = false; $("btnNext").focus();
+      if (stars === 3) applause(1.2);
+    }, base + 3 * 900 + 600);
+  }
+
+  $("btnRelaxed").addEventListener("click", () => { ensureAudio(); $("introModal").classList.add("hidden"); newGame(false); });
+  $("btnTimed").addEventListener("click", () => { ensureAudio(); $("introModal").classList.add("hidden"); newGame(true); });
+  $("btnGo").addEventListener("click", goRunway);
+  $("btnNext").addEventListener("click", () => {
+    $("runwayModal").classList.add("hidden");
+    if (canSpeak) speechSynthesis.cancel();
+    totalScore += lastTotal; idx++;
+    if (idx < ROUNDS) { startRound(); return; }
+    const isRecord = totalScore > best;
+    if (isRecord) { best = totalScore; save("defile.best", best); }
+    const stars = Math.round((totalScore / (ROUNDS * 30)) * 5);
+    $("endStars").innerHTML = "★".repeat(stars) + `<span class="dim">${"★".repeat(5 - stars)}</span>`;
+    $("endText").textContent = `Toplam puanın: ${totalScore} / ${ROUNDS * 30}.` + (isRecord ? " Yeni rekor! 🏆" : ` En iyi: ${best}`);
+    $("hudScore").textContent = totalScore; $("hudTimer").hidden = true;
+    $("endModal").classList.remove("hidden");
+    sfx.end();
+  });
+  $("btnAgain").addEventListener("click", () => { $("endModal").classList.add("hidden"); $("introModal").classList.remove("hidden"); });
+  $("btnSpeakTheme").addEventListener("click", () => speak(`Tema: ${THEMES[themeKey].name}. Günün rengi: ${COLOR_NAMES[themeColor]}.`));
+  $("btnSpeakRw").addEventListener("click", () => { if (lastJudges) speak(lastJudges.map((j) => `${j.role}: ${j.score} puan. ${j.comment}`).join(" ") + ` Toplam ${lastTotal} puan.`); });
+  $("btnMute").addEventListener("click", () => { ensureAudio(); setMuted(!muted); });
+  // Sekme arka plana geçince süre dursun
+  document.addEventListener("visibilitychange", () => {
+    if (!timed) return;
+    if (document.hidden) clearInterval(timerId);
+    else if ($("runwayModal").classList.contains("hidden") && $("endModal").classList.contains("hidden") && $("introModal").classList.contains("hidden") && timeLeft > 0) {
+      setTimer(timeLeft);
+    }
+  });
+
+  setMuted(muted);
+  looks = { skin: 1, hair: "long", hairColor: "#6b4226" }; startLooks = clone(looks);
+  rounds = [{ theme: "party", color: "#a78bfa" }]; idx = 0; totalScore = 0;
+  themeKey = "party"; themeColor = "#a78bfa"; outfit = BASE(); cat = CATS[1];
+  renderTheme(); renderDoll(); renderTabs(); renderItems();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a1c">
+  <title>Mini Golf</title>
+  <meta name="description" content="Geri çek, nişan al, vur! Kum, su, pervane ve ışınlanma kapılarıyla 18 delik. 4 kişiye kadar sırayla oynanır.">
+  <link rel="canonical" href="https://abarow.com/noadgames/mini-golf/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Mini Golf · Mini Oyunlar">
+  <meta property="og:description" content="Geri çek, nişan al, vur! Kum, su, pervane ve ışınlanma kapılarıyla 18 delik. 4 kişiye kadar sırayla oynanır.">
+  <meta property="og:url" content="https://abarow.com/noadgames/mini-golf/">
+  <style>
+    :root { --bg:#0f2a1c; --panel:rgba(255,255,255,.09); --panel-hover:rgba(255,255,255,.16); --text:#f1fbef; --muted:#a8c4ad; --accent:#7ed957; --gold:#facc15; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; touch-action:none; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#1f5236 0%,var(--bg) 70%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+    #app { position:fixed; left:0; top:0; right:0; height:100vh; height:100dvh; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:900px; margin:0 auto; display:flex; align-items:center; gap:8px; height:42px; }
+    .back { flex:none; display:inline-flex; align-items:center; height:36px; padding:0 12px; border-radius:999px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .stats { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; }
+    .stats b { color:var(--text); font-size:15px; font-variant-numeric:tabular-nums; }
+    .stats .l1, .stats .l2 { overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:0; box-shadow:0 0 0 1.5px rgba(0,0,0,.35); }
+    .actions { display:flex; gap:6px; flex:none; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; padding:0; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    #stageWrap { flex:1 1 0; min-height:0; min-width:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    #stage { border-radius:16px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+    canvas#cv { display:block; touch-action:none; cursor:crosshair; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; padding-top:max(16px, env(safe-area-inset-top)); padding-bottom:max(16px, env(safe-area-inset-bottom)); background:rgba(6,20,12,.94); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); animation:fade .2s ease-out; touch-action:pan-y; overflow-y:auto; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:480px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:36px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .title.good { color:#86efac; } .title.gold { color:var(--gold); } .title.bad { color:#fca5a5; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:6px; color:var(--muted); line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:var(--text); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .big { font-size:44px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#0b2a10; background:var(--accent); cursor:pointer; }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; }
+    .courses { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
+    .course { border:0; border-radius:14px; padding:12px 8px 10px; background:var(--panel); color:var(--text); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .course:hover { background:var(--panel-hover); }
+    .course .cn { font-weight:800; font-size:16px; }
+    .course .cd { font-size:12px; color:var(--muted); }
+    .course .cb { font-size:12.5px; color:var(--gold); font-weight:700; min-height:16px; }
+    .course .ic { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:20px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); }
+    .opts { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; font-size:13.5px; color:var(--muted); align-items:center; }
+    .chip { border:0; background:var(--panel); color:var(--text); font:inherit; font-size:13px; font-weight:700; padding:.4em .9em; border-radius:999px; cursor:pointer; }
+    .chip[aria-pressed="true"] { background:rgba(126,217,87,.25); box-shadow:inset 0 0 0 1.5px var(--accent); }
+    .scwrap { width:100%; overflow-x:auto; background:rgba(4,16,9,.75); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); border-radius:12px; padding:6px 4px; }
+    table.sc { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:13px; }
+    .sc th, .sc td { padding:4px 1px; text-align:center; min-width:21px; }
+    .sc th:first-child, .sc td:first-child { text-align:left; padding-left:6px; min-width:44px; white-space:nowrap; font-weight:700; }
+    .sc thead th { color:var(--muted); font-weight:700; font-size:12px; }
+    .sc tr.par td { color:var(--muted); border-bottom:1px solid rgba(255,255,255,.12); }
+    .sc td.tot, .sc th.tot { font-weight:800; border-left:1px solid rgba(255,255,255,.12); min-width:30px; }
+    .sc td.u { color:#7dd3fc; font-weight:800; } .sc td.o { color:#fca5a5; } .sc td.ace { color:var(--gold); font-weight:900; }
+    .sc .curcol { background:rgba(126,217,87,.14); }
+    .plist { display:grid; gap:6px; width:100%; }
+    .prow { display:flex; background-clip:padding-box; align-items:center; justify-content:space-between; gap:8px; background:var(--panel); border-radius:10px; padding:7px 12px; font-size:15px; }
+    .prow b { font-size:17px; }
+    .tag { font-weight:800; font-size:13px; padding:2px 9px; border-radius:999px; background:rgba(255,255,255,.12); }
+    @media (orientation:landscape) and (max-height:540px) {
+      #app { flex-direction:row; gap:10px; }
+      .hud { flex-direction:column; width:104px; height:auto; max-width:none; margin:0; align-items:stretch; justify-content:space-between; gap:10px; }
+      .back { justify-content:center; padding:0 8px; }
+      .stats { flex:1 1 0; white-space:normal; text-align:center; gap:6px; }
+      .actions { flex-wrap:wrap; justify-content:center; }
+      .title { font-size:28px; } .help { font-size:13px; gap:3px; } .card { gap:8px; }
+      .course { padding:8px 6px; } .course .ic { width:30px; height:30px; font-size:16px; }
+      .prow { padding:4px 12px; font-size:14px; } .prow b { font-size:15px; } .big { font-size:36px; } .plist { gap:4px; }
+    }
+    @media (max-height:600px) and (orientation:portrait) { .help { font-size:13px; gap:3px; } .title { font-size:30px; } .card { gap:9px; } }
+    @media (max-width:370px) { .back { padding:0 9px; font-size:13px; } .icon-btn { width:34px; } .sc th, .sc td { min-width:19px; font-size:12px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar">← Oyunlar</a>
+    <div class="stats" aria-live="polite">
+      <span class="l1" id="hudL1">Mini Golf</span>
+      <span class="l2" id="hudL2"></span>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="btnCard" title="Skor kartı (K)" aria-label="Skor kartı" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M14.5 4.5v15"/></svg></button>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stageWrap"><div id="stage"><canvas id="cv" aria-label="Golf sahası"></canvas></div></div>
+</div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <h1 class="title">Mini <span class="accent">Golf</span></h1>
+    <div class="courses" id="courses"></div>
+    <div class="opts" role="group" aria-label="Oyuncu sayısı"><span>Oyuncu:</span>
+      <button class="chip" data-pl="1">1</button><button class="chip" data-pl="2">2</button><button class="chip" data-pl="3">3</button><button class="chip" data-pl="4">4</button>
+    </div>
+    <button class="btn secondary hidden" id="btnResume2">Kaldığın yerden devam et</button>
+    <ul class="help" id="help">
+      <li>👆 Ekranın <b>herhangi bir yerine</b> bas ve <b>geriye doğru çek</b>: ne kadar çekersen o kadar sert vurursun. Bırakınca top fırlar.</li>
+      <li>⛳ Topu en az vuruşla deliğe sok. <b>Hızlı giden top deliğin üstünden geçer</b>, yavaş yaklaş!</li>
+      <li>🏖 Kum topu yavaşlatır, 🌊 suya düşen top <b>+1 ceza</b> ile eski yerine döner. Oklar <b>eğimi</b> gösterir.</li>
+      <li>⌨ Klavye: <b>← →</b> nişan, <b>↑ ↓</b> güç, <b>Boşluk</b> vur. Bir delikte en çok par+4 vuruş hakkın var.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="card">
+    <h2 class="title">Duraklatıldı</h2>
+    <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnQuit">Menü</button></div>
+    <p class="hint">Oyunun kaydedildi; menüden kaldığın delikten sürdürebilirsin.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="cardScreen">
+  <div class="card">
+    <h2 class="title" style="font-size:28px">Skor Kartı</h2>
+    <div class="scwrap" id="cardTable"></div>
+    <button class="btn" id="btnCardClose">Kapat</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="turnScreen">
+  <div class="card">
+    <h2 class="title" id="turnTitle"></h2>
+    <p class="hint" id="turnText"></p>
+    <button class="btn" id="btnTurn">Hazırım</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="holeScreen">
+  <div class="card">
+    <h2 class="title" id="holeTitle"></h2>
+    <div id="holeBody" style="display:contents"></div>
+    <div class="scwrap" id="holeTable"></div>
+    <div class="row"><button class="btn" id="btnNextHole">Sonraki delik</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="doneScreen">
+  <div class="card">
+    <h2 class="title gold" id="doneTitle">Parkur tamam!</h2>
+    <div id="doneBody" style="display:contents"></div>
+    <div class="scwrap" id="doneTable"></div>
+    <div class="row"><button class="btn" id="btnAgain">Tekrar oyna</button><button class="btn secondary" id="btnDoneMenu">Menü</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  // ================= FİZİK VE PARKURLAR (DOM'suz; testler bu bloğu ayrıca çalıştırır) =================
+  // @@PHYS-BEGIN
+  const TW = 300, TH = 520, BR = 5, WH = 3, CR = BR + WH, BAR_R = BR + 4, CUP_R = 9, CAP_V = 130, VMAX = 620;
+  const STEP = 1 / 120, SUB = 4, HS = STEP / SUB, CUP_PULL = 1600, PORT_R = 10;
+  const GRASS = [110, 0.5], SAND = [520, 2.6], E_WALL = 0.72, E_BUMP = 0.95, E_MOV = 0.75;
+  const TAU = Math.PI * 2;
+  const rect = (x, y, w, h) => [x, y, x + w, y, x + w, y + h, x, y + h];
+  const shotSpeed = (pow) => VMAX * Math.pow(Math.max(0, Math.min(1, pow)), 1.3);
+
+  // Parkur tanımı: out = dış duvar (kapalı çokgen), blocks = dolu engeller, walls = açık duvar çizgileri,
+  // bumpers = [x,y,r], sand/water/bridges = {p:[...]} veya {c:[x,y,r]}, slopes = {p|c, f:[fx,fy]} veya {c, rad:a},
+  // movers = {bar:[x,y,yarıUzunluk,açısalHız,faz]} | {slide:[x0,y0,x1,y1,yarıGen,yarıYük,periyot,faz]},
+  // oneway = [ax,ay,bx,by, izinX,izinY], portals = [ax,ay,bx,by]
+  const COURSES = [
+    { name: "Çayır", sub: "9 delik · kolay", icon: "🌼", col: "#7ed957", holes: [
+      { name: "Isınma", par: 2, tee: [150, 420], cup: [150, 125], out: rect(95, 70, 110, 400) },
+      { name: "Dirsek", par: 3, tee: [85, 425], cup: [212, 128], out: [40, 475, 130, 475, 130, 195, 262, 195, 262, 60, 100, 60, 40, 120] },
+      { name: "Tampon Bahçesi", par: 3, tee: [150, 445], cup: [150, 110], out: [70, 60, 230, 60, 260, 90, 260, 455, 230, 485, 70, 485, 40, 455, 40, 90],
+        bumpers: [[150, 300, 15], [95, 215, 12], [205, 215, 12], [150, 172, 10]] },
+      { name: "Elmas", par: 2, tee: [150, 445], cup: [150, 110], out: rect(55, 60, 190, 425),
+        blocks: [[150, 215, 195, 280, 150, 345, 105, 280], [55, 60, 100, 60, 55, 105], [245, 60, 245, 105, 200, 60]] },
+      { name: "Kum Havuzu", par: 3, tee: [150, 445], cup: [185, 110], out: [70, 485, 230, 485, 230, 280, 255, 255, 255, 60, 110, 60, 70, 100],
+        sand: [{ c: [188, 192, 34] }, { p: [70, 300, 130, 290, 140, 340, 70, 362] }] },
+      { name: "Yokuş", par: 3, tee: [150, 445], cup: [95, 115], out: rect(50, 60, 200, 425),
+        slopes: [{ p: rect(50, 230, 200, 110), f: [190, 0] }], walls: [[170, 175, 250, 175]] },
+      { name: "Köprü", par: 3, tee: [150, 445], cup: [105, 115], out: rect(50, 60, 200, 425),
+        water: [{ p: rect(50, 235, 200, 70) }], bridges: [{ p: rect(122, 231, 56, 78) }], walls: [[122, 231, 122, 309], [178, 231, 178, 309]],
+        bumpers: [[195, 150, 12]] },
+      { name: "Pervane", par: 3, tee: [150, 445], cup: [150, 115], out: rect(60, 60, 180, 425),
+        walls: [[60, 275, 100, 275], [200, 275, 240, 275]], movers: [{ bar: [150, 275, 36, 1.25, 0] }] },
+      { name: "Yılan Yolu", par: 4, tee: [80, 445], cup: [215, 110], out: rect(40, 50, 220, 440),
+        walls: [[40, 355, 195, 355], [260, 205, 105, 205]], sand: [{ c: [150, 280, 24] }], bumpers: [[228, 285, 10]] },
+    ] },
+    { name: "Kanyon", sub: "9 delik · zor", icon: "🏜", col: "#fb923c", holes: [
+      { name: "Zikzak", par: 3, tee: [80, 450], cup: [85, 105], out: rect(40, 50, 220, 440),
+        walls: [[40, 390, 180, 335], [260, 250, 120, 195]], bumpers: [[222, 338, 10], [80, 210, 9]], blocks: [[260, 50, 260, 120, 195, 50]] },
+      { name: "Ada", par: 3, tee: [90, 445], cup: [110, 95], out: rect(40, 50, 220, 440),
+        water: [{ p: rect(40, 150, 220, 190) }], bridges: [{ p: rect(175, 146, 50, 198) }], walls: [[175, 146, 175, 344], [225, 146, 225, 344]],
+        sand: [{ c: [160, 100, 15] }] },
+      { name: "Tepe", par: 3, tee: [150, 450], cup: [150, 150], out: [90, 50, 210, 50, 255, 95, 255, 485, 45, 485, 45, 95],
+        slopes: [{ c: [150, 150, 62], rad: 150 }, { p: rect(45, 330, 210, 70), f: [-150, 0] }], bumpers: [[105, 255, 10], [195, 255, 10]] },
+      { name: "Kayan Bloklar", par: 3, tee: [150, 450], cup: [150, 100], out: rect(60, 50, 180, 440),
+        blocks: [[60, 50, 105, 50, 60, 95], [240, 50, 240, 95, 195, 50]], bumpers: [[150, 280, 9]],
+        movers: [{ slide: [124, 350, 176, 350, 50, 9, 3.2, 0] }, { slide: [176, 210, 124, 210, 50, 9, 2.6, 1] }] },
+      { name: "Tek Yön", par: 3, tee: [95, 450], cup: [205, 425], out: rect(40, 50, 220, 440),
+        walls: [[150, 145, 150, 490]], oneway: [[40, 300, 150, 300, 0, -1], [150, 215, 260, 215, 0, 1]],
+        slopes: [{ p: rect(150, 220, 110, 140), f: [0, 140] }] },
+      { name: "Işınlanma", par: 3, tee: [95, 445], cup: [205, 110], out: rect(40, 50, 220, 440),
+        walls: [[150, 50, 150, 490]], portals: [[95, 150, 205, 440]], bumpers: [[180, 285, 10], [232, 225, 10]] },
+      { name: "Çifte Pervane", par: 3, tee: [150, 455], cup: [150, 100], out: rect(55, 50, 190, 440),
+        walls: [[55, 360, 100, 360], [200, 360, 245, 360], [55, 210, 100, 210], [200, 210, 245, 210]],
+        movers: [{ bar: [150, 360, 36, 1.3, 0] }, { bar: [150, 210, 36, -1.7, 0.8] }], sand: [{ p: [110, 140, 190, 140, 180, 156, 120, 156] }] },
+      { name: "Nehir", par: 4, tee: [80, 450], cup: [80, 100], out: rect(40, 50, 220, 440),
+        water: [{ p: rect(40, 230, 220, 60) }, { c: [150, 130, 24] }], bridges: [{ p: rect(205, 226, 55, 68) }], walls: [[205, 226, 205, 294]],
+        slopes: [{ p: rect(40, 300, 220, 120), f: [-120, 0] }, { p: rect(40, 160, 220, 60), f: [0, 110] }], sand: [{ c: [120, 85, 14] }] },
+      { name: "Final", par: 4, tee: [70, 460], cup: [230, 85], out: rect(30, 40, 240, 460),
+        walls: [[30, 380, 200, 380], [100, 250, 270, 250]], bumpers: [[150, 430, 12], [215, 462, 10]],
+        water: [{ c: [110, 315, 32] }], slopes: [{ p: rect(200, 255, 70, 120), f: [-100, 0] }],
+        movers: [{ bar: [150, 160, 35, 1.4, 0] }], sand: [{ c: [190, 110, 18] }] },
+    ] },
+  ];
+
+  function inPoly(p, x, y) {
+    let c = false;
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+      const xi = p[i], yi = p[i + 1], xj = p[j], yj = p[j + 1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  const inShape = (s, x, y) => s.c ? (x - s.c[0]) ** 2 + (y - s.c[1]) ** 2 < s.c[2] * s.c[2] : inPoly(s.p, x, y);
+  const inAny = (arr, x, y) => { for (const s of arr) if (inShape(s, x, y)) return true; return false; };
+  function mkSeg(ax, ay, bx, by) { const dx = bx - ax, dy = by - ay; return { ax, ay, bx, by, dx, dy, l2: dx * dx + dy * dy || 1e-9 }; }
+
+  function buildHole(d) {
+    const H = { d, par: d.par, name: d.name, tee: d.tee, cx: d.cup[0], cy: d.cup[1], out: d.out, blocks: d.blocks || [],
+      segs: [], circ: [], ow: [], movers: [], portals: [], sand: d.sand || [], water: d.water || [], bridges: d.bridges || [], slopes: d.slopes || [], safety: 0 };
+    const addLine = (p, closed) => { const n = p.length / 2; for (let i = 0; i < n - (closed ? 0 : 1); i++) { const j = (i + 1) % n; H.segs.push(mkSeg(p[2 * i], p[2 * i + 1], p[2 * j], p[2 * j + 1])); } };
+    addLine(d.out, true);
+    for (const b of H.blocks) addLine(b, true);
+    for (const w of d.walls || []) addLine(w, false);
+    for (const c of d.bumpers || []) H.circ.push({ x: c[0], y: c[1], r: c[2], e: E_BUMP });
+    for (const o of d.oneway || []) {
+      const s = mkSeg(o[0], o[1], o[2], o[3]); let nx = -s.dy, ny = s.dx; const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+      if (nx * o[4] + ny * o[5] < 0) { nx = -nx; ny = -ny; }
+      s.nx = nx; s.ny = ny; H.ow.push(s);
+    }
+    for (const m of d.movers || []) {
+      if (m.bar) { const [x, y, L, w, ph] = m.bar; H.movers.push({ k: 0, x, y, L, w, ph }); H.circ.push({ x, y, r: 6, e: E_WALL, hub: true }); }
+      else { const [x0, y0, x1, y1, hw, hh, per, ph] = m.slide; H.movers.push({ k: 1, x0, y0, x1, y1, hw, hh, per, ph }); }
+    }
+    for (const p of d.portals || []) H.portals.push({ ax: p[0], ay: p[1], bx: p[2], by: p[3] });
+    return H;
+  }
+  function barPose(m, t) { const a = m.ph + m.w * t; return [Math.cos(a) * m.L, Math.sin(a) * m.L, a]; }
+  function slidePose(m, t) {
+    const q = TAU * t / m.per + m.ph, s = 0.5 - 0.5 * Math.cos(q), ds = 0.5 * Math.sin(q) * TAU / m.per;
+    return [m.x0 + (m.x1 - m.x0) * s, m.y0 + (m.y1 - m.y0) * s, (m.x1 - m.x0) * ds, (m.y1 - m.y0) * ds];
+  }
+  // (px,py) çarpışma noktası; inside ise (fx,fy) normal olarak kullanılır. Dönen: çarpma hızı (>0), temas ama ayrılıyor (0), temas yok (-1)
+  function resolve(b, px, py, rad, e, svx, svy, fx, fy, inside) {
+    let nx = b.x - px, ny = b.y - py;
+    if (inside) { nx = fx; ny = fy; }
+    else { const d2 = nx * nx + ny * ny; if (d2 >= rad * rad) return -1; const d = Math.sqrt(d2); if (d < 1e-7) { nx = fx; ny = fy; } else { nx /= d; ny /= d; } }
+    b.x = px + nx * rad; b.y = py + ny * rad;
+    const rvx = b.vx - svx, rvy = b.vy - svy, vn = rvx * nx + rvy * ny;
+    if (vn >= 0) return 0;
+    const tvx = rvx - vn * nx, tvy = rvy - vn * ny;
+    b.vx = svx + tvx * 0.97 - vn * e * nx; b.vy = svy + tvy * 0.97 - vn * e * ny;
+    return -vn;
+  }
+  function segHit(b, s) {
+    let u = ((b.x - s.ax) * s.dx + (b.y - s.ay) * s.dy) / s.l2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const px = s.ax + s.dx * u, py = s.ay + s.dy * u, ex = b.x - px, ey = b.y - py;
+    if (ex * ex + ey * ey >= CR * CR) return -1;
+    const l = Math.sqrt(s.l2);
+    return resolve(b, px, py, CR, E_WALL, 0, 0, -s.dy / l, s.dx / l, false);
+  }
+  function moverHits(H, b, t) {
+    let best = -1;
+    for (const m of H.movers) {
+      if (m.k === 0) {
+        const [cx, cy] = barPose(m, t), ax = m.x - cx, ay = m.y - cy, dx = 2 * cx, dy = 2 * cy, l2 = dx * dx + dy * dy;
+        let u = ((b.x - ax) * dx + (b.y - ay) * dy) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+        const px = ax + dx * u, py = ay + dy * u;
+        if ((b.x - px) ** 2 + (b.y - py) ** 2 >= BAR_R * BAR_R) continue;
+        const l = Math.sqrt(l2);
+        best = Math.max(best, resolve(b, px, py, BAR_R, E_MOV, -m.w * (py - m.y), m.w * (px - m.x), -dy / l, dx / l, false));
+      } else {
+        const [x, y, vx, vy] = slidePose(m, t), x0 = x - m.hw, x1 = x + m.hw, y0 = y - m.hh, y1 = y + m.hh;
+        if (b.x <= x0 - BR || b.x >= x1 + BR || b.y <= y0 - BR || b.y >= y1 + BR) continue;
+        let px = Math.max(x0, Math.min(x1, b.x)), py = Math.max(y0, Math.min(y1, b.y));
+        if (px === b.x && py === b.y) { // top bloğun içinde: en kısa yoldan dışarı it
+          const dl = b.x - x0, dr = x1 - b.x, dt = b.y - y0, db = y1 - b.y, mn = Math.min(dl, dr, dt, db);
+          let fx = 0, fy = 0;
+          if (mn === dl) { px = x0; fx = -1; } else if (mn === dr) { px = x1; fx = 1; } else if (mn === dt) { py = y0; fy = -1; } else { py = y1; fy = 1; }
+          best = Math.max(best, resolve(b, px, py, BR, E_MOV, vx, vy, fx, fy, true));
+        } else best = Math.max(best, resolve(b, px, py, BR, E_MOV, vx, vy, 0, -1, false));
+      }
+    }
+    return best;
+  }
+  function newBall(H, x, y) { const b = { x, y, vx: 0, vy: 0, rest: true, slow: 0, lock: null }; initLock(H, b); return b; }
+  function initLock(H, b) {
+    b.lock = null;
+    for (const P of H.portals) if ((b.x - P.ax) ** 2 + (b.y - P.ay) ** 2 < (PORT_R + BR) ** 2 || (b.x - P.bx) ** 2 + (b.y - P.by) ** 2 < (PORT_R + BR) ** 2) b.lock = P;
+  }
+  function shoot(b, ang, pow) { const v = shotSpeed(pow); b.vx = Math.cos(ang) * v; b.vy = Math.sin(ang) * v; b.rest = false; b.slow = 0; }
+  const inWater = (H, x, y) => H.water.length > 0 && inAny(H.water, x, y) && !inAny(H.bridges, x, y);
+  const inSolid = (H, x, y) => { for (const p of H.blocks) if (inPoly(p, x, y)) return true; return false; };
+
+  // Bir alt adım. Dönen: 0 devam, 1 deliğe girdi, 2 suya düştü
+  function sub(H, b, t, ev) {
+    if (b.rest) {
+      if (!H.movers.length) return 0;
+      const m = moverHits(H, b, t);
+      if (m < 0) return 0;
+      b.rest = false; b.slow = 0; if (ev && m > 0) ev("push", m);
+    }
+    const h = HS;
+    let ax = 0, ay = 0, slope = false;
+    for (const s of H.slopes) if (inShape(s, b.x, b.y)) {
+      if (s.rad) { const dx = b.x - s.c[0], dy = b.y - s.c[1], d = Math.hypot(dx, dy); if (d > 5) { ax += dx / d * s.rad; ay += dy / d * s.rad; slope = true; } }
+      else { ax += s.f[0]; ay += s.f[1]; slope = true; }
+    }
+    const fr = H.sand.length && inAny(H.sand, b.x, b.y) ? SAND : GRASS;
+    b.vx += ax * h; b.vy += ay * h;
+    let sp = Math.hypot(b.vx, b.vy);
+    if (sp > 0) { const ns = Math.max(0, sp - (fr[0] + fr[1] * sp) * h); b.vx *= ns / sp; b.vy *= ns / sp; }
+    const px = b.x, py = b.y;
+    b.x += b.vx * h; b.y += b.vy * h;
+    let hit = 0, bump = 0;
+    for (let it = 0; it < 2; it++) for (const s of H.segs) { const r = segHit(b, s); if (r > hit) hit = r; }
+    for (const c of H.circ) {
+      const dx = b.x - c.x, dy = b.y - c.y, rr = c.r + BR;
+      if (dx * dx + dy * dy >= rr * rr) continue;
+      const r = resolve(b, c.x, c.y, rr, c.e, 0, 0, 0, -1, false);
+      if (c.hub) { if (r > hit) hit = r; } else if (r > bump) bump = r;
+    }
+    for (const s of H.ow) {
+      const sd = (b.x - s.ax) * s.nx + (b.y - s.ay) * s.ny;
+      if (sd <= 0 || sd >= CR) continue;
+      const u = ((b.x - s.ax) * s.dx + (b.y - s.ay) * s.dy) / s.l2;
+      if (u < 0 || u > 1) continue;
+      const vn = b.vx * s.nx + b.vy * s.ny;
+      if (vn >= 0) continue;
+      b.x += s.nx * (CR - sd); b.y += s.ny * (CR - sd);
+      b.vx -= (1 + E_WALL) * vn * s.nx; b.vy -= (1 + E_WALL) * vn * s.ny;
+      if (-vn > hit) hit = -vn;
+    }
+    if (H.movers.length) { const r = moverHits(H, b, t); if (r > hit) hit = r; }
+    // emniyet: duvarın dışına ya da dolu engelin içine asla geçme
+    if (!inPoly(H.out, b.x, b.y) || (H.blocks.length && inSolid(H, b.x, b.y))) {
+      H.safety++; b.x = px; b.y = py; b.vx *= -0.5; b.vy *= -0.5;
+      if (!inPoly(H.out, b.x, b.y)) return 2;
+    }
+    sp = Math.hypot(b.vx, b.vy);
+    if (sp > VMAX * 1.15) { b.vx *= VMAX * 1.15 / sp; b.vy *= VMAX * 1.15 / sp; sp = VMAX * 1.15; }
+    if (ev) { if (hit > 25) ev("wall", hit); if (bump > 10) ev("bump", bump); }
+    for (const P of H.portals) {
+      const da = (b.x - P.ax) ** 2 + (b.y - P.ay) ** 2, db = (b.x - P.bx) ** 2 + (b.y - P.by) ** 2;
+      if (b.lock === P) { if (da > (PORT_R + BR) ** 2 && db > (PORT_R + BR) ** 2) b.lock = null; continue; }
+      if (da < PORT_R * PORT_R) { b.x += P.bx - P.ax; b.y += P.by - P.ay; b.lock = P; if (ev) ev("portal", 0); }
+      else if (db < PORT_R * PORT_R) { b.x += P.ax - P.bx; b.y += P.ay - P.by; b.lock = P; if (ev) ev("portal", 0); }
+    }
+    const cdx = H.cx - b.x, cdy = H.cy - b.y, cd2 = cdx * cdx + cdy * cdy;
+    if (cd2 < CUP_R * CUP_R) {
+      if (sp < CAP_V) return 1;
+      const d = Math.sqrt(cd2) || 1; b.vx += cdx / d * CUP_PULL * h; b.vy += cdy / d * CUP_PULL * h; // dudaktan dönme
+    }
+    if (inWater(H, b.x, b.y)) return 2;
+    if (sp < 4) {
+      if (!slope) { b.rest = true; b.vx = b.vy = 0; }
+      else if ((b.slow += h) > 0.3) { b.rest = true; b.vx = b.vy = 0; }
+    } else b.slow = 0;
+    return 0;
+  }
+  function step(H, b, t, ev) { for (let k = 0; k < SUB; k++) { const r = sub(H, b, t + k * HS, ev); if (r) return r; } return 0; }
+  // Testler ve yapay çözücü için: tek vuruşu sonuna kadar oynat
+  function simulate(H, x, y, t0, ang, pow, maxT, ev) {
+    const b = newBall(H, x, y); shoot(b, ang, pow);
+    let t = t0; const n = Math.ceil((maxT || 25) / STEP);
+    for (let i = 0; i < n; i++) { const r = step(H, b, t, ev); t += STEP; if (r) return { r, x: b.x, y: b.y, t }; if (b.rest) return { r: 0, x: b.x, y: b.y, t }; }
+    return { r: 3, x: b.x, y: b.y, t };
+  }
+  // @@PHYS-END
+
+  // ================= ARAYÜZ =================
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("cv"), ctx = canvas.getContext("2d"), wrap = $("stageWrap");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const drop = (k) => { try { localStorage.removeItem(k); } catch { /* yoksay */ } };
+  const loadJSON = (k, def) => { try { const v = JSON.parse(load(k)); return v == null ? def : v; } catch { return def; } };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const PULL_LEN = 100, MIN_POW = 0.04;
+  const PCOL = ["#ffffff", "#fb923c", "#f472b6", "#60a5fa"], PNAME = (i) => `${i + 1}. Oyuncu`;
+  const BUILT = COURSES.map((c) => c.holes.map(buildHole));
+  const coursePar = (c) => COURSES[c].holes.reduce((a, h) => a + h.par, 0);
+  const maxStrokes = (par) => par + 4;
+
+  // ---------- Kayıt ----------
+  let holeBest = loadJSON("golf.holes", {}); if (typeof holeBest !== "object" || Array.isArray(holeBest)) holeBest = {};
+  function countBeaten() { let n = 0; COURSES.forEach((c, ci) => c.holes.forEach((h, hi) => { const v = holeBest[ci + "-" + hi]; if (typeof v === "number" && v <= h.par) n++; })); return n; }
+  const courseBest = (c) => { const v = parseInt(load("golf.course" + (c + 1)), 10); return Number.isFinite(v) && v > 0 ? v : null; };
+  function recordHole(c, h, s) {
+    const k = c + "-" + h;
+    if (!(typeof holeBest[k] === "number" && holeBest[k] <= s)) { holeBest[k] = s; store("golf.holes", JSON.stringify(holeBest)); }
+    const n = countBeaten(); if (n > (parseInt(load("golf.best"), 10) || 0)) store("golf.best", n);
+  }
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("golf.muted") === "1";
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, type = "sine", v = 0.05, f2 = null, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  let noiseBuf = null;
+  function noise(d, v = 0.06, freq = 1200, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+    s.buffer = noiseBuf; f.type = "bandpass"; f.frequency.value = freq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  const lastS = {};
+  const thr = (n, gap) => { const now = performance.now(); if ((lastS[n] || 0) + gap > now) return false; lastS[n] = now; return true; };
+  const arp = (base, notes, gap, type = "triangle", v = 0.055) => notes.forEach((n, i) => tone(base * Math.pow(2, n / 12), 0.18, type, v, null, i * gap));
+  const sfx = {
+    putt: (p) => thr("putt", 80) && (tone(380 + p * 260, 0.06, "triangle", 0.05 + p * 0.04), noise(0.035, 0.05 + p * 0.04, 2600)),
+    wall: (s) => thr("wall", 45) && tone(150 + Math.min(s, 600) * 0.25, 0.05, "sine", Math.min(0.07, 0.015 + s / 9000)),
+    bump: (s) => thr("bump", 60) && tone(520, 0.09, "square", Math.min(0.045, 0.015 + s / 12000), 820),
+    push: () => thr("push", 120) && tone(200, 0.07, "triangle", 0.04, 140),
+    portal: () => thr("portal", 150) && tone(420, 0.28, "sine", 0.05, 1300),
+    cup: () => { tone(760, 0.07, "sine", 0.08, 330); tone(260, 0.06, "triangle", 0.05, 180, 0.07); tone(220, 0.05, "triangle", 0.04, 160, 0.12); },
+    splash: () => { noise(0.4, 0.1, 650); noise(0.25, 0.05, 1800, 0.05); tone(320, 0.22, "sine", 0.03, 110); },
+    good: (lvl) => lvl >= 2 ? arp(523, [0, 4, 7, 12, 16, 19], 0.08) : lvl === 1 ? arp(523, [0, 4, 7, 12], 0.08) : arp(440, [0, 7], 0.1),
+    meh: () => arp(392, [0, -3], 0.12, "triangle", 0.04),
+    turn: () => tone(660, 0.08, "triangle", 0.04),
+    finish: () => arp(392, [0, 4, 7, 12, 7, 12, 16], 0.11),
+  };
+
+  // ---------- Durum ----------
+  // mode: menu | play | done ; phase: ready | roll | sunk | splash | wait
+  let mode = "menu", phase = "wait", paused = false, V = true, LW = TW, LH = TH, pxs = 1;
+  let course = 0, holeIdx = 0, players = clamp(parseInt(load("golf.players"), 10) || 1, 1, 4), cur = 0, scores = [];
+  let H = BUILT[0][0], ball = newBall(H, H.tee[0], H.tee[1]), tHole = 0, strokes = 0, lastPos = [0, 0], byStroke = false;
+  let rollT = 0, phaseT = 0, introT = 0, aim = null, lastAng = -Math.PI / 2, lastShot = null, time = 0, sinkScale = 1;
+  let trail = [], parts = [], texts = [];
+  const randn = () => Math.random() * 2 - 1;
+
+  function saveRun() { store("golf.save", JSON.stringify({ c: course, n: players, h: holeIdx, p: cur, s: scores })); }
+  function readSave() {
+    const s = loadJSON("golf.save", null);
+    if (!s || typeof s !== "object" || !(s.c === 0 || s.c === 1) || !(s.n >= 1 && s.n <= 4) || !(s.h >= 0 && s.h < 9) || !(s.p >= 0 && s.p < s.n) || !Array.isArray(s.s) || s.s.length !== s.n) return null;
+    if (!s.s.every((r) => Array.isArray(r) && r.length === 9 && r.every((v) => v === null || (Number.isInteger(v) && v > 0 && v < 20)))) return null;
+    return s;
+  }
+
+  function startCourse(c, n) {
+    course = c; players = n; scores = Array.from({ length: n }, () => Array(9).fill(null));
+    holeIdx = 0; cur = 0; mode = "play"; paused = false;
+    store("golf.players", n); setButtons(true);
+    beginTurn(true);
+  }
+  function resumeRun() {
+    const s = readSave(); if (!s) return;
+    course = s.c; players = s.n; scores = s.s; holeIdx = s.h; cur = s.p; mode = "play"; paused = false; setButtons(true);
+    beginTurn(true);
+  }
+  function beginTurn(announce) {
+    H = BUILT[course][holeIdx]; H.safety = 0;
+    ball = newBall(H, H.tee[0], H.tee[1]); strokes = 0; lastPos = [ball.x, ball.y]; byStroke = false;
+    aim = null; trail = []; sinkScale = 1; rollT = 0;
+    lastAng = Math.atan2(H.cy - H.tee[1], H.cx - H.tee[0]);
+    buildLayers(); saveRun(); updateHud();
+    if (players > 1 && announce) {
+      phase = "wait";
+      $("turnTitle").innerHTML = `<span class="dot" style="width:20px;height:20px;margin-right:8px;background:${PCOL[cur]}"></span>Sıra ${PNAME(cur)}da`;
+      $("turnText").innerHTML = `<b>${holeIdx + 1}. Delik</b> · ${H.name} · Par ${H.par}<br>Cihazı ${PNAME(cur).toLowerCase()}ya ver.`;
+      show("turn"); sfx.turn();
+    } else startPlay();
+  }
+  function startPlay() { show(null); phase = "ready"; introT = 2; phaseT = 0; }
+
+  function resultLabel(s, par) {
+    if (s === 1) return ["Tek vuruş!", "#facc15", 3];
+    const d = s - par;
+    if (d <= -3) return ["Albatros!", "#facc15", 2];
+    if (d === -2) return ["Kartal!", "#7dd3fc", 2];
+    if (d === -1) return ["Kuş!", "#7dd3fc", 1];
+    if (d === 0) return ["Par", "#bbf7d0", 0];
+    return ["+" + d, "#fecaca", -1];
+  }
+  const fmtRel = (d) => d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "Par";
+  const relOf = (p) => { let s = 0; scores[p].forEach((v, i) => { if (v !== null) s += v - COURSES[course].holes[i].par; }); return s; };
+  const totOf = (p) => scores[p].reduce((a, v) => a + (v || 0), 0);
+
+  function takeShot(ang, pow) {
+    if (phase !== "ready" || !ball.rest) return false;
+    strokes++; lastPos = [ball.x, ball.y]; byStroke = true;
+    shoot(ball, ang, pow); phase = "roll"; rollT = 0; aim = null; introT = Math.min(introT, 0.3);
+    lastShot = { ang, pow }; lastAng = ang; sfx.putt(pow); updateHud();
+    return true;
+  }
+  function onEv(type, v) {
+    if (type === "wall") sfx.wall(v);
+    else if (type === "bump") { sfx.bump(v); burst(ball.x, ball.y, "#fecaca", 4, 60); }
+    else if (type === "push") sfx.push();
+    else if (type === "portal") { sfx.portal(); burst(ball.x, ball.y, "#c4b5fd", 10, 90); }
+  }
+  function update() {
+    if (introT > 0) introT -= STEP;
+    if (phase === "ready" || phase === "roll") {
+      const bx = ball.x, by = ball.y, wasRest = ball.rest;
+      const r = step(H, ball, tHole, onEv);
+      if (phase === "ready" && wasRest && !ball.rest) { phase = "roll"; byStroke = false; lastPos = [bx, by]; aim = null; rollT = 0; }
+      if (r === 1) onSunk();
+      else if (r === 2) onWater();
+      else if (phase === "roll") {
+        rollT += STEP;
+        if (rollT > 25 && !ball.rest) { ball.rest = true; ball.vx = ball.vy = 0; }
+        if (ball.rest) onRest();
+      }
+      const sp = Math.hypot(ball.vx, ball.vy);
+      if (sp > 60 && phase === "roll") { trail.push(ball.x, ball.y); if (trail.length > 24) trail.splice(0, 2); } else if (trail.length) trail.splice(0, 2);
+    } else if (phase === "sunk") {
+      phaseT += STEP; sinkScale = Math.max(0, 1 - phaseT * 4); ball.x += (H.cx - ball.x) * 0.25; ball.y += (H.cy - ball.y) * 0.25;
+      if (phaseT > 1.6) finishTurn(strokes);
+    } else if (phase === "splash") {
+      phaseT += STEP;
+      if (phaseT > 0.9) {
+        ball = newBall(H, lastPos[0], lastPos[1]); trail = []; phase = "ready"; sinkScale = 1;
+        burst(ball.x, ball.y, "#ffffff", 6, 40); onRest();
+      }
+    } else if (phase === "giveup") {
+      phaseT += STEP; if (phaseT > 1.4) finishTurn(maxStrokes(H.par) + 1);
+    }
+    tHole += STEP;
+  }
+  function onRest() {
+    phase = "ready"; trail = [];
+    if (strokes >= maxStrokes(H.par)) { phase = "giveup"; phaseT = 0; addText("Vuruş hakkın bitti", "#fecaca", 26); sfx.meh(); }
+  }
+  function onSunk() {
+    phase = "sunk"; phaseT = 0; ball.vx = ball.vy = 0; trail = [];
+    const [lab, col, lvl] = resultLabel(strokes, H.par);
+    addText(lab, col, lab.length > 6 ? 40 : 48);
+    sfx.cup(); setTimeout(() => (lvl >= 0 ? sfx.good(lvl) : sfx.meh()), 220);
+    if (lvl >= 1) for (let k = 0; k < (lvl >= 2 ? 4 : 2); k++) burst(H.cx + rand(-20, 20), H.cy + rand(-20, 20), ["#facc15", "#f472b6", "#60a5fa", "#ffffff"][k % 4], 14, 180);
+    updateHud();
+  }
+  function onWater() {
+    phase = "splash"; phaseT = 0; sinkScale = 0; trail = [];
+    sfx.splash(); burst(ball.x, ball.y, "#bae6fd", 16, 120);
+    if (byStroke) { strokes++; addText("Su! +1 ceza", "#bae6fd", 30); } else addText("Su!", "#bae6fd", 30);
+    updateHud();
+  }
+  function finishTurn(s) {
+    scores[cur][holeIdx] = s; recordHole(course, holeIdx, s);
+    phase = "wait"; aim = null;
+    if (cur < players - 1) { cur++; beginTurn(true); return; }
+    cur = 0;
+    if (holeIdx >= 8) return finishCourse();
+    holeIdx++; saveRun(); holeIdx--;
+    showHoleDone();
+  }
+  function showHoleDone() {
+    const par = H.par, hd = COURSES[course].holes[holeIdx];
+    const t = $("holeTitle"), body = $("holeBody");
+    if (players === 1) {
+      const s = scores[0][holeIdx], [lab, , lvl] = resultLabel(s, par);
+      t.className = "title " + (lvl >= 2 ? "gold" : lvl >= 0 ? "good" : "bad"); t.textContent = lab;
+      body.innerHTML = `<div class="big">${s} <span style="font-size:20px;color:var(--muted)">vuruş</span></div><p class="hint"><b>${holeIdx + 1}. Delik</b> · ${hd.name} · Par ${par} · Toplam <b>${fmtRel(relOf(0))}</b></p>`;
+    } else {
+      t.className = "title good"; t.textContent = `${holeIdx + 1}. Delik bitti`;
+      body.innerHTML = `<div class="plist">${scores.map((r, i) => { const [lab] = resultLabel(r[holeIdx], par); return `<div class="prow"><span><span class="dot" style="background:${PCOL[i]}"></span>${PNAME(i)}</span><span><span class="tag">${lab}</span> <b>${r[holeIdx]}</b></span></div>`; }).join("")}</div>`;
+    }
+    $("holeTable").innerHTML = cardHTML(holeIdx);
+    $("btnNextHole").textContent = holeIdx >= 7 ? "Son delik →" : "Sonraki delik →";
+    show("hole");
+  }
+  function nextHole() { holeIdx++; cur = 0; beginTurn(true); }
+  function finishCourse() {
+    mode = "done"; phase = "wait"; drop("golf.save"); setButtons(false);
+    const tots = scores.map((r) => r.reduce((a, v) => a + v, 0)), par = coursePar(course), best = Math.min(...tots);
+    const prev = courseBest(course), isRec = prev === null || best < prev;
+    if (isRec) store("golf.course" + (course + 1), best);
+    const t = $("doneTitle"), body = $("doneBody");
+    if (players === 1) {
+      t.textContent = "Parkur tamam!";
+      body.innerHTML = `<div class="big">${tots[0]} <span style="font-size:20px;color:var(--muted)">vuruş</span></div><p class="hint">Par ${par} · Sonuç <b>${fmtRel(tots[0] - par)}</b>${isRec ? `<br>🏆 <b>Yeni rekor!</b>` : `<br>En iyi: <b>${prev}</b>`}<br>Par ya da daha iyi bitirdiğin delik rekoru: <b>${countBeaten()}/18</b></p>`;
+    } else {
+      const w = tots.indexOf(best), tie = tots.filter((v) => v === best).length > 1;
+      t.innerHTML = tie ? "Berabere!" : `<span class="dot" style="width:22px;height:22px;margin-right:8px;background:${PCOL[w]}"></span>${PNAME(w)} kazandı!`;
+      const order = tots.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+      body.innerHTML = `<div class="plist">${order.map(([v, i], k) => `<div class="prow"><span>${k === 0 && !tie ? "🏆 " : ""}<span class="dot" style="background:${PCOL[i]}"></span>${PNAME(i)}</span><span><span class="tag">${fmtRel(v - par)}</span> <b>${v}</b></span></div>`).join("")}</div>` +
+        `<p class="hint">${isRec ? "🏆 <b>Yeni parkur rekoru!</b>" : `Parkur rekoru: <b>${prev}</b>`}</p>`;
+    }
+    $("doneTable").innerHTML = cardHTML(-1);
+    sfx.finish();
+    show("done");
+  }
+  function cardHTML(hi) {
+    const hs = COURSES[course].holes, cc = (i) => (i === hi ? ' class="curcol"' : "");
+    let s = `<table class="sc"><thead><tr><th>Delik</th>${hs.map((h, i) => `<th${cc(i)}>${i + 1}</th>`).join("")}<th class="tot">T</th></tr></thead><tbody>`;
+    s += `<tr class="par"><td>Par</td>${hs.map((h, i) => `<td${cc(i)}>${h.par}</td>`).join("")}<td class="tot">${coursePar(course)}</td></tr>`;
+    scores.forEach((r, p) => {
+      s += `<tr><td>${players > 1 ? `<span class="dot" style="background:${PCOL[p]}"></span>${p + 1}.` : "Sen"}</td>` + r.map((v, i) => {
+        if (v === null) return `<td${cc(i)}>·</td>`;
+        const k = v === 1 ? "ace" : v < hs[i].par ? "u" : v > hs[i].par ? "o" : "";
+        return `<td class="${k}${i === hi ? " curcol" : ""}">${v}</td>`;
+      }).join("") + `<td class="tot">${totOf(p) || "·"}</td></tr>`;
+    });
+    return s + "</tbody></table>";
+  }
+
+  // ---------- Giriş ----------
+  function toTable(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    const sx = (clientX - r.left) / r.width * LW, sy = (clientY - r.top) / r.height * LH;
+    return V ? [sx, sy] : [sy, TH - sx];
+  }
+  function canAim() { return mode === "play" && !paused && phase === "ready" && ball.rest && !anyOverlay(); }
+  function updAim() {
+    if (aim.kb) return;
+    const dx = aim.cx - aim.sx, dy = aim.cy - aim.sy, L = Math.hypot(dx, dy);
+    aim.pow = Math.min(1, L / PULL_LEN);
+    if (L > 1.5) aim.ang = Math.atan2(-dy, -dx);
+  }
+  function onDown(e) {
+    if (e.target.closest && e.target.closest("button, a, .overlay")) return;
+    if (!canAim() || (aim && !aim.kb)) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    ac();
+    const [x, y] = toTable(e.clientX, e.clientY);
+    aim = { pid: e.pointerId, sx: x, sy: y, cx: x, cy: y, pow: 0, ang: lastAng, kb: false };
+    e.preventDefault();
+  }
+  function onMove(e) {
+    if (!aim || aim.kb || aim.pid !== e.pointerId) return;
+    const [x, y] = toTable(e.clientX, e.clientY); aim.cx = x; aim.cy = y; updAim();
+  }
+  function onUp(e) {
+    if (!aim || aim.kb || aim.pid !== e.pointerId) return;
+    const [x, y] = toTable(e.clientX, e.clientY); aim.cx = x; aim.cy = y; updAim();
+    const a = aim; aim = null;
+    if (a.pow >= MIN_POW && canAim()) takeShot(a.ang, a.pow);
+  }
+  document.addEventListener("pointerdown", onDown, { passive: false });
+  document.addEventListener("pointermove", onMove, { passive: true });
+  document.addEventListener("pointerup", onUp);
+  document.addEventListener("pointercancel", () => { if (aim && !aim.kb) aim = null; });
+  document.addEventListener("touchmove", (e) => { if (mode === "play" && !anyOverlay()) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", (e) => { if (mode === "play") e.preventDefault(); });
+  document.addEventListener("dblclick", (e) => e.preventDefault());
+
+  // ---------- Efekt ----------
+  function burst(x, y, col, n, sp) {
+    if (reducedMotion) n = Math.min(n, 4);
+    for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(0.3, 1) * sp; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rand(0.4, 0.8), t0: 0.8, col }); }
+  }
+  function addText(txt, col, size) { texts.push({ txt, col, size, t: 1.4 }); }
+  function stepFx(dt) {
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; p.t -= dt; }
+    parts = parts.filter((p) => p.t > 0);
+    for (const t of texts) t.t -= dt;
+    texts = texts.filter((t) => t.t > 0);
+  }
+
+  // ---------- Çizim ----------
+  let layerG = null, layerT = null, SHX = 2.5, SHY = 3.5, UP = [0, -1], RT = [1, 0];
+  function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function pathPoly(g, p) { g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); }
+  function pathShape(g, s) { if (s.c) { g.moveTo(s.c[0] + s.c[2], s.c[1]); g.arc(s.c[0], s.c[1], s.c[2], 0, TAU); } else pathPoly(g, s.p); }
+  function shapeBox(s) {
+    if (s.c) return [s.c[0] - s.c[2], s.c[1] - s.c[2], s.c[0] + s.c[2], s.c[1] + s.c[2]];
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); }
+    return [x0, y0, x1, y1];
+  }
+  function mkLayer() { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(TW * pxs)); c.height = Math.max(1, Math.ceil(TH * pxs)); const g = c.getContext("2d"); g.setTransform(c.width / TW, 0, 0, c.height / TH, 0, 0); return [c, g]; }
+  function buildLayers() {
+    const seed = course * 31 + holeIdx * 7 + 3, rng = mulberry(seed);
+    let g; [layerG, g] = mkLayer();
+    // çimen dışı (yüksek çim) + çiçekler
+    g.fillStyle = "#2f7a3a"; g.fillRect(0, 0, TW, TH);
+    for (let i = 0; i < 900; i++) { g.fillStyle = rng() < 0.5 ? "rgba(20,70,30,.35)" : "rgba(120,200,110,.18)"; g.fillRect(rng() * TW, rng() * TH, 1.6, 3.2); }
+    const fl = ["#fde047", "#f9a8d4", "#ffffff", "#c4b5fd", "#fdba74"];
+    for (let i = 0; i < 70; i++) {
+      const x = rng() * TW, y = rng() * TH; if (inPoly(H.out, x, y) || inPoly(H.out, x + 8, y) || inPoly(H.out, x - 8, y) || inPoly(H.out, x, y + 8) || inPoly(H.out, x, y - 8)) continue;
+      const c = fl[(rng() * fl.length) | 0];
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; g.fillStyle = c; g.beginPath(); g.arc(x + Math.cos(a) * 1.8, y + Math.sin(a) * 1.8, 1.4, 0, TAU); g.fill(); }
+      g.fillStyle = "#facc15"; g.beginPath(); g.arc(x, y, 1, 0, TAU); g.fill();
+    }
+    // saha
+    g.save(); g.beginPath(); pathPoly(g, H.out); g.clip();
+    for (let y = 0, i = 0; y < TH; y += 22, i++) { g.fillStyle = i % 2 ? "#5cc85d" : "#52bd55"; g.fillRect(0, y, TW, 22); }
+    for (let i = 0; i < 700; i++) { g.fillStyle = rng() < 0.5 ? "rgba(255,255,255,.07)" : "rgba(0,60,10,.08)"; g.fillRect(rng() * TW, rng() * TH, 1.2, 2.4); }
+    g.lineWidth = 14; g.strokeStyle = "rgba(0,50,10,.16)"; g.beginPath(); pathPoly(g, H.out); g.stroke();
+    // eğimler
+    for (const s of H.slopes) {
+      g.save(); g.beginPath(); pathShape(g, s);
+      if (s.rad) {
+        const grd = g.createRadialGradient(s.c[0], s.c[1], 4, s.c[0], s.c[1], s.c[2]);
+        grd.addColorStop(0, "rgba(255,255,230,.32)"); grd.addColorStop(1, "rgba(0,60,0,.10)"); g.fillStyle = grd; g.fill();
+        g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 1;
+        for (let r = 14; r < s.c[2]; r += 12) { g.beginPath(); g.arc(s.c[0], s.c[1], r, 0, TAU); g.stroke(); }
+      } else {
+        g.fillStyle = "rgba(10,70,20,.16)"; g.fill();
+        g.setLineDash([5, 5]); g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+      }
+      g.restore();
+    }
+    // kum
+    for (const s of H.sand) {
+      g.save(); g.beginPath(); pathShape(g, s); g.fillStyle = "#f2d590"; g.fill(); g.clip();
+      const [x0, y0, x1, y1] = shapeBox(s);
+      for (let i = 0; i < (x1 - x0) * (y1 - y0) / 14; i++) { g.fillStyle = rng() < 0.5 ? "rgba(160,110,40,.25)" : "rgba(255,255,255,.4)"; g.fillRect(x0 + rng() * (x1 - x0), y0 + rng() * (y1 - y0), 1.2, 1.2); }
+      g.restore();
+      g.beginPath(); pathShape(g, s); g.strokeStyle = "#d7b25e"; g.lineWidth = 2; g.stroke();
+    }
+    // su
+    for (const s of H.water) {
+      g.save(); g.beginPath(); pathShape(g, s);
+      const [x0, y0, x1, y1] = shapeBox(s), grd = g.createLinearGradient(x0, y0, x1, y1);
+      grd.addColorStop(0, "#1e90d6"); grd.addColorStop(1, "#2bb3ea"); g.fillStyle = grd; g.fill(); g.restore();
+      g.beginPath(); pathShape(g, s); g.strokeStyle = "#bfe9ff"; g.lineWidth = 3; g.stroke();
+    }
+    // kayan blok rayları, pervane izleri
+    for (const m of H.movers) {
+      if (m.k === 1) { g.strokeStyle = "rgba(0,40,10,.28)"; g.lineCap = "round"; g.lineWidth = m.hh * 2 + 4; g.beginPath(); g.moveTo(m.x0 - m.hw + m.hh, m.y0); g.lineTo(m.x1 + m.hw - m.hh, m.y1); g.moveTo(m.x0 + m.hw - m.hh, m.y0); g.lineTo(m.x1 - m.hw + m.hh, m.y1); g.stroke(); }
+      else { g.setLineDash([3, 6]); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.5; g.beginPath(); g.arc(m.x, m.y, m.L + 4, 0, TAU); g.stroke(); g.setLineDash([]); }
+    }
+    g.restore();
+    // başlama halısı
+    const [tx, ty] = H.tee;
+    g.fillStyle = "rgba(0,60,20,.35)"; rr(g, tx - 15, ty - 11, 30, 22, 5); g.fill();
+    g.fillStyle = "#2f9e44"; rr(g, tx - 14, ty - 10, 28, 20, 5); g.fill();
+    g.fillStyle = "#fff"; for (const dx of [-10, 10]) { g.beginPath(); g.arc(tx + dx, ty, 2, 0, TAU); g.fill(); }
+    // delik
+    g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(H.cx, H.cy, CUP_R + 3.5, 0, TAU); g.fill();
+    const cg = g.createRadialGradient(H.cx - 2, H.cy - 2, 1, H.cx, H.cy, CUP_R);
+    cg.addColorStop(0, "#020617"); cg.addColorStop(0.75, "#111827"); cg.addColorStop(1, "#374151");
+    g.fillStyle = cg; g.beginPath(); g.arc(H.cx, H.cy, CUP_R, 0, TAU); g.fill();
+
+    [layerT, g] = mkLayer();
+    // köprüler
+    for (const s of H.bridges) {
+      const [x0, y0, x1, y1] = shapeBox(s), w = x1 - x0, h = y1 - y0;
+      g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x0 + SHX, y0 + SHY, w, h);
+      g.fillStyle = "#c98a4b"; g.fillRect(x0, y0, w, h);
+      g.strokeStyle = "rgba(90,50,20,.55)"; g.lineWidth = 1;
+      if (h > w) for (let y = y0 + 7; y < y1; y += 7) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+      else for (let x = x0 + 7; x < x1; x += 7) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
+    }
+    // gölgeler
+    g.save(); g.translate(SHX, SHY); g.strokeStyle = g.fillStyle = "rgba(0,30,0,.32)"; g.lineCap = g.lineJoin = "round"; g.lineWidth = WH * 2 + 1;
+    g.beginPath(); pathPoly(g, H.out); g.stroke();
+    for (const p of H.blocks) { g.beginPath(); pathPoly(g, p); g.fill(); g.stroke(); }
+    for (const w of H.d.walls || []) { g.beginPath(); g.moveTo(w[0], w[1]); for (let i = 2; i < w.length; i += 2) g.lineTo(w[i], w[i + 1]); g.stroke(); }
+    for (const c of H.circ) { g.beginPath(); g.arc(c.x, c.y, c.r, 0, TAU); g.fill(); }
+    g.restore();
+    // duvarlar
+    const wallPath = (fn) => { fn(); };
+    const strokeWalls = (col, lw) => {
+      g.strokeStyle = col; g.lineWidth = lw; g.lineCap = g.lineJoin = "round";
+      g.beginPath(); pathPoly(g, H.out); g.stroke();
+      for (const p of H.blocks) { g.beginPath(); pathPoly(g, p); g.stroke(); }
+      for (const w of H.d.walls || []) { g.beginPath(); g.moveTo(w[0], w[1]); for (let i = 2; i < w.length; i += 2) g.lineTo(w[i], w[i + 1]); g.stroke(); }
+    };
+    wallPath(() => {});
+    for (const p of H.blocks) { g.beginPath(); pathPoly(g, p); g.fillStyle = "#9c6234"; g.fill(); }
+    strokeWalls("#5e3517", WH * 2 + 1.5); strokeWalls("#b67a43", WH * 2 - 1.5); strokeWalls("#dca46a", 1.4);
+    for (const p of H.blocks) { g.save(); g.beginPath(); pathPoly(g, p); g.clip(); g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2; for (let k = -TH; k < TH + TW; k += 9) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k - TH, TH); g.stroke(); } g.restore(); }
+    // tamponlar
+    for (const c of H.circ) {
+      if (c.hub) continue;
+      const bg = g.createRadialGradient(c.x - c.r * 0.35, c.y - c.r * 0.4, 1, c.x, c.y, c.r);
+      bg.addColorStop(0, "#fecaca"); bg.addColorStop(0.45, "#ef4444"); bg.addColorStop(1, "#991b1b");
+      g.fillStyle = bg; g.beginPath(); g.arc(c.x, c.y, c.r, 0, TAU); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(c.x, c.y, c.r - 2.5, 0, TAU); g.stroke();
+    }
+    // tek yön kapıları
+    for (const s of H.ow) {
+      g.save(); g.strokeStyle = "rgba(253,224,71,.9)"; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(s.ax, s.ay); g.lineTo(s.bx, s.by); g.stroke(); g.setLineDash([]);
+      const L = Math.sqrt(s.l2), n = Math.max(2, Math.floor(L / 22));
+      g.fillStyle = "rgba(253,224,71,.95)";
+      for (let i = 1; i < n; i++) {
+        const u = i / n, x = s.ax + s.dx * u, y = s.ay + s.dy * u, tx = s.dx / L, ty = s.dy / L;
+        g.beginPath(); g.moveTo(x + s.nx * 7, y + s.ny * 7); g.lineTo(x - tx * 5, y - ty * 5); g.lineTo(x + tx * 5, y + ty * 5); g.closePath(); g.fill();
+      }
+      g.restore();
+    }
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function arrow(g, x, y, dx, dy, s) { const px = -dy, py = dx; g.beginPath(); g.moveTo(x + dx * s, y + dy * s); g.lineTo(x - dx * s * 0.6 + px * s * 0.8, y - dy * s * 0.6 + py * s * 0.8); g.lineTo(x - dx * s * 0.2, y - dy * s * 0.2); g.lineTo(x - dx * s * 0.6 - px * s * 0.8, y - dy * s * 0.6 - py * s * 0.8); g.closePath(); g.fill(); }
+  function drawDynamicGround(g) {
+    const tt = reducedMotion ? 0 : time;
+    for (const s of H.water) {
+      g.save(); g.beginPath(); pathShape(g, s); g.clip();
+      const [x0, y0, x1, y1] = shapeBox(s);
+      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.2; g.lineCap = "round";
+      for (let y = y0 + 8, k = 0; y < y1; y += 12, k++) for (let x = x0 - 20 + ((tt * 14 + k * 11) % 26); x < x1; x += 26) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 4, y - 3, x + 8, y); g.stroke(); }
+      g.restore();
+    }
+    for (const s of H.slopes) {
+      g.save(); g.beginPath(); pathShape(g, s); g.clip(); g.fillStyle = "rgba(255,255,255,.42)";
+      if (s.rad) {
+        const [cx, cy, R] = s.c, ph = (tt * 0.6) % 1;
+        for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + 0.4; for (let j = 0; j < 2; j++) { const r = 18 + ((j + ph) / 2) * (R - 22); arrow(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, Math.cos(a), Math.sin(a), 4.5); } }
+      } else {
+        const [x0, y0, x1, y1] = shapeBox(s), m = Math.hypot(s.f[0], s.f[1]), ux = s.f[0] / m, uy = s.f[1] / m, gap = 26, off = (tt * 24) % gap;
+        for (let y = y0 + 13; y < y1; y += gap) for (let x = x0 + 13; x < x1; x += gap) arrow(g, x + ux * (off - gap / 2), y + uy * (off - gap / 2), ux, uy, 5);
+      }
+      g.restore();
+    }
+    for (const P of H.portals) for (const [x, y, c] of [[P.ax, P.ay, "#a78bfa"], [P.bx, P.by, "#a78bfa"]]) {
+      const pg = g.createRadialGradient(x, y, 1, x, y, PORT_R + 4); pg.addColorStop(0, "#1e1b4b"); pg.addColorStop(0.7, "#6d28d9"); pg.addColorStop(1, "rgba(167,139,250,0)");
+      g.fillStyle = pg; g.beginPath(); g.arc(x, y, PORT_R + 4, 0, TAU); g.fill();
+      g.strokeStyle = c; g.lineWidth = 2; for (let k = 0; k < 3; k++) { const a = tt * 3 + k * TAU / 3; g.beginPath(); g.arc(x, y, PORT_R - 1, a, a + 1.2); g.stroke(); }
+    }
+  }
+  function drawMovers(g) {
+    for (const m of H.movers) {
+      if (m.k === 0) {
+        const [cx, cy] = barPose(m, tHole);
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(0,30,0,.3)"; g.lineWidth = 8; g.beginPath(); g.moveTo(m.x - cx + SHX, m.y - cy + SHY); g.lineTo(m.x + cx + SHX, m.y + cy + SHY); g.stroke();
+        g.strokeStyle = "#c2410c"; g.lineWidth = 8; g.beginPath(); g.moveTo(m.x - cx, m.y - cy); g.lineTo(m.x + cx, m.y + cy); g.stroke();
+        g.strokeStyle = "#fb923c"; g.lineWidth = 5; g.stroke();
+        g.strokeStyle = "#fff"; g.lineWidth = 5; g.setLineDash([4, 8]); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "#7c2d12"; g.beginPath(); g.arc(m.x, m.y, 6, 0, TAU); g.fill(); g.fillStyle = "#fdba74"; g.beginPath(); g.arc(m.x - 1, m.y - 1, 2.5, 0, TAU); g.fill();
+      } else {
+        const [x, y] = slidePose(m, tHole);
+        g.fillStyle = "rgba(0,30,0,.3)"; rr(g, x - m.hw + SHX, y - m.hh + SHY, m.hw * 2, m.hh * 2, 4); g.fill();
+        const bg = g.createLinearGradient(x, y - m.hh, x, y + m.hh); bg.addColorStop(0, "#a78bfa"); bg.addColorStop(1, "#6d28d9");
+        g.fillStyle = bg; rr(g, x - m.hw, y - m.hh, m.hw * 2, m.hh * 2, 4); g.fill();
+        g.strokeStyle = "#ede9fe"; g.lineWidth = 1.2; g.stroke();
+        g.fillStyle = "rgba(255,255,255,.8)"; const ux = Math.sign(m.x1 - m.x0) || 1;
+        arrow(g, x - m.hw * 0.55, y, -ux, 0, 3.2); arrow(g, x + m.hw * 0.55, y, ux, 0, 3.2);
+      }
+    }
+  }
+  function drawBall(g) {
+    if (phase === "splash") return;
+    const s = sinkScale, r = BR * s; if (r <= 0.05) return;
+    for (let i = 0; i < trail.length; i += 2) { const a = (i + 2) / trail.length; g.fillStyle = `rgba(255,255,255,${a * 0.22})`; g.beginPath(); g.arc(trail[i], trail[i + 1], BR * (0.4 + a * 0.5), 0, TAU); g.fill(); }
+    g.fillStyle = "rgba(0,30,0,.35)"; g.beginPath(); g.arc(ball.x + SHX * 0.6 * s, ball.y + SHY * 0.6 * s, r, 0, TAU); g.fill();
+    const col = PCOL[cur], bg = g.createRadialGradient(ball.x - r * 0.35, ball.y - r * 0.4, 0.5, ball.x, ball.y, r);
+    bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.55, col); bg.addColorStop(1, cur === 0 ? "#cbd5e1" : col);
+    g.fillStyle = bg; g.beginPath(); g.arc(ball.x, ball.y, r, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 0.6; g.stroke();
+  }
+  function drawFlag(g) {
+    const near = Math.hypot(ball.x - H.cx, ball.y - H.cy) < 70 || !!aim;
+    g.save(); g.globalAlpha = near ? 0.45 : 1;
+    const L = 36, tx = H.cx + UP[0] * L, ty = H.cy + UP[1] * L;
+    g.strokeStyle = "rgba(0,30,0,.3)"; g.lineWidth = 2; g.beginPath(); g.moveTo(H.cx, H.cy); g.lineTo(H.cx + SHX * 7, H.cy + SHY * 7); g.stroke();
+    g.strokeStyle = "#f8fafc"; g.lineWidth = 2; g.beginPath(); g.moveTo(H.cx, H.cy); g.lineTo(tx, ty); g.stroke();
+    const w = reducedMotion ? 0 : Math.sin(time * 5) * 2.2;
+    g.fillStyle = "#ef4444"; g.beginPath(); g.moveTo(tx, ty);
+    g.quadraticCurveTo(tx + RT[0] * 10 + UP[0] * w, ty + RT[1] * 10 + UP[1] * w, tx + RT[0] * 20 - UP[0] * 6, ty + RT[1] * 20 - UP[1] * 6);
+    g.lineTo(tx - UP[0] * 13, ty - UP[1] * 13); g.closePath(); g.fill();
+    g.fillStyle = "#fff"; g.font = "800 7px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.save(); g.translate(tx + RT[0] * 7 - UP[0] * 5.5, ty + RT[1] * 7 - UP[1] * 5.5); if (!V) g.rotate(-Math.PI / 2); g.fillText(String(holeIdx + 1), 0, 0); g.restore();
+    g.restore();
+  }
+  function drawAim(g) {
+    if (!aim || phase !== "ready") return;
+    const p = aim.pow, ux = Math.cos(aim.ang), uy = Math.sin(aim.ang);
+    if (p < MIN_POW) return;
+    const col = `hsl(${120 - 120 * p},90%,60%)`;
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.6; g.lineCap = "round";
+    g.beginPath(); g.moveTo(ball.x - ux * (BR + 2), ball.y - uy * (BR + 2)); g.lineTo(ball.x - ux * (BR + 4 + p * 36), ball.y - uy * (BR + 4 + p * 36)); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(ball.x - ux * (BR + 4 + p * 36), ball.y - uy * (BR + 4 + p * 36), 2.4, 0, TAU); g.fill();
+    const len = 24 + p * 150;
+    for (let d = BR + 6, i = 0; d < len; d += 8, i++) { const a = 1 - d / (len + 20); g.fillStyle = col; g.globalAlpha = 0.35 + a * 0.65; g.beginPath(); g.arc(ball.x + ux * d, ball.y + uy * d, 1.2 + a * 1.4, 0, TAU); g.fill(); }
+    g.globalAlpha = 1; g.fillStyle = col; arrow(g, ball.x + ux * (len + 3), ball.y + uy * (len + 3), ux, uy, 5);
+  }
+  function label(g, txt, x, y, col, size, alpha) {
+    g.save(); g.globalAlpha = alpha; g.translate(x, y); if (!V) g.rotate(-Math.PI / 2);
+    g.font = `800 ${size}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineJoin = "round"; g.lineWidth = size / 6; g.strokeStyle = "rgba(6,30,14,.8)"; g.strokeText(txt, 0, 0); g.fillStyle = col; g.fillText(txt, 0, 0); g.restore();
+  }
+  function draw() {
+    const g = ctx;
+    g.save();
+    g.clearRect(0, 0, LW, LH);
+    if (!V) g.transform(0, 1, -1, 0, TH, 0);
+    if (layerG) g.drawImage(layerG, 0, 0, TW, TH);
+    drawDynamicGround(g);
+    if (layerT) g.drawImage(layerT, 0, 0, TW, TH);
+    drawMovers(g);
+    if (mode !== "menu") drawBall(g);
+    drawFlag(g);
+    if (mode !== "menu") drawAim(g);
+    for (const p of parts) { g.globalAlpha = Math.max(0, p.t / p.t0); g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, 2.2, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+    const cx = TW / 2, cy = TH / 2;
+    if (mode === "play" && introT > 0 && !anyOverlay()) {
+      const a = Math.min(1, introT * 2, (2 - introT) * 4);
+      label(g, `${holeIdx + 1}. Delik`, cx, cy - 22 * (V ? 1 : 0), "#ffffff", 34, a);
+      label(g, `Par ${H.par} · ${H.name}`, V ? cx : cx + 34, V ? cy + 14 : cy, "#d9f99d", 17, a);
+    }
+    for (const t of texts) { const k = 1.4 - t.t, a = Math.min(1, t.t * 2.5); label(g, t.txt, V ? cx : cx + k * 25, V ? cy - k * 25 : cy, t.col, t.size * (1 + Math.min(k, 0.3) * 0.5), a); }
+    g.restore();
+    // ekran düzleminde güç göstergesi
+    if (aim && phase === "ready" && aim.pow >= MIN_POW) {
+      const cw = canvas.width / pxDpr, w = Math.min(180, cw * 0.5), x = (cw - w) / 2, y = 10;
+      g.save(); g.setTransform(pxDpr, 0, 0, pxDpr, 0, 0);
+      g.fillStyle = "rgba(6,30,14,.6)"; rr(g, x - 6, y - 4, w + 12, 26, 13); g.fill();
+      const grd = g.createLinearGradient(x, 0, x + w, 0); grd.addColorStop(0, "#4ade80"); grd.addColorStop(0.55, "#facc15"); grd.addColorStop(1, "#ef4444");
+      g.fillStyle = "rgba(255,255,255,.15)"; rr(g, x, y + 4, w, 10, 5); g.fill();
+      g.fillStyle = grd; rr(g, x, y + 4, Math.max(10, w * aim.pow), 10, 5); g.fill();
+      g.restore();
+    }
+  }
+
+  // ---------- Arayüz ----------
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), card: $("cardScreen"), turn: $("turnScreen"), hole: $("holeScreen"), done: $("doneScreen") };
+  function show(name) { for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  const anyOverlay = () => Object.values(screens).some((s) => !s.classList.contains("hidden"));
+  function setButtons(on) { $("btnCard").disabled = !on; $("btnPause").disabled = !on; }
+  function updateHud() {
+    if (mode === "menu") { $("hudL1").innerHTML = "Mini Golf"; $("hudL2").innerHTML = `Rekor <b>${countBeaten()}</b>/18 ⛳`; return; }
+    $("hudL1").innerHTML = `<b>${holeIdx + 1}</b>/9 · Par <b>${H.par}</b>`;
+    const rel = relOf(cur);
+    $("hudL2").innerHTML = (players > 1 ? `<span class="dot" style="background:${PCOL[cur]}"></span>${cur + 1}. · ` : "") + `Vuruş <b>${strokes}</b> · <b>${fmtRel(rel)}</b>`;
+  }
+  function buildMenu() {
+    const box = $("courses"); box.innerHTML = "";
+    COURSES.forEach((c, i) => {
+      const b = document.createElement("button"); b.className = "course";
+      const best = courseBest(i), beaten = c.holes.filter((h, hi) => (holeBest[i + "-" + hi] || 99) <= h.par).length;
+      b.innerHTML = `<span class="ic" style="background:${c.col}">${c.icon}</span><span class="cn">${i + 1}. Parkur · ${c.name}</span><span class="cd">${c.sub} · par ${coursePar(i)}</span><span class="cb">${best ? `En iyi: ${best}` : ""}${beaten ? ` · ⛳ ${beaten}/9` : ""}</span>`;
+      b.addEventListener("click", () => { ac(); startCourse(i, players); });
+      box.appendChild(b);
+    });
+    document.querySelectorAll("[data-pl]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.pl) === players));
+    const s = readSave(); $("btnResume2").classList.toggle("hidden", !s);
+    if (s) $("btnResume2").textContent = `Devam et: ${s.c + 1}. Parkur, ${s.h + 1}. delik`;
+  }
+  document.querySelectorAll("[data-pl]").forEach((b) => b.addEventListener("click", () => { players = Number(b.dataset.pl); store("golf.players", players); buildMenu(); }));
+  function toMenu() {
+    mode = "menu"; paused = false; phase = "wait"; aim = null; setButtons(false);
+    H = BUILT[1][4]; holeIdx = 4; course = 1; ball = newBall(H, -50, -50); buildLayers();
+    buildMenu(); updateHud(); show("menu");
+  }
+  $("btnResume2").addEventListener("click", () => { ac(); resumeRun(); });
+  $("btnQuit").addEventListener("click", toMenu);
+  $("btnDoneMenu").addEventListener("click", toMenu);
+  $("btnAgain").addEventListener("click", () => startCourse(course, players));
+  $("btnNextHole").addEventListener("click", nextHole);
+  $("btnTurn").addEventListener("click", () => { ac(); startPlay(); });
+  function pauseGame() { if (mode !== "play" || paused || anyOverlay()) return; paused = true; aim = null; show("pause"); }
+  function resumeGame() { paused = false; show(null); }
+  $("btnPause").addEventListener("click", () => (paused ? resumeGame() : pauseGame()));
+  $("btnResume").addEventListener("click", resumeGame);
+  function openCard() { if (mode !== "play" || anyOverlay()) return; paused = true; aim = null; $("cardTable").innerHTML = cardHTML(holeIdx); show("card"); }
+  $("btnCard").addEventListener("click", openCard);
+  $("btnCardClose").addEventListener("click", () => { paused = false; show(null); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  function setMute(m) { muted = m; store("golf.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+  $("btnMute").addEventListener("click", () => setMute(!muted));
+  setMute(muted);
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === "m") { setMute(!muted); return; }
+    if (k === "p" || k === "escape") {
+      if (aim && k === "escape") { aim = null; return; }
+      if (!screens.card.classList.contains("hidden")) { paused = false; show(null); return; }
+      if (mode === "play") (paused ? resumeGame() : pauseGame()); return;
+    }
+    if (k === "k") { if (!screens.card.classList.contains("hidden")) { paused = false; show(null); } else openCard(); return; }
+    if (k === "enter" || k === " ") {
+      if (e.target.closest && e.target.closest("button, a")) return; // odaklı düğme kendi tıklamasını yapsın
+      const open = Object.keys(screens).find((n) => !screens[n].classList.contains("hidden"));
+      if (open === "hole") { nextHole(); e.preventDefault(); return; }
+      if (open === "turn") { startPlay(); e.preventDefault(); return; }
+      if (open === "done") { startCourse(course, players); e.preventDefault(); return; }
+      if (open === "pause" || open === "card") { paused = false; show(null); e.preventDefault(); return; }
+      if (open === "menu" && k === "enter") { const s = readSave(); s ? resumeRun() : startCourse(0, players); e.preventDefault(); return; }
+      if (!open && aim && aim.kb && canAim()) { const a = aim; aim = null; takeShot(a.ang, a.pow); e.preventDefault(); }
+      return;
+    }
+    if (["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"].includes(k)) {
+      if (!canAim()) return;
+      e.preventDefault();
+      if (!aim || !aim.kb) aim = { kb: true, ang: lastAng, pow: 0.4 };
+      const fine = e.shiftKey ? 0.25 : 1;
+      if (k === "arrowleft" || k === "a") aim.ang -= 0.035 * fine;
+      if (k === "arrowright" || k === "d") aim.ang += 0.035 * fine;
+      if (k === "arrowup" || k === "w") aim.pow = clamp(aim.pow + 0.02 * fine, MIN_POW, 1);
+      if (k === "arrowdown" || k === "s") aim.pow = clamp(aim.pow - 0.02 * fine, MIN_POW, 1);
+    }
+  });
+
+  // ---------- Boyut ve döngü ----------
+  let pxDpr = 1, needLayers = false;
+  function resize() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (w < 10 || h < 10) return;
+    V = h >= w * 0.9;
+    LW = V ? TW : TH; LH = V ? TH : TW;
+    UP = V ? [0, -1] : [-1, 0]; RT = V ? [1, 0] : [0, -1];
+    [SHX, SHY] = V ? [2.5, 3.5] : [3.5, -2.5];
+    const sc = Math.max(0.3, Math.min(w / LW, h / LH));
+    const cw = Math.floor(LW * sc), ch = Math.floor(LH * sc), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.style.width = cw + "px"; canvas.style.height = ch + "px";
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    pxDpr = dpr; pxs = canvas.width / LW;
+    ctx.setTransform(canvas.width / LW, 0, 0, canvas.height / LH, 0, 0);
+    buildLayers(); draw();
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => { needLayers = true; }).observe(wrap);
+  window.addEventListener("resize", () => { needLayers = true; });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { needLayers = true; });
+
+  let last = performance.now(), acc = 0, freeze = false;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    if (needLayers) { needLayers = false; resize(); }
+    if (mode === "play" && !paused && !freeze && phase !== "wait") { acc += dt; let n = 0; while (acc >= STEP && n < 12) { update(); acc -= STEP; n++; } if (n >= 12) acc = 0; }
+    else acc = 0;
+    stepFx(dt);
+    ctx.setTransform(canvas.width / LW, 0, 0, canvas.height / LH, 0, 0);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  toMenu();
+  resize();
+  requestAnimationFrame(frame);
+  if (location.hash.indexOf("#dbg") === 0) window.__dbg = {
+    COURSES, BUILT, buildHole, simulate, step, newBall, shoot, shotSpeed, inPoly, inWater, STEP, VMAX, TW, TH, PULL_LEN, MIN_POW,
+    startCourse, resumeRun, toMenu, show, update, takeShot, finishTurn, nextHole, toTable, resize, readSave, countBeaten, cardHTML, openCard, pauseGame,
+    get mode() { return mode; }, get phase() { return phase; }, set phase(v) { phase = v; }, get strokes() { return strokes; }, set strokes(v) { strokes = v; },
+    get ball() { return ball; }, set ball(v) { ball = v; }, get H() { return H; }, get holeIdx() { return holeIdx; }, get course() { return course; }, get cur() { return cur; },
+    get scores() { return scores; }, get players() { return players; }, get tHole() { return tHole; }, set tHole(v) { tHole = v; }, get V() { return V; },
+    get aim() { return aim; }, get lastShot() { return lastShot; }, set freeze(v) { freeze = v; }, get introT() { return introT; }, set introT(v) { introT = v; },
+    get texts() { return texts; }, anyOverlay, draw, get lastPos() { return lastPos; },
+    goHole(h) { holeIdx = h; cur = 0; beginTurn(true); }, reloadRecords() { holeBest = loadJSON("golf.holes", {}); }, setAim(ang, pow) { aim = { kb: true, ang, pow }; }, startPlay, screens,
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c140d">
+  <title>Su Yolu</title>
+  <meta name="description" content="Toprağı parmağınla kaz, musluktan akan suyu saksılara ulaştır. Kayaların etrafından dolaş, lavı söndür; az suyla çiçekleri aç. 10 bölüm.">
+  <link rel="canonical" href="https://abarow.com/noadgames/su-yolu/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Su Yolu · Mini Oyunlar">
+  <meta property="og:description" content="Toprağı parmağınla kaz, musluktan akan suyu saksılara ulaştır. Kayaların etrafından dolaş, lavı söndür; az suyla çiçekleri aç. 10 bölüm.">
+  <meta property="og:url" content="https://abarow.com/noadgames/su-yolu/">
+  <style>
+    :root { --bg:#1c140d; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#f2f2f5; --muted:#c4b19c; --accent:#38bdf8; --accent-hover:#7dd3fc; --gold:#ffc542; --s:1; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; background:radial-gradient(ellipse at top,#3a2a1b 0%,var(--bg) 60%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; overscroll-behavior:none; }
+    #app { display:flex; flex-direction:column; gap:8px; }
+    .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; height:44px; }
+    .stats { display:flex; gap:12px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; transition:background .15s; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn:focus-visible, .btn:focus-visible, .lv:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stage { position:relative; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.6); margin:0 auto; }
+    canvas { display:block; touch-action:none; }
+    .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(12px * var(--s)); padding:16px; text-align:center; background:rgba(24,16,10,.84); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); font-size:max(12px, calc(15px * var(--s))); overflow:auto; animation:fade .2s ease-out; touch-action:pan-y; }
+    .overlay.hidden { display:none; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .title { margin:0; font-size:max(26px, calc(38px * var(--s))); font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); } .title .accent2 { color:#4ade80; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; max-width:310px; text-align:left; }
+    .help strong { color:var(--text); font-weight:600; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:700; font-size:1.1em; color:#062033; background:var(--accent); cursor:pointer; box-shadow:0 4px 16px rgba(56,189,248,.35); transition:background .15s, transform .1s; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn:active { transform:scale(.97); }
+    .btn.secondary { background:transparent; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.25); font-weight:600; font-size:1em; }
+    .hint { color:var(--muted); font-size:.85em; margin:0; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .stars { font-size:max(34px, calc(46px * var(--s))); letter-spacing:.08em; line-height:1; }
+    .stars .on { color:var(--gold); text-shadow:0 0 14px rgba(255,197,66,.6); } .stars .off { color:rgba(255,255,255,.18); }
+    .levels { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; width:100%; max-width:320px; }
+    .lv { aspect-ratio:1; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); font:inherit; font-weight:800; font-size:1.05em; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; }
+    .lv:hover:not(:disabled) { background:rgba(56,189,248,.18); }
+    .lv small { font-size:.6em; color:var(--gold); font-weight:700; }
+    .lv:disabled { opacity:.35; cursor:default; }
+    .lv.cur { border-color:var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+<style id="side-hud">/* Yatay telefon: bilgi çubuğu solda */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.side-hud-ok #app { flex-direction: row !important; align-items: center; gap: 12px; width: auto !important; }
+  body.side-hud-ok .hud { flex-direction: column; height: auto; justify-content: center; align-items: stretch; gap: 12px; max-width: 150px; }
+  body.side-hud-ok .hud .stats { flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+  body.side-hud-ok .hud .actions { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; justify-content: start; }
+  body.side-hud-ok .rotate-hint { display: none !important; }
+}
+</style>
+<script>
+  window.__side = () => document.body.classList.contains("side-hud-ok") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  window.__sideW = (hud) => (window.__side() ? hud.offsetWidth + 14 : 0);
+  window.__sideH = (hud, extra) => (window.__side() ? 20 : hud.offsetHeight + extra);
+</script>
+</head>
+<body class="side-hud-ok">
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Bölüm <b id="hudLevel">1</b></span>
+      <span>★ <b id="hudStars">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnLevels" title="Bölümler" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn" id="btnRestart" title="Bölümü yeniden başlat (R)" aria-label="Bölümü yeniden başlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="overlay" id="menuScreen">
+      <h1 class="title"><span class="accent">Su</span> <span class="accent2">Yolu</span></h1>
+      <ul class="help">
+        <li>Parmağınla <strong>toprağı kaz</strong>, suya yol aç. <strong>Kayalar</strong> kazılamaz.</li>
+        <li>Hazır olunca <strong>musluğu aç</strong>. Su aşağı akar, yanlara yayılır; bütün <strong>saksıları doldur</strong>, çiçekler açsın.</li>
+        <li><strong>Lav</strong> suyu buharlaştırır; yeterince su değerse söner ve yol açılır. Etrafından dolaşmak suyu korur!</li>
+        <li>Su sınırlı: ne kadar az harcarsan o kadar çok yıldız.</li>
+      </ul>
+      <div class="row"><button class="btn" id="btnPlay">Oyna</button><button class="btn secondary" id="btnLevels2">Bölümler</button></div>
+    </div>
+    <div class="overlay hidden" id="levelsScreen">
+      <h2 class="title">Bölümler</h2>
+      <p class="hint" id="starTotal"></p>
+      <div class="levels" id="levels"></div>
+      <button class="btn secondary" id="btnCloseLevels">Kapat</button>
+    </div>
+    <div class="overlay hidden" id="winScreen">
+      <h2 class="title"><span class="accent2" id="winTitle">Çiçekler açtı!</span></h2>
+      <div class="stars" id="winStars"></div>
+      <p class="hint" id="winInfo"></p>
+      <div class="row"><button class="btn" id="btnNext">Sonraki bölüm</button><button class="btn secondary" id="btnReplay">Tekrar</button></div>
+    </div>
+    <div class="overlay hidden" id="loseScreen">
+      <h2 class="title" style="color:#fb923c">Su bitti</h2>
+      <p class="hint" id="loseInfo">Saksıların hepsi dolmadı.</p>
+      <div class="row"><button class="btn" id="btnRetry">Tekrar dene</button><button class="btn secondary" id="btnLevels3">Bölümler</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const GW = 60, GH = 80, CS = 6, TOP = 44, W = GW * CS, H = TOP + GH * CS;
+  const EMPTY = 0, DIRT = 1, ROCK = 2, WATER = 3, LAVA = 4, CUPWALL = 5;
+  const STORE_STARS = "su.stars", STORE_BEST = "su.best", STORE_MUTED = "su.muted", STORE_LAST = "su.last";
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const off = document.createElement("canvas"); off.width = GW; off.height = GH; const octx = off.getContext("2d"); const img = octx.createImageData(GW, GH);
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const screens = { menu: $("menuScreen"), levels: $("levelsScreen"), win: $("winScreen"), lose: $("loseScreen") };
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const TAU = Math.PI * 2;
+
+  // ---------- Bölümler (ızgara birimi) ----------
+  // cups: [x, y, iç genişlik, iç yükseklik, gereken su]
+  const LEVELS = [
+    { name: "İlk damla", water: 420, src: [30, 2], dirtTop: 12, cups: [[25, 68, 10, 8, 140]], rocks: [], lava: [] },
+    { name: "Taş raf", water: 650, src: [12, 2], dirtTop: 12, cups: [[8, 68, 10, 8, 150]], rocks: [[0, 34, 46, 3]], lava: [] },
+    { name: "İki saksı", water: 800, src: [30, 2], dirtTop: 12, cups: [[5, 64, 10, 8, 130], [45, 64, 10, 8, 130]], rocks: [[27, 36, 6, 40]], lava: [] },
+    { name: "Zikzak", water: 800, src: [6, 2], dirtTop: 10, cups: [[44, 70, 10, 7, 150]], rocks: [[0, 24, 48, 2], [12, 40, 48, 2], [0, 56, 48, 2]], lava: [] },
+    { name: "Lav gölü", water: 1050, src: [30, 2], dirtTop: 12, cups: [[25, 69, 10, 7, 150]], rocks: [[16, 44, 28, 2]], lava: [[18, 39, 24, 5]] },
+    { name: "Üç çiçek", water: 1350, src: [30, 2], dirtTop: 12, cups: [[3, 44, 9, 7, 100], [25, 69, 10, 7, 110], [48, 44, 9, 7, 100]], rocks: [[20, 30, 20, 2]], lava: [] },
+    { name: "Taş merdiven", water: 700, src: [4, 2], dirtTop: 10, cups: [[47, 70, 10, 7, 160]], rocks: [[0, 20, 20, 2], [10, 32, 20, 2], [20, 44, 20, 2], [30, 56, 20, 2]], lava: [[0, 70, 30, 3]] },
+    { name: "Dar geçit", water: 1400, src: [30, 2], dirtTop: 12, cups: [[6, 70, 10, 7, 150], [44, 70, 10, 7, 150]], rocks: [[0, 40, 27, 3], [33, 40, 27, 3]], lava: [[27, 43, 6, 3]] },
+    { name: "Lav nehri", water: 1000, src: [8, 2], dirtTop: 12, cups: [[44, 70, 10, 7, 180]], rocks: [[0, 50, 38, 2]], lava: [[38, 46, 22, 6], [0, 30, 30, 3]] },
+    { name: "Büyük bahçe", water: 1750, src: [30, 2], dirtTop: 10, cups: [[2, 38, 9, 7, 110], [49, 38, 9, 7, 110], [14, 70, 9, 7, 110], [37, 70, 9, 7, 110]], rocks: [[13, 24, 34, 2], [28, 50, 4, 30]], lava: [[18, 58, 8, 3], [34, 58, 8, 3]] },
+  ];
+
+  // ---------- Durum ----------
+  let stars = []; try { stars = JSON.parse(load(STORE_STARS) || "[]"); } catch { stars = []; }
+  let levelIdx = Math.min(LEVELS.length - 1, parseInt(load(STORE_LAST), 10) || 0);
+  let lv = null, grid, lavaHeat, cups, waterLeft, tapOpen, won, lost, stillTicks, tick, dug, particles = [], textBoost = 1, banner = null, digSoundT = 0;
+  const idx = (x, y) => y * GW + x;
+
+  function totalStars() { return stars.reduce((a, b) => a + (b || 0), 0); }
+  function unlocked(i) { return i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0; }
+
+  function startLevel(i) {
+    levelIdx = i; save(STORE_LAST, i); lv = LEVELS[i];
+    grid = new Uint8Array(GW * GH); lavaHeat = new Uint8Array(GW * GH);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) grid[idx(x, y)] = y >= lv.dirtTop ? DIRT : EMPTY;
+    for (const [x, y, w, h] of lv.rocks) for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (xx >= 0 && xx < GW && yy >= 0 && yy < GH) grid[idx(xx, yy)] = ROCK;
+    for (const [x, y, w, h] of lv.lava) for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (xx >= 0 && xx < GW && yy >= 0 && yy < GH) { grid[idx(xx, yy)] = LAVA; lavaHeat[idx(xx, yy)] = 6; }
+    cups = lv.cups.map(([x, y, w, h, need]) => {
+      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) grid[idx(xx, yy)] = EMPTY;
+      for (let yy = y - 1; yy <= y + h; yy++) { grid[idx(x - 1, yy)] = CUPWALL; grid[idx(x + w, yy)] = CUPWALL; }
+      for (let xx = x - 1; xx <= x + w; xx++) grid[idx(xx, y + h)] = CUPWALL;
+      return { x, y, w, h, need, got: 0, bloom: 0 };
+    });
+    // Musluğun çevresi boş
+    for (let yy = 0; yy < 4; yy++) for (let xx = lv.src[0] - 1; xx <= lv.src[0] + 1; xx++) grid[idx(xx, yy)] = EMPTY;
+    waterLeft = lv.water; tapOpen = false; won = false; lost = false; stillTicks = 0; tick = 0; dug = 0; particles = [];
+    banner = { text: `Bölüm ${i + 1}: ${lv.name}`, life: 1.6 };
+    showScreen(null); updateHud();
+  }
+
+  // ---------- Su benzetimi ----------
+  function simTick() {
+    tick++;
+    let moved = 0;
+    const ltr = tick % 2 === 0;
+    // Musluk
+    if (tapOpen && waterLeft > 0) {
+      const i = idx(lv.src[0], lv.src[1]); if (grid[i] === EMPTY) { grid[i] = WATER; waterLeft--; moved++; }
+    }
+    for (let y = GH - 2; y >= 0; y--) {
+      for (let k = 0; k < GW; k++) {
+        const x = ltr ? k : GW - 1 - k, i = idx(x, y);
+        if (grid[i] !== WATER) continue;
+        const below = i + GW;
+        if (grid[below] === EMPTY) { grid[below] = WATER; grid[i] = EMPTY; moved++; continue; }
+        const d = Math.random() < 0.5 ? -1 : 1;
+        if (x + d >= 0 && x + d < GW && grid[below + d] === EMPTY && grid[i + d] === EMPTY) { grid[below + d] = WATER; grid[i] = EMPTY; moved++; continue; }
+        if (x - d >= 0 && x - d < GW && grid[below - d] === EMPTY && grid[i - d] === EMPTY) { grid[below - d] = WATER; grid[i] = EMPTY; moved++; continue; }
+        // Yanlara yayıl (birkaç hücre)
+        let done = false;
+        for (const dd of [d, -d]) {
+          const xx = x + dd;
+          if (xx >= 0 && xx < GW && grid[i + dd] === EMPTY) { grid[i + dd] = WATER; grid[i] = EMPTY; moved++; done = true; break; }
+        }
+        if (done) continue;
+      }
+    }
+    // Saksılar suyu emer, lav buharlaştırır
+    for (const c of cups) {
+      if (c.got >= c.need) continue;
+      for (let yy = c.y; yy < c.y + c.h; yy++) for (let xx = c.x; xx < c.x + c.w; xx++) {
+        const i = idx(xx, yy);
+        if (grid[i] === WATER && c.got < c.need) { grid[i] = EMPTY; c.got++; moved++; if (c.got >= c.need) { sfx.bloom(); burst((c.x + c.w / 2) * CS, TOP + c.y * CS, 22, ["#f472b6", "#fde047", "#4ade80"]); } else if (c.got % 12 === 0) sfx.drip(); }
+      }
+    }
+    for (let i = GW; i < GW * (GH - 1); i++) {
+      if (grid[i] !== LAVA) continue;
+      for (const n of [i - 1, i + 1, i - GW, i + GW]) {
+        if (grid[n] === WATER) {
+          grid[n] = EMPTY; moved++;
+          if (Math.random() < 0.6) particles.push({ x: (n % GW) * CS + 3, y: TOP + Math.floor(n / GW) * CS, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 30, life: 1, color: "rgba(226,232,240,.6)", size: 5 });
+          if (lavaHeat[i] > 0) lavaHeat[i]--;
+          if (lavaHeat[i] === 0) { grid[i] = EMPTY; sfx.hiss(); particles.push({ x: (i % GW) * CS + 3, y: TOP + Math.floor(i / GW) * CS, vx: 0, vy: -40, life: 1.2, color: "rgba(226,232,240,.8)", size: 8 }); }
+          if (tick % 5 === 0) sfx.steam();
+          break;
+        }
+      }
+    }
+    // Hepsi doldu mu?
+    if (!won && cups.every((c) => c.got >= c.need)) { won = true; setTimeout(winScreen, fast ? 0 : 900); }
+    stillTicks = moved ? 0 : stillTicks + 1;
+    if (!won && !lost && tapOpen && waterLeft <= 0 && stillTicks > 90) { lost = true; sfx.lose(); setTimeout(() => showScreen("lose"), fast ? 0 : 500); }
+    return moved;
+  }
+
+  // ---------- Kazma ----------
+  function dig(gx, gy, r) {
+    let n = 0;
+    for (let yy = Math.floor(gy - r); yy <= Math.ceil(gy + r); yy++) for (let xx = Math.floor(gx - r); xx <= Math.ceil(gx + r); xx++) {
+      if (xx < 0 || xx >= GW || yy < 0 || yy >= GH) continue;
+      if ((xx - gx) ** 2 + (yy - gy) ** 2 > r * r) continue;
+      const i = idx(xx, yy);
+      if (grid[i] === DIRT) { grid[i] = EMPTY; n++; if (Math.random() < 0.3) particles.push({ x: xx * CS + 3, y: TOP + yy * CS + 3, vx: (Math.random() - 0.5) * 60, vy: -Math.random() * 60, life: 0.5, color: "#8b5a2b", size: 3, g: 1 }); }
+    }
+    if (n) { dug += n; if (digSoundT <= 0) { sfx.dig(); digSoundT = 0.08; } }
+    return n;
+  }
+  function digLine(x0, y0, x1, y1) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.7));
+    for (let s = 0; s <= steps; s++) dig(x0 + (x1 - x0) * s / steps, y0 + (y1 - y0) * s / steps, 2.4);
+  }
+  function openTap() { if (!lv || tapOpen || won) return; tapOpen = true; sfx.tap(); }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(freq, dur, { type = "sine", vol = 0.05, delay = 0, slideTo = 0 } = {}) {
+    if (muted || !audioCtx || fast) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  let steamT = 0;
+  const sfx = {
+    dig: () => tone(90 + Math.random() * 40, 0.06, { type: "triangle", vol: 0.04 }),
+    tap: () => { tone(300, 0.1, { type: "triangle" }); tone(450, 0.15, { type: "sine", delay: 0.08 }); },
+    drip: () => tone(1200 + Math.random() * 400, 0.05, { type: "sine", vol: 0.025, slideTo: 700 }),
+    bloom: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.14, { type: "triangle", vol: 0.05, delay: i * 0.07 })); },
+    steam: () => { const n = performance.now(); if (n - steamT < 120) return; steamT = n; tone(2000, 0.12, { type: "sawtooth", vol: 0.008, slideTo: 3000 }); },
+    hiss: () => tone(400, 0.2, { type: "triangle", vol: 0.04, slideTo: 150 }),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, { type: "triangle", vol: 0.06, delay: i * 0.1 })),
+    lose: () => { tone(392, 0.25, { type: "triangle", vol: 0.05 }); tone(294, 0.35, { type: "triangle", vol: 0.05, delay: 0.2 }); },
+  };
+  function setMuted(m) { muted = m; save(STORE_MUTED, m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Arayüz ----------
+  function showScreen(n) { for (const k in screens) screens[k].classList.toggle("hidden", k !== n); }
+  function updateHud() { $("hudLevel").textContent = levelIdx + 1; $("hudStars").textContent = totalStars(); }
+  function openLevels() {
+    const box = $("levels"); box.innerHTML = "";
+    LEVELS.forEach((L, i) => {
+      const b = document.createElement("button"); b.className = "lv" + (i === levelIdx ? " cur" : "");
+      const s = stars[i] || 0; b.disabled = !unlocked(i);
+      b.innerHTML = `${i + 1}<small>${s ? "★".repeat(s) : b.disabled ? "🔒" : "&nbsp;"}</small>`;
+      b.title = L.name; b.setAttribute("aria-label", `Bölüm ${i + 1}: ${L.name}`);
+      b.addEventListener("click", () => { ensureAudio(); startLevel(i); });
+      box.appendChild(b);
+    });
+    $("starTotal").textContent = `Toplam ★ ${totalStars()} / ${LEVELS.length * 3}`;
+    showScreen("levels");
+  }
+  function winScreen() {
+    sfx.win();
+    const frac = waterLeft / lv.water, st = frac >= 0.35 ? 3 : frac >= 0.15 ? 2 : 1;
+    if (st > (stars[levelIdx] || 0)) { stars[levelIdx] = st; save(STORE_STARS, JSON.stringify(stars)); save(STORE_BEST, totalStars()); }
+    updateHud();
+    $("winTitle").textContent = levelIdx === LEVELS.length - 1 ? "Bütün bahçe çiçek açtı!" : "Çiçekler açtı!";
+    $("winStars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < st ? "on" : "off"}">★</span>`).join("");
+    $("winInfo").textContent = `Kalan su %${Math.round(frac * 100)}`;
+    $("btnNext").style.display = levelIdx < LEVELS.length - 1 ? "" : "none";
+    showScreen("win");
+  }
+  $("btnPlay").addEventListener("click", () => { ensureAudio(); startLevel(unlocked(levelIdx) ? levelIdx : 0); });
+  $("btnLevels").addEventListener("click", (e) => { e.currentTarget.blur(); openLevels(); });
+  $("btnLevels2").addEventListener("click", openLevels); $("btnLevels3").addEventListener("click", openLevels);
+  $("btnCloseLevels").addEventListener("click", () => showScreen(lv && !won && !lost ? null : lv ? (won ? "win" : "lose") : "menu"));
+  $("btnRestart").addEventListener("click", (e) => { e.currentTarget.blur(); if (lv) startLevel(levelIdx); });
+  $("btnNext").addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, levelIdx + 1)));
+  $("btnReplay").addEventListener("click", () => startLevel(levelIdx));
+  $("btnRetry").addEventListener("click", () => startLevel(levelIdx));
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); });
+  window.addEventListener("keydown", (e) => {
+    const code = e.code || e.key;
+    if (code === "KeyM") setMuted(!muted);
+    else if (code === "KeyR" && lv) startLevel(levelIdx);
+    else if ((code === "Space" || code === "Enter") && lv && !won && !lost) { e.preventDefault(); openTap(); }
+  });
+
+  // ---------- Girdi ----------
+  const TAP_BTN = { x: W - 118, y: 6, w: 110, h: 32 };
+  function toLogical(cx, cy) { const r = canvas.getBoundingClientRect(); return [(cx - r.left) / r.width * W, (cy - r.top) / r.height * H]; }
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!lv || won || lost) return;
+    e.preventDefault(); ensureAudio();
+    const [x, y] = toLogical(e.clientX, e.clientY);
+    if (x >= TAP_BTN.x && x <= TAP_BTN.x + TAP_BTN.w && y >= TAP_BTN.y && y <= TAP_BTN.y + TAP_BTN.h) { openTap(); return; }
+    const gx = x / CS, gy = (y - TOP) / CS;
+    drag = { id: e.pointerId, gx, gy }; dig(gx, gy, 2.4);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const [x, y] = toLogical(e.clientX, e.clientY); hover = [x, y];
+    if (!drag || drag.id !== e.pointerId) return;
+    const gx = x / CS, gy = (y - TOP) / CS;
+    digLine(drag.gx, drag.gy, gx, gy); drag.gx = gx; drag.gy = gy;
+  });
+  const endDrag = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
+  canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => { hover = null; });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  let hover = null;
+
+  // ---------- Çizim ----------
+  function burst(x, y, n, colors) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = 40 + Math.random() * 100; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.9, color: colors[i % colors.length], size: 4, g: 1 }); } }
+  // Toprak dokusu için sabit gürültü
+  const noise = new Uint8Array(GW * GH); for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 255;
+  function drawGrid(t) {
+    const d = img.data;
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const i = idx(x, y), o = i * 4, c = grid[i], n = noise[i];
+      let r, g, b, a = 255;
+      if (c === EMPTY) { const depth = y / GH; r = 40 + depth * 10; g = 28 + depth * 6; b = 20; if (y < lv.dirtTop) { r = 125; g = 190; b = 235; } }
+      else if (c === DIRT) { const k = (n % 24) - 12; r = 139 + k; g = 90 + k * 0.7; b = 43 + k * 0.4; if (y === lv.dirtTop || (grid[i - GW] === EMPTY && y > 0 && y < lv.dirtTop + 1)) { r = 74; g = 160; b = 60; } }
+      else if (c === ROCK) { const k = (n % 30) - 15; r = 110 + k; g = 116 + k; b = 128 + k; }
+      else if (c === CUPWALL) { r = 194; g = 104; b = 62; }
+      else if (c === WATER) { const k = Math.sin(t * 6 + x * 0.7 + y * 0.4) * 14; r = 40 + k; g = 150 + k; b = 235; }
+      else { const k = Math.sin(t * 3 + x * 0.5 + y * 0.9) * 30 + (n % 20); r = 240; g = 90 + k; b = 20; }
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, TOP, W, GH * CS);
+    ctx.imageSmoothingEnabled = true;
+  }
+  function drawCups(t) {
+    for (const c of cups) {
+      const x = c.x * CS, y = TOP + c.y * CS, w = c.w * CS, h = c.h * CS, f = Math.min(1, c.got / c.need);
+      // Su seviyesi
+      ctx.fillStyle = "rgba(56,189,248,.75)"; ctx.fillRect(x, y + h * (1 - f), w, h * f);
+      // Çiçek
+      const grow = f, cx = x + w / 2, base = y - 2;
+      if (grow > 0.05) {
+        const stem = 6 + grow * 22;
+        ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, base); ctx.lineTo(cx, base - stem); ctx.stroke();
+        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.ellipse(cx - 5, base - stem * 0.45, 5, 2.5, -0.5, 0, TAU); ctx.fill();
+        if (f >= 1) {
+          const bloom = Math.min(1, (c.bloom += 0.03)), pr = 5 + bloom * 3;
+          for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + t * 0.5; ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * pr, base - stem + Math.sin(a) * pr, 4 * bloom + 1, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx, base - stem, 3.5, 0, TAU); ctx.fill();
+        } else { ctx.fillStyle = "#86efac"; ctx.beginPath(); ctx.ellipse(cx, base - stem, 3, 4.5, 0, 0, TAU); ctx.fill(); }
+      } else { ctx.fillStyle = "#4b3621"; ctx.beginPath(); ctx.ellipse(cx, base, 4, 2, 0, 0, TAU); ctx.fill(); }
+      // Yüzde
+      ctx.fillStyle = f >= 1 ? "#4ade80" : "#fff"; ctx.font = `800 ${Math.round(10 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.textAlign = "center";
+      ctx.fillText(f >= 1 ? "✓" : Math.floor(f * 100) + "%", cx, y + h + 16);
+      ctx.textAlign = "start";
+    }
+  }
+  function drawTap(t) {
+    const x = lv.src[0] * CS + 3, y = TOP;
+    ctx.fillStyle = "#64748b"; ctx.fillRect(x - 22, y - 4, 22, 10); ctx.fillRect(x - 6, y - 4, 12, 16);
+    ctx.fillStyle = "#94a3b8"; ctx.fillRect(x - 9, y + 10, 18, 4);
+    ctx.fillStyle = tapOpen ? "#22c55e" : "#ef4444"; ctx.beginPath(); ctx.arc(x - 14, y - 8, 5, 0, TAU); ctx.fill();
+  }
+  function draw() {
+    const t = performance.now() / 1000;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#2a1d12"; ctx.fillRect(0, 0, W, TOP);
+    if (!lv) { ctx.fillStyle = "#3a2a1b"; ctx.fillRect(0, TOP, W, H - TOP); return; }
+    drawGrid(t);
+    drawCups(t);
+    drawTap(t);
+    // Üst çubuk: su deposu + musluk düğmesi
+    const fx = 10, fy = 12, fw = 150, f = waterLeft / lv.water;
+    ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(fx, fy, fw, 20);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(fx, fy, fw * f, 20);
+    ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(11 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText(`💧 Su %${Math.round(f * 100)}`, fx + 6, fy + 14);
+    const b = TAP_BTN;
+    ctx.fillStyle = tapOpen ? "rgba(255,255,255,.08)" : "#0ea5e9"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(b.x, b.y, b.w, b.h, 10); else ctx.rect(b.x, b.y, b.w, b.h); ctx.fill();
+    ctx.fillStyle = tapOpen ? "rgba(255,255,255,.5)" : "#fff"; ctx.textAlign = "center"; ctx.font = `800 ${Math.round(12 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+    ctx.fillText(tapOpen ? (waterLeft > 0 ? "Akıyor…" : "Depo boş") : "Musluğu aç ▶", b.x + b.w / 2, b.y + b.h / 2 + 4); ctx.textAlign = "start";
+    // Parçacıklar
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); }
+    ctx.globalAlpha = 1;
+    // Kazma imleci (fare)
+    if (hover && !won && !lost && hover[1] > TOP) { ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hover[0], hover[1], 2.4 * CS, 0, TAU); ctx.stroke(); }
+    if (banner) { ctx.globalAlpha = Math.min(1, banner.life * 2); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(0, H / 2 - 26, W, 44); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = `800 ${Math.round(20 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText(banner.text, W / 2, H / 2 + 3); ctx.textAlign = "start"; ctx.globalAlpha = 1; }
+    if (!tapOpen && !banner && dug === 0) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(13 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText("Toprağı parmağınla kaz, sonra musluğu aç", W / 2, TOP + (lv.dirtTop - 3) * CS); ctx.textAlign = "start"; }
+  }
+
+  let last = performance.now(), fast = false;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (lv && !won && !lost) { const n = Math.min(4, Math.max(1, Math.round(dt * 120))); for (let i = 0; i < n; i++) simTick(); }
+    else if (lv && won) simTick();
+    for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; if (q.g) q.vy += 200 * dt; q.life -= dt; }
+    particles = particles.filter((q) => q.life > 0);
+    if (particles.length > 400) particles.splice(0, particles.length - 400);
+    if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+    if (digSoundT > 0) digSoundT -= dt;
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.max(0.3, Math.min((vw - 16 - __sideW(hud)) / W, (vh - __sideH(hud, 28)) / H, 1.6));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale), dpr = window.devicePixelRatio || 1;
+    textBoost = Math.max(1, Math.min(1.5, 0.85 / scale));
+    app.style.width = Math.max(cssW, Math.min(vw - 16, 330)) + "px"; stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    stage.style.setProperty("--s", Math.min(1.15, Math.max(0.75, scale)).toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize(); setMuted(muted); updateHud();
+  requestAnimationFrame(loop);
+
+  window.__dbg = { LEVELS, startLevel, dig, digLine, openTap, simTick, setFast: (v) => { fast = v; }, get grid() { return grid; }, get cups() { return cups; }, get waterLeft() { return waterLeft; }, get won() { return won; }, get lost() { return lost; }, get lv() { return lv; }, GW, GH, ROCK, LAVA, CUPWALL, DIRT, EMPTY };
+})();
+</script>
+</body>
+</html>

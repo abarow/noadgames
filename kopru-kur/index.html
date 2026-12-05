@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1b2a3a">
+  <title>Köprü Kur</title>
+  <meta name="description" content="Yol, tahta ve çelik kirişlerle bütçeni aşmadan köprü kur, aracı karşıya geçir. Gerilim renklerle görünür: üçgenler kurtarır! 12 bölüm.">
+  <link rel="canonical" href="https://abarow.com/noadgames/kopru-kur/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Köprü Kur · Mini Oyunlar">
+  <meta property="og:description" content="Yol, tahta ve çelik kirişlerle bütçeni aşmadan köprü kur, aracı karşıya geçir. Gerilim renklerle görünür: üçgenler kurtarır! 12 bölüm.">
+  <meta property="og:url" content="https://abarow.com/noadgames/kopru-kur/">
+  <style>
+    :root { --bg:#1b2a3a; --panel:rgba(255,255,255,.1); --panel-hover:rgba(255,255,255,.18); --text:#f2f6fa; --muted:#a9b8c8; --accent:#f59e0b; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:6px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px; height:40px; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .lvl { flex:1; min-width:0; text-align:center; font-weight:700; font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .lvl b { color:var(--text); }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; font:inherit; padding:0; }
+    .icon-btn:hover:not(:disabled) { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    @media (max-width:430px) { .back span { display:none; } .icon-btn { width:33px; height:34px; } .actions { gap:3px; } }
+    #stage { position:relative; flex:1 1 0; min-height:0; width:100%; max-width:1200px; margin:0 auto; border-radius:16px; overflow:hidden; }
+    #cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+    #bar { flex:none; width:100%; max-width:1200px; margin:0 auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center; }
+    .tool { border:0; border-radius:12px; padding:6px 10px; background:var(--panel); color:var(--text); font:inherit; font-weight:800; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; min-height:40px; }
+    .tool:hover { background:var(--panel-hover); }
+    .tool[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--accent); background:rgba(245,158,11,.18); }
+    .tool i { width:22px; height:7px; border-radius:3px; display:block; }
+    .tool small { color:var(--muted); font-weight:700; }
+    #btnTest { background:#16a34a; padding:6px 16px; font-size:15px; }
+    #btnTest.stop { background:#dc2626; }
+    #budget { display:flex; flex-direction:column; gap:3px; min-width:120px; font-size:12.5px; font-weight:800; }
+    #budget .tr { height:7px; border-radius:4px; background:rgba(255,255,255,.15); overflow:hidden; }
+    #budget .tr i { display:block; height:100%; background:#22c55e; }
+    #budget.over .tr i { background:#ef4444; } #budget.over { color:#fca5a5; }
+    @media (max-width:560px) { .tool small { display:none; } .tool { padding:6px 8px; } #budget { min-width:96px; } }
+    .toast { position:fixed; left:50%; top:58px; transform:translateX(-50%); background:rgba(20,32,46,.96); box-shadow:0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+    .toast.show { opacity:1; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(12,20,30,.86); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:520px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:38px; font-weight:900; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:var(--text); }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:900; font-size:1.05em; color:#2a1a05; background:var(--accent); cursor:pointer; box-shadow:0 0 22px rgba(245,158,11,.3); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; box-shadow:none; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .levels { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; width:100%; }
+    .lv { aspect-ratio:1; border:0; border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-weight:800; font-size:16px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .lv:hover:not(:disabled) { background:var(--panel-hover); }
+    .lv small { font-size:10px; color:var(--accent); letter-spacing:-1px; min-height:12px; }
+    .lv:disabled { opacity:.3; cursor:default; }
+    .lv.cur { box-shadow:inset 0 0 0 2px var(--accent); }
+    .stars { font-size:40px; letter-spacing:4px; color:var(--accent); }
+    .stars .off { color:rgba(255,255,255,.2); }
+    @media (max-height:520px) { .title { font-size:28px; } .card { gap:8px; } .help { font-size:13px; gap:4px; } .levels { grid-template-columns:repeat(12, minmax(0,1fr)); } .hud { height:36px; } .tool { min-height:34px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+    <div class="lvl" id="hudMid"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btnUndo" title="Geri al (U)" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="icon-btn" id="btnClear" title="Hepsini sil" aria-label="Hepsini sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Bölümler (Esc)" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="stage"><canvas id="cv" aria-label="Köprü alanı"></canvas></main>
+  <nav id="bar">
+    <button class="tool" data-t="road" aria-pressed="true"><i style="background:#475569;box-shadow:inset 0 -2px 0 #facc15"></i>Yol <small>150/m</small></button>
+    <button class="tool" data-t="wood"><i style="background:#b7793f"></i>Tahta <small>100/m</small></button>
+    <button class="tool" data-t="steel"><i style="background:#8aa4c0"></i>Çelik <small>250/m</small></button>
+    <button class="tool" data-t="erase">🧽 Sil</button>
+    <div id="budget"><span id="budgetTxt"></span><div class="tr"><i id="budgetBar"></i></div></div>
+    <button class="tool" id="btnTest">▶ Test</button>
+  </nav>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1 class="title">Köprü <span class="accent">Kur</span></h1>
+    <p class="sub">Bütçeni aşmadan sağlam bir köprü kur, aracı karşıya geçir.</p>
+    <div class="levels" id="levels"></div>
+    <ul class="help">
+      <li>✏️ Bir <b>bağlantı noktasından</b> (kırmızı kare ya da kendi eklemin) başlayıp sürükle: kiriş eklenir. Kiriş en fazla <b>3 m</b> olabilir.</li>
+      <li>🛣️ Araç yalnızca <b>Yol</b> kirişlerinin üstünden gider. <b>Tahta</b> ucuz ama zayıf, <b>Çelik</b> güçlü ama pahalı.</li>
+      <li>🔺 Üçgenler köprüyü sağlamlaştırır! Yolun altına ya da üstüne üçgenler kur.</li>
+      <li>▶ <b>Test</b> ile aracı gönder. Kirişlerin rengi gerilimi gösterir: yeşil rahat, kırmızı kopmak üzere.</li>
+      <li>⭐ Bütçenin ne kadar altında kalırsan o kadar çok yıldız alırsın.</li>
+    </ul>
+  </div>
+</div>
+<div class="overlay hidden" id="endScreen">
+  <div class="card" style="max-width:380px">
+    <h2 class="title" id="endTitle"></h2>
+    <div class="stars" id="endStars"></div>
+    <p class="sub" id="endSub"></p>
+    <div class="row"><button class="btn" id="btnEndNext">Sonraki</button><button class="btn secondary" id="btnEndEdit">Düzenle</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ======== Malzemeler ve bölümler ======== */
+const MAT = {
+  road: { n: 'Yol', cost: 150, k: 400000, brk: 3200, m: 8, col: '#475569' },
+  wood: { n: 'Tahta', cost: 100, k: 250000, brk: 2300, m: 5, col: '#b7793f' },
+  steel: { n: 'Çelik', cost: 250, k: 600000, brk: 6500, m: 10, col: '#8aa4c0' },
+};
+const MAXL = 3.01;
+// y aşağı doğru artar; yol seviyesi 0
+const LEVELS = [
+  { n: 'Dere', gap: 4, ry: 0, anchors: [[0, 2], [4, 2]], budget: 2100, tip: 'Küçük bir dere. Yolu çek, altına bir üçgen koy.' },
+  { n: 'Kanal', gap: 6, ry: 0, anchors: [[0, 2], [6, 2]], budget: 3300 },
+  { n: 'Orta Ayak', gap: 8, ry: 0, anchors: [[0, 2], [8, 2], [4, 4]], budget: 4500, tip: 'Ortadaki ayağı kullanabilirsin.' },
+  { n: 'Vadi', gap: 8, ry: 0, anchors: [[0, 2], [8, 2]], budget: 4500 },
+  { n: 'Yokuş', gap: 9, ry: -2, anchors: [[0, 2], [9, 0]], budget: 4600, tip: 'Karşı kıyı daha yüksek.' },
+  { n: 'İki Ayak', gap: 12, ry: 0, anchors: [[0, 2], [12, 2], [4, 4], [8, 4]], budget: 8700 },
+  { n: 'Uçurum', gap: 10, ry: 0, anchors: [[0, 3], [10, 3]], budget: 5700, tip: 'Yolun üstüne kemer kurmayı dene.' },
+  { n: 'İniş', gap: 11, ry: 2, anchors: [[0, 2], [11, 4]], budget: 7600 },
+  { n: 'Nehir', gap: 12, ry: 0, anchors: [[0, 2], [12, 2], [6, 5]], budget: 8700 },
+  { n: 'Büyük Boğaz', gap: 14, ry: 0, anchors: [[0, 2], [14, 2]], budget: 9300, tip: 'Çelik kullanmadan zor olabilir.' },
+  { n: 'Basamak', gap: 12, ry: -2, anchors: [[0, 2], [12, 0], [6, 3]], budget: 9200 },
+  { n: 'Usta İşi', gap: 16, ry: 0, anchors: [[0, 2], [16, 2], [6, 4], [10, 4]], budget: 12800, tip: 'En uzun köprü! Ortadaki ayaklardan destek al.' },
+];
+
+/* ======== Durum ======== */
+let prog = store.get('kopru.prog', {}), level = Math.min(store.get('kopru.level', 0), LEVELS.length - 1);
+let L = null, joints = [], beams = [], hist = [], tool = 'road', mode = 'build', sim = null;
+const designs = store.get('kopru.designs', {});
+function anchorsOf(Lv) { return [[0, 0], [Lv.gap, Lv.ry], ...Lv.anchors]; }
+function loadLevel(i) {
+  level = i; store.set('kopru.level', i); L = LEVELS[i];
+  joints = anchorsOf(L).map(([x, y]) => ({ x, y, fixed: true }));
+  beams = []; hist = [];
+  const d = designs[i];
+  if (d) { for (const [x, y] of d.j) joints.push({ x, y, fixed: false }); for (const [a, b, t] of d.b) beams.push({ a, b, t }); }
+  stopSim(); fit(); hud(); draw();
+  if (L.tip && !d) toast(L.tip);
+}
+function saveDesign() {
+  const nf = joints.filter((j) => !j.fixed), idx = new Map(); joints.forEach((j, i) => idx.set(j, i));
+  designs[level] = { j: nf.map((j) => [j.x, j.y]), b: beams.map((b) => [b.a, b.b, b.t]) };
+  store.set('kopru.designs', designs);
+}
+function cost() { let c = 0; for (const b of beams) c += MAT[b.t].cost * Math.hypot(joints[b.a].x - joints[b.b].x, joints[b.a].y - joints[b.b].y); return Math.round(c); }
+function snapshot() { hist.push(JSON.stringify({ j: joints, b: beams })); if (hist.length > 80) hist.shift(); }
+function jointAt(x, y) { return joints.findIndex((j) => Math.abs(j.x - x) < 0.01 && Math.abs(j.y - y) < 0.01); }
+function addBeam(a, bx, by, t) {
+  let b = jointAt(bx, by);
+  if (b === a) return false;
+  const ja = joints[a], len = Math.hypot(bx - ja.x, by - ja.y);
+  if (len > MAXL) return false;
+  if (b >= 0 && beams.some((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))) { const e = beams.find((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a)); if (e.t === t) return false; snapshot(); e.t = t; return true; }
+  // yer altına inemez
+  if (insideGround(bx, by)) { toast('Kayanın içine yapılamaz'); return false; }
+  snapshot();
+  if (b < 0) { joints.push({ x: bx, y: by, fixed: false }); b = joints.length - 1; }
+  beams.push({ a, b, t });
+  return true;
+}
+function insideGround(x, y) { return (x < -0.01 && y > 0.01 + 0) || (x > L.gap + 0.01 && y > L.ry + 0.01); }
+function eraseAt(x, y) {
+  let best = -1, bd = 0.35;
+  beams.forEach((b, i) => { const d = segDist(x, y, joints[b.a], joints[b.b]); if (d < bd) { bd = d; best = i; } });
+  if (best < 0) return false;
+  snapshot(); beams.splice(best, 1); pruneJoints(); return true;
+}
+function pruneJoints() {
+  const used = new Set(); for (const b of beams) { used.add(b.a); used.add(b.b); }
+  const map = [], nj = [];
+  joints.forEach((j, i) => { if (j.fixed || used.has(i)) { map[i] = nj.length; nj.push(j); } });
+  for (const b of beams) { b.a = map[b.a]; b.b = map[b.b]; }
+  joints = nj;
+}
+function segDist(px, py, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1; const t = clamp(((px - a.x) * dx + (py - a.y) * dy) / l2, 0, 1); return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy)); }
+
+/* ======== Fizik ======== */
+const GRAV = 9.8, SUB = 24;
+function startSim() {
+  const P = joints.map((j) => ({ x: j.x, y: j.y, vx: 0, vy: 0, m: 0, fx: 0, fy: 0, fixed: j.fixed }));
+  const B = beams.map((b) => { const ja = joints[b.a], jb = joints[b.b], rest = Math.hypot(ja.x - jb.x, ja.y - jb.y), M = MAT[b.t]; P[b.a].m += M.m * rest / 2; P[b.b].m += M.m * rest / 2; return { a: b.a, b: b.b, t: b.t, rest, k: M.k / rest, brk: M.brk, broken: false, f: 0 }; });
+  for (const p of P) if (!p.fixed && p.m < 1) p.m = 1;
+  const y0 = 0;
+  const car = { w: [{ x: -3.2, y: y0 - 0.4, vx: 0, vy: 0, m: 22 }, { x: -1.6, y: y0 - 0.4, vx: 0, vy: 0, m: 22 }], r: 0.4, axle: 1.6, ang: 0, speed: 0 };
+  sim = { P, B, car, t: 0, done: false, result: null, broke: 0 };
+  mode = 'test'; $('btnTest').classList.add('stop'); $('btnTest').textContent = '■ Durdur';
+  hud();
+}
+function stopSim() { sim = null; mode = 'build'; $('btnTest').classList.remove('stop'); $('btnTest').textContent = '▶ Test'; hud(); draw(); }
+function groundSegs() { const g = L.gap, ry = L.ry; return [[{ x: -40, y: 0 }, { x: 0, y: 0 }], [{ x: 0, y: 0 }, { x: 0, y: 30 }], [{ x: g, y: ry }, { x: g + 40, y: ry }], [{ x: g, y: ry }, { x: g, y: 30 }]]; }
+function simStep(dt) {
+  const { P, B, car } = sim;
+  const gk = Math.min(1, sim.t / 0.6);
+  for (const p of P) { p.fx = 0; p.fy = p.m * GRAV * gk; }
+  for (const b of B) {
+    if (b.broken) continue;
+    const pa = P[b.a], pb = P[b.b], dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy) || 1e-6, ux = dx / len, uy = dy / len;
+    const rv = (pb.vx - pa.vx) * ux + (pb.vy - pa.vy) * uy;
+    const mEff = Math.min(pa.fixed ? 1e9 : pa.m, pb.fixed ? 1e9 : pb.m);
+    const f = b.k * (len - b.rest) + 2 * Math.sqrt(b.k * mEff) * 0.35 * rv;
+    b.f += (b.k * (len - b.rest) - b.f) * Math.min(1, dt / 0.06);
+    if (Math.abs(b.f) > b.brk) { b.broken = true; sim.broke++; sCrack(); continue; }
+    pa.fx += f * ux; pa.fy += f * uy; pb.fx -= f * ux; pb.fy -= f * uy;
+  }
+  for (const p of P) { if (p.fixed) continue; p.vx += p.fx / p.m * dt; p.vy += p.fy / p.m * dt; p.vx *= 0.9995; p.vy *= 0.9995; p.x += p.vx * dt; p.y += p.vy * dt; }
+  // araç
+  const [w1, w2] = car.w;
+  for (const w of car.w) { w.vy += GRAV * dt; w.x += w.vx * dt; w.y += w.vy * dt; }
+  // aks kısıtı (sert)
+  { const dx = w2.x - w1.x, dy = w2.y - w1.y, l = Math.hypot(dx, dy) || 1e-6, diff = (l - car.axle) / l * 0.5; w1.x += dx * diff; w1.y += dy * diff; w2.x -= dx * diff; w2.y -= dy * diff;
+    const ux = dx / l, uy = dy / l, rv = (w2.vx - w1.vx) * ux + (w2.vy - w1.vy) * uy; w1.vx += ux * rv * 0.5; w1.vy += uy * rv * 0.5; w2.vx -= ux * rv * 0.5; w2.vy -= uy * rv * 0.5; }
+  const target = 3.2;
+  for (const w of car.w) {
+    let contact = false;
+    // zemin
+    for (const [a, b] of groundSegs()) contact = collideWheel(w, a, b, null, null, null, car.r, target, dt) || contact;
+    // yol kirişleri
+    for (const bm of B) { if (bm.broken || bm.t !== 'road') continue; contact = collideWheel(w, P[bm.a], P[bm.b], P[bm.a], P[bm.b], bm, car.r, target, dt) || contact; }
+    w.contact = contact;
+  }
+  car.ang = Math.atan2(w2.y - w1.y, w2.x - w1.x);
+  sim.t += dt;
+}
+function collideWheel(w, a, b, pa, pb, bm, r, target, dt) {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1e-9;
+  const t = clamp(((w.x - a.x) * dx + (w.y - a.y) * dy) / l2, 0, 1);
+  const qx = a.x + t * dx, qy = a.y + t * dy; let nx = w.x - qx, ny = w.y - qy; const d = Math.hypot(nx, ny);
+  if (d >= r || d < 1e-9) return false;
+  nx /= d; ny /= d;
+  const ma = pa && !pa.fixed ? pa.m : Infinity, mb = pb && !pb.fixed ? pb.m : Infinity;
+  const ia = 1 / ma, ib = 1 / mb, iw = 1 / w.m;
+  const wa = (1 - t), wb = t;
+  const vsx = pa ? (pa.vx || 0) * wa + (pb.vx || 0) * wb : 0, vsy = pa ? (pa.vy || 0) * wa + (pb.vy || 0) * wb : 0;
+  const rvx = w.vx - vsx, rvy = w.vy - vsy, vn = rvx * nx + rvy * ny;
+  const den = iw + wa * wa * ia + wb * wb * ib;
+  const pen = r - d;
+  // konum düzeltme
+  const corr = pen * 0.8 / den;
+  void corr; w.x += nx * pen * 0.9; w.y += ny * pen * 0.9;
+  let J = 0;
+  if (vn < 0) {
+    J = -vn / den;
+    w.vx += nx * J * iw; w.vy += ny * J * iw;
+    if (pa && !pa.fixed) { pa.vx -= nx * J * ia * wa; pa.vy -= ny * J * ia * wa; }
+    if (pb && !pb.fixed) { pb.vx -= nx * J * ib * wb; pb.vy -= ny * J * ib * wb; }
+  }
+  // çekiş (teğet yönünde sabit hız)
+  let tx = -ny, ty = nx; if (tx < 0) { tx = -tx; ty = -ty; }
+  const vt = rvx * tx + rvy * ty, dv = clamp(target - vt, -8 * dt, 8 * dt);
+  w.vx += tx * dv; w.vy += ty * dv;
+  if (pa && !pa.fixed) { const k = dv * w.m * 0.2; pa.vx -= tx * k * ia * wa; pb.vx -= tx * k * ib * wb; }
+  return true;
+}
+function simFrame(dtFrame) {
+  if (!sim || sim.done) return;
+  const dt = dtFrame / SUB;
+  for (let k = 0; k < SUB; k++) simStep(dt);
+  const c = sim.car, cx0 = (c.w[0].x + c.w[1].x) / 2, cy0 = (c.w[0].y + c.w[1].y) / 2;
+  if (cx0 > L.gap + 2.5 && Math.abs(cy0 - (L.ry - 0.4)) < 0.8) finish(true);
+  else if (cy0 > 12) finish(false, 'Araç suya düştü!');
+  else if (sim.t > 25) finish(false, 'Araç karşıya geçemedi.');
+}
+function finish(ok, why) {
+  if (sim.done) return; sim.done = true;
+  setTimeout(() => {
+    if (!sim) return;
+    if (ok) {
+      const c = cost(), r = c / L.budget, stars = r <= 0.7 ? 3 : r <= 0.85 ? 2 : 1;
+      if ((prog[level] || 0) < stars) { prog[level] = stars; store.set('kopru.prog', prog); store.set('kopru.best', Object.values(prog).reduce((a, b) => a + b, 0)); }
+      sWin();
+      $('endTitle').textContent = 'Araç geçti! 🎉';
+      $('endStars').innerHTML = '★'.repeat(stars) + `<span class="off">${'★'.repeat(3 - stars)}</span>`;
+      $('endSub').textContent = `Maliyet ${c} / ${L.budget}${sim.broke ? ` · ${sim.broke} kiriş koptu` : ''}.${stars < 3 ? ` 3 yıldız için ${Math.floor(L.budget * 0.7)} altında kal.` : ''}`;
+      $('btnEndNext').classList.toggle('hidden', level >= LEVELS.length - 1);
+    } else {
+      sFail();
+      $('endTitle').textContent = 'Köprü dayanmadı';
+      $('endStars').innerHTML = '<span class="off">★★★</span>';
+      $('endSub').textContent = `${why} ${sim.broke ? sim.broke + ' kiriş koptu. Kırmızıya dönen yerleri üçgenlerle güçlendir.' : ''}`;
+      $('btnEndNext').classList.add('hidden');
+    }
+    $('endScreen').classList.remove('hidden');
+  }, ok ? 500 : 900);
+}
+
+/* ======== Görünüm ======== */
+const cv = $('cv'), cx = cv.getContext('2d'), stage = $('stage');
+let W = 0, H = 0, DPR = 1, V = { s: 40, ox: 0, oy: 0 };
+function resize() { W = stage.clientWidth; H = stage.clientHeight; DPR = Math.min(2, devicePixelRatio || 1); cv.width = W * DPR; cv.height = H * DPR; fit(); draw(); }
+function fit() {
+  if (!L || !W) return;
+  const x0 = -3.5, x1 = L.gap + 3.5, y0 = Math.min(-4, L.ry - 4), y1 = Math.max(7, L.ry + 6);
+  const s = Math.min(W / (x1 - x0), H / (y1 - y0));
+  V = { s, ox: (W - (x1 - x0) * s) / 2 - x0 * s, oy: (H - (y1 - y0) * s) / 2 - y0 * s };
+}
+const sx = (x) => V.ox + x * V.s, sy = (y) => V.oy + y * V.s;
+const wx = (px) => (px - V.ox) / V.s, wy = (py) => (py - V.oy) / V.s;
+function stressCol(r) { r = clamp(r, 0, 1); const h = (1 - r) * 120; return `hsl(${h},85%,${50 - r * 8}%)`; }
+function draw(now = performance.now()) {
+  if (!L) return;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7ec8f0'); g.addColorStop(0.65, '#cdeefe'); g.addColorStop(1, '#cdeefe');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  // uzak dağlar
+  cx.fillStyle = '#a9d3ea'; cx.beginPath(); cx.moveTo(0, sy(0)); for (let x = 0; x <= W; x += 40) cx.lineTo(x, sy(-1.5) - Math.abs(Math.sin(x / 120)) * V.s * 2.5); cx.lineTo(W, sy(0)); cx.fill();
+  // su
+  const wl = sy(Math.max(L.ry, 0) + 5.2);
+  cx.fillStyle = '#2a8ac0'; cx.fillRect(0, wl, W, H - wl);
+  cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 2; for (let k = 0; k < 6; k++) { cx.beginPath(); const yy = wl + 8 + k * 14; for (let x = 0; x <= W; x += 12) cx.lineTo(x, yy + Math.sin(x / 30 + now / 600 + k) * 2); cx.stroke(); }
+  // kıyılar
+  const cliff = (x0, x1, top) => { cx.fillStyle = '#7a5a3a'; cx.fillRect(sx(x0), sy(top), sx(x1) - sx(x0), H - sy(top)); cx.fillStyle = '#5fae4a'; cx.fillRect(sx(x0), sy(top) - 6, sx(x1) - sx(x0), 8); cx.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 1; k < 8; k++) cx.fillRect(sx(x0), sy(top + k * 1.1), sx(x1) - sx(x0), 2); };
+  cliff(-40, 0, 0); cliff(L.gap, L.gap + 40, L.ry);
+  // ayak kayaları
+  for (const [ax, ay] of L.anchors) { if (ax > 0.1 && ax < L.gap - 0.1) { cx.fillStyle = '#8a6a4a'; cx.fillRect(sx(ax - 0.5), sy(ay), V.s, H - sy(ay)); } }
+  // bitiş bayrağı
+  const fx = sx(L.gap + 3), fy = sy(L.ry); cx.strokeStyle = '#334155'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(fx, fy); cx.lineTo(fx, fy - V.s * 1.8); cx.stroke(); cx.fillStyle = '#ef4444'; cx.beginPath(); cx.moveTo(fx, fy - V.s * 1.8); cx.lineTo(fx + V.s * 0.9, fy - V.s * 1.5); cx.lineTo(fx, fy - V.s * 1.2); cx.fill();
+  // ızgara
+  if (mode === 'build') {
+    cx.fillStyle = 'rgba(30,60,90,.25)';
+    for (let x = -3; x <= L.gap + 3; x++) for (let y = -6; y <= 7; y++) { if (insideGround(x, y)) continue; cx.beginPath(); cx.arc(sx(x), sy(y), 1.6, 0, 7); cx.fill(); }
+  }
+  // kirişler
+  const P = sim ? sim.P : joints, BB = sim ? sim.B : beams;
+  const bw = Math.max(4, V.s * 0.16);
+  for (const b of BB) {
+    if (b.broken) continue;
+    const a = P[b.a], c = P[b.b];
+    cx.lineCap = 'round';
+    if (b.t === 'road') { cx.strokeStyle = '#1f2937'; cx.lineWidth = bw * 1.9; cx.beginPath(); cx.moveTo(sx(a.x), sy(a.y)); cx.lineTo(sx(c.x), sy(c.y)); cx.stroke(); }
+    cx.strokeStyle = sim ? stressCol(Math.abs(b.f) / b.brk) : MAT[b.t].col; cx.lineWidth = b.t === 'road' ? bw * 1.3 : bw;
+    cx.beginPath(); cx.moveTo(sx(a.x), sy(a.y)); cx.lineTo(sx(c.x), sy(c.y)); cx.stroke();
+    if (b.t === 'road' && !sim) { cx.strokeStyle = '#facc15'; cx.lineWidth = 1.5; cx.setLineDash([5, 6]); cx.beginPath(); cx.moveTo(sx(a.x), sy(a.y)); cx.lineTo(sx(c.x), sy(c.y)); cx.stroke(); cx.setLineDash([]); }
+    if (b.t === 'steel' && !sim) { cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(sx(a.x), sy(a.y)); cx.lineTo(sx(c.x), sy(c.y)); cx.stroke(); }
+  }
+  // kırık parçalar
+  if (sim) for (const b of BB) if (b.broken) { const a = P[b.a], c = P[b.b]; cx.strokeStyle = 'rgba(120,40,20,.5)'; cx.lineWidth = bw * 0.7; cx.beginPath(); cx.moveTo(sx(a.x), sy(a.y)); cx.lineTo(sx(a.x + (c.x - a.x) * 0.3), sy(a.y + (c.y - a.y) * 0.3 + 0.2)); cx.moveTo(sx(c.x), sy(c.y)); cx.lineTo(sx(c.x + (a.x - c.x) * 0.3), sy(c.y + (a.y - c.y) * 0.3 + 0.2)); cx.stroke(); }
+  // eklemler
+  P.forEach((j, i) => {
+    const fixed = sim ? j.fixed : j.fixed;
+    if (fixed) { cx.fillStyle = '#dc2626'; const r = Math.max(5, V.s * 0.16); cx.fillRect(sx(j.x) - r, sy(j.y) - r, r * 2, r * 2); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.strokeRect(sx(j.x) - r, sy(j.y) - r, r * 2, r * 2); }
+    else { cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 2; cx.beginPath(); cx.arc(sx(j.x), sy(j.y), Math.max(4, V.s * 0.11), 0, 7); cx.fill(); cx.stroke(); }
+    if (drag && drag.a === i) { cx.strokeStyle = '#f59e0b'; cx.lineWidth = 3; cx.beginPath(); cx.arc(sx(j.x), sy(j.y), V.s * 0.3, 0, 7); cx.stroke(); }
+  });
+  // sürükleme önizleme
+  if (drag && drag.to) {
+    const a = joints[drag.a], ok = drag.to.ok;
+    cx.strokeStyle = ok ? (tool === 'road' ? '#475569' : MAT[tool] ? MAT[tool].col : '#fff') : '#ef4444'; cx.globalAlpha = 0.7; cx.lineWidth = bw; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(sx(a.x), sy(a.y)); cx.lineTo(sx(drag.to.x), sy(drag.to.y)); cx.stroke(); cx.globalAlpha = 1;
+    cx.strokeStyle = 'rgba(245,158,11,.35)'; cx.lineWidth = 1.5; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(sx(a.x), sy(a.y), MAXL * V.s, 0, 7); cx.stroke(); cx.setLineDash([]);
+    const len = Math.hypot(drag.to.x - a.x, drag.to.y - a.y);
+    cx.fillStyle = '#0f172a'; cx.font = '800 12px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText(`${len.toFixed(1)} m · ${Math.round(len * (MAT[tool] ? MAT[tool].cost : 0))}`, sx(drag.to.x), sy(drag.to.y) - 12);
+  }
+  // araç
+  const car = sim ? sim.car : { w: [{ x: -3.2, y: -0.4 }, { x: -1.6, y: -0.4 }], r: 0.4, ang: 0 };
+  { const [w1, w2] = car.w, mx = (w1.x + w2.x) / 2, my = (w1.y + w2.y) / 2, ang = Math.atan2(w2.y - w1.y, w2.x - w1.x);
+    cx.save(); cx.translate(sx(mx), sy(my)); cx.rotate(ang); const s = V.s;
+    cx.fillStyle = '#f97316'; rr(-1.25 * s, -0.95 * s, 2.5 * s, 0.6 * s, 0.15 * s); cx.fill();
+    cx.fillStyle = '#ea580c'; rr(-0.7 * s, -1.4 * s, 1.3 * s, 0.55 * s, 0.15 * s); cx.fill();
+    cx.fillStyle = '#bae6fd'; rr(-0.55 * s, -1.3 * s, 0.5 * s, 0.38 * s, 0.06 * s); cx.fill(); rr(0.05 * s, -1.3 * s, 0.45 * s, 0.38 * s, 0.06 * s); cx.fill();
+    cx.restore();
+    for (const w of car.w) { cx.fillStyle = '#111827'; cx.beginPath(); cx.arc(sx(w.x), sy(w.y), car.r * V.s, 0, 7); cx.fill(); cx.fillStyle = '#9ca3af'; cx.beginPath(); cx.arc(sx(w.x), sy(w.y), car.r * V.s * 0.45, 0, 7); cx.fill(); }
+  }
+}
+function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function hud() {
+  if (!L) return;
+  $('hudMid').innerHTML = `<b>${level + 1}. ${L.n}</b>`;
+  const c = cost(), r = c / L.budget;
+  $('budgetTxt').textContent = `${c} / ${L.budget}`;
+  $('budgetBar').style.width = Math.min(100, r * 100) + '%';
+  $('budget').classList.toggle('over', r > 1);
+  $('btnUndo').disabled = !hist.length || mode !== 'build';
+  $('btnClear').disabled = !beams.length || mode !== 'build';
+}
+
+/* ======== Girdi ======== */
+let drag = null;
+function pt(e) { const r = cv.getBoundingClientRect(); return { x: wx(e.clientX - r.left), y: wy(e.clientY - r.top) }; }
+function snap(a, p) {
+  let x = Math.round(p.x), y = Math.round(p.y);
+  const ja = joints[a]; let len = Math.hypot(x - ja.x, y - ja.y);
+  if (len > MAXL) { // sınır içinde en yakın ızgara noktası
+    const ang = Math.atan2(p.y - ja.y, p.x - ja.x); let best = null, bd = 1e9;
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { const qx = ja.x + dx, qy = ja.y + dy, l = Math.hypot(dx, dy); if (l > MAXL || l === 0) continue; const d = Math.abs(Math.atan2(dy, dx) - ang) + Math.abs(l - Math.min(MAXL, Math.hypot(p.x - ja.x, p.y - ja.y))) * 0.3; if (d < bd) { bd = d; best = [qx, qy]; } }
+    [x, y] = best; len = Math.hypot(x - ja.x, y - ja.y);
+  }
+  const ok = len > 0 && len <= MAXL && !insideGround(x, y);
+  return { x, y, ok };
+}
+cv.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); ac();
+  if (mode !== 'build') return;
+  const p = pt(e);
+  if (tool === 'erase') { if (eraseAt(p.x, p.y)) { sClick(); saveDesign(); hud(); draw(); } return; }
+  let a = -1, bd = 0.45; joints.forEach((j, i) => { const d = Math.hypot(j.x - p.x, j.y - p.y); if (d < bd) { bd = d; a = i; } });
+  if (a < 0) { toast('Bir bağlantı noktasından (kırmızı kare ya da eklem) başla'); return; }
+  drag = { a, to: null, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch {}
+  draw();
+});
+cv.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; drag.to = snap(drag.a, pt(e)); draw(); });
+const endDrag = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (e.type !== 'pointercancel' && d.to && d.to.ok) { if (addBeam(d.a, d.to.x, d.to.y, tool)) { sPlace(); saveDesign(); } }
+  hud(); draw();
+};
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+$('bar').addEventListener('click', (e) => { const b = e.target.closest('.tool[data-t]'); if (!b) return; if (mode !== 'build') stopSim(); tool = b.dataset.t; for (const x of document.querySelectorAll('.tool[data-t]')) x.setAttribute('aria-pressed', x === b); });
+$('btnTest').onclick = () => { ac(); if (mode === 'build') { if (!beams.some((b) => b.t === 'road')) { toast('Önce yol kirişleri ekle'); return; } if (cost() > L.budget) { toast('Bütçe aşıldı! Bazı kirişleri sil ya da ucuz malzeme kullan.'); return; } startSim(); sGo(); } else stopSim(); };
+$('btnUndo').onclick = () => { if (!hist.length || mode !== 'build') return; const s = JSON.parse(hist.pop()); joints = s.j; beams = s.b; saveDesign(); hud(); draw(); };
+$('btnClear').onclick = () => { if (mode !== 'build' || !beams.length) return; snapshot(); beams = []; pruneJoints(); saveDesign(); hud(); draw(); };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if ($('menu').classList.contains('hidden')) openMenu(); else closeMenu(); return; }
+  if (!$('menu').classList.contains('hidden')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'u') $('btnUndo').click(); else if (k === ' ' || k === 'enter') { e.preventDefault(); $('btnTest').click(); } else if (k === 'm') setMute(!muted);
+  else if (k === '1' || k === '2' || k === '3' || k === '4') document.querySelectorAll('.tool[data-t]')[+k - 1].click();
+});
+
+/* ======== Ses ======== */
+let actx = null, muted = store.get('kopru.mute', false);
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, d = 0.1, type = 'sine', v = 0.12, when = 0, f2) { if (muted) return; const c = ac(); if (!c) return; const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+const sPlace = () => tone(520, 0.06, 'triangle', 0.1);
+const sClick = () => tone(300, 0.06, 'square', 0.05);
+const sCrack = () => { tone(160, 0.2, 'sawtooth', 0.1, 0, 60); };
+const sGo = () => tone(200, 0.3, 'sawtooth', 0.05, 0, 320);
+const sWin = () => [523, 659, 784, 1046].forEach((f, k) => tone(f, 0.25, 'triangle', 0.12, k * 0.1));
+const sFail = () => [330, 262, 196].forEach((f, k) => tone(f, 0.3, 'triangle', 0.1, k * 0.15));
+
+/* ======== Menü ======== */
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+function renderMenu() {
+  const g = $('levels'); g.innerHTML = '';
+  LEVELS.forEach((Lv, i) => {
+    const b = document.createElement('button'); b.className = 'lv' + (i === level ? ' cur' : '');
+    b.disabled = !(i === 0 || prog[i - 1] || prog[i]);
+    const st = prog[i] || 0; b.innerHTML = `${i + 1}<small>${st ? '★'.repeat(st) : '&nbsp;'}</small>`; b.title = Lv.n;
+    b.onclick = () => { ac(); closeMenu(); loadLevel(i); };
+    g.appendChild(b);
+  });
+}
+function openMenu() { renderMenu(); $('menu').classList.remove('hidden'); }
+function closeMenu() { $('menu').classList.add('hidden'); if (!L) loadLevel(level); }
+$('btnMenu').onclick = openMenu;
+$('btnEndNext').onclick = () => { $('endScreen').classList.add('hidden'); loadLevel(Math.min(LEVELS.length - 1, level + 1)); };
+$('btnEndEdit').onclick = () => { $('endScreen').classList.add('hidden'); stopSim(); };
+function setMute(m) { muted = m; store.set('kopru.mute', m); $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none'; $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); }
+$('btnMute').onclick = () => setMute(!muted);
+setMute(muted);
+new ResizeObserver(resize).observe(stage);
+let lastT = 0;
+function loop(t) { requestAnimationFrame(loop); const dt = Math.min(1 / 30, (t - lastT) / 1000 || 0); lastT = t; if (sim) { simFrame(dt); hud(); } if (sim || mode === 'build') draw(t); }
+renderMenu(); loadLevel(level); requestAnimationFrame(loop);
+window.__kb = { get joints() { return joints; }, get beams() { return beams; }, addBeam, jointAt, startSim, stopSim, loadLevel, get sim() { return sim; }, simFrame, simStep, cost, LEVELS, MAT, set beamsRaw(v) { beams = v; }, set jointsRaw(v) { joints = v; } };
+})();
+</script>
+</body>
+</html>

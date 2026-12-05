@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1a1510">
+  <title>Mangala</title>
+  <meta name="description" content="Geleneksel Türk zekâ oyunu: kuyulardan taş dağıt, çift yap, boş kuyuyla yakala, hazineni doldur. İki kişilik ya da bilgisayara karşı.">
+  <link rel="canonical" href="https://abarow.com/noadgames/mangala/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Mangala · Mini Oyunlar">
+  <meta property="og:description" content="Geleneksel Türk zekâ oyunu: kuyulardan taş dağıt, çift yap, boş kuyuyla yakala, hazineni doldur. İki kişilik ya da bilgisayara karşı.">
+  <meta property="og:url" content="https://abarow.com/noadgames/mangala/">
+  <style>
+    :root { --bg:#1a1510; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.13); --text:#f6f1ea; --muted:#b3a796; --accent:#f59e0b; --c0:#fbbf24; --c1:#38bdf8; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#3a2d20 0%,var(--bg) 65%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:1000px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px; height:40px; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .lvl { flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:700; color:var(--muted); }
+    .lvl b { color:var(--text); }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; font:inherit; padding:0; }
+    .icon-btn:hover:not(:disabled) { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    @media (max-width:400px) { .icon-btn { width:33px; height:34px; } .actions { gap:3px; } .back { padding:0 8px; } .lvl { font-size:13px; } }
+    @media (max-width:340px) { .back span { display:none; } }
+
+    #main { flex:1 1 0; min-height:0; width:100%; max-width:1280px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:"p2" "board" "p1"; gap:8px; }
+    #boardCell { grid-area:board; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    #cv { display:block; touch-action:none; }
+    .pl { --pc:var(--c0); min-width:0; width:100%; max-width:560px; justify-self:center; align-self:center; border-radius:16px; background:var(--panel); padding:8px 12px; transition:box-shadow .25s, background .25s; }
+    #pl0 { grid-area:p1; } #pl1 { grid-area:p2; --pc:var(--c1); }
+    .pl.on { background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 2px var(--pc), 0 0 24px -6px var(--pc); }
+    .pl-in { display:flex; align-items:center; gap:10px; transition:transform .3s; }
+    .pl.flip .pl-in { transform:rotate(180deg); }
+    .av { flex:none; width:24px; height:24px; border-radius:50%; background:var(--pc); box-shadow:inset -3px -4px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.4); }
+    .pl-txt { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .nm { font-weight:800; font-size:16px; white-space:nowrap; color:var(--pc); }
+    .pl-st { font-size:13.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pl.on .pl-st { color:var(--text); font-weight:700; }
+    .score { flex:none; font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--pc); min-width:44px; text-align:right; }
+    .score small { display:block; font-size:10.5px; color:var(--muted); font-weight:700; text-align:right; letter-spacing:.04em; }
+    @media (min-aspect-ratio: 3/2) {
+      #main { grid-template-columns:minmax(110px,180px) minmax(0,1fr) minmax(110px,180px); grid-template-rows:minmax(0,1fr); grid-template-areas:"p2 board p1"; }
+      .pl { padding:12px 10px; }
+      .pl-in { flex-direction:column; text-align:center; gap:6px; }
+      .pl-txt { align-items:center; }
+      .pl-st { white-space:normal; }
+      .score, .score small { text-align:center; }
+      .av { width:30px; height:30px; }
+    }
+    @media (max-height:520px) { .hud { height:36px; } #app { gap:6px; padding-top:max(6px, env(safe-area-inset-top)); padding-bottom:max(6px, env(safe-area-inset-bottom)); } .score { font-size:26px; } }
+
+    .toast { position:fixed; left:50%; top:58px; transform:translateX(-50%); background:rgba(40,32,24,.96); box-shadow:0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+    .toast.show { opacity:1; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(16,12,8,.86); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:480px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .card.flip { transform:rotate(180deg); }
+    .title { margin:0; font-size:38px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:var(--text); }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#2a1a05; background:var(--accent); cursor:pointer; box-shadow:0 0 22px rgba(245,158,11,.3); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; box-shadow:none; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .seg { display:flex; gap:4px; background:var(--panel); padding:4px; border-radius:999px; flex-wrap:wrap; justify-content:center; }
+    .seg button { border:0; background:none; color:var(--text); font:inherit; font-size:14px; font-weight:700; padding:.45em 1em; border-radius:999px; cursor:pointer; }
+    .seg button[aria-pressed="true"] { background:var(--accent); color:#2a1a05; }
+    .lab { font-size:13px; color:var(--muted); font-weight:700; margin-bottom:-6px; }
+    .tog { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:12px; padding:8px 12px; background:var(--panel); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+    .tog .tl { flex:1; display:flex; flex-direction:column; } .tog .tl b { font-size:14.5px; } .tog .tl small { color:var(--muted); font-size:12px; }
+    .sw { flex:none; width:40px; height:23px; border-radius:999px; background:rgba(255,255,255,.18); position:relative; transition:background .2s; }
+    .sw::after { content:""; position:absolute; left:3px; top:3px; width:17px; height:17px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .tog[aria-pressed="true"] .sw { background:var(--accent); }
+    .tog[aria-pressed="true"] .sw::after { transform:translateX(17px); }
+    .big { font-size:46px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+    .c0 { color:var(--c0); } .c1 { color:var(--c1); }
+    #logo { width:170px; display:block; }
+    @media (max-height:520px) { .title { font-size:28px; } #logo { width:120px; } .card { gap:8px; } .help { font-size:13px; gap:4px; } .big { font-size:36px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } .toast, .pl, .pl-in, .sw, .sw::after { transition:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+    <div class="lvl" id="hudMid" aria-live="polite"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btnUndo" title="Geri al (U)" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="icon-btn" id="btnNew" title="Yeni oyun (N)" aria-label="Yeni oyun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Menü ve kurallar (Esc)" aria-label="Menü ve kurallar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="pl" id="pl1" aria-label="Mavi oyuncu"><div class="pl-in"><span class="av"></span><div class="pl-txt"><span class="nm" id="nm1">Mavi</span><span class="pl-st" id="st1"></span></div><div class="score"><span id="sc1">0</span><small>HAZİNE</small></div></div></section>
+    <div id="boardCell"><canvas id="cv" aria-label="Mangala tahtası"></canvas></div>
+    <section class="pl" id="pl0" aria-label="Sarı oyuncu"><div class="pl-in"><span class="av"></span><div class="pl-txt"><span class="nm" id="nm0">Sarı</span><span class="pl-st" id="st0"></span></div><div class="score"><span id="sc0">0</span><small>HAZİNE</small></div></div></section>
+  </main>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <svg id="logo" viewBox="0 0 170 70" aria-hidden="true"><rect x="2" y="2" width="166" height="66" rx="16" fill="#a0642c"/><rect x="8" y="8" width="20" height="54" rx="10" fill="#5c3412"/><rect x="142" y="8" width="20" height="54" rx="10" fill="#5c3412"/><g fill="#5c3412"><circle cx="45" cy="21" r="10"/><circle cx="68" cy="21" r="10"/><circle cx="91" cy="21" r="10"/><circle cx="114" cy="21" r="10"/><circle cx="45" cy="49" r="10"/><circle cx="68" cy="49" r="10"/><circle cx="91" cy="49" r="10"/><circle cx="114" cy="49" r="10"/></g><g stroke="rgba(0,0,0,.3)"><circle cx="42" cy="47" r="3.5" fill="#ef4444"/><circle cx="48" cy="51" r="3.5" fill="#22c55e"/><circle cx="66" cy="19" r="3.5" fill="#3b82f6"/><circle cx="71" cy="23" r="3.5" fill="#f59e0b"/><circle cx="89" cy="50" r="3.5" fill="#a855f7"/><circle cx="114" cy="21" r="3.5" fill="#ec4899"/><circle cx="18" cy="30" r="3.5" fill="#14b8a6"/><circle cx="16" cy="40" r="3.5" fill="#f8fafc"/><circle cx="150" cy="35" r="3.5" fill="#ef4444"/></g></svg>
+    <h1 class="title">Man<span class="accent">gala</span></h1>
+    <p class="sub">Geleneksel Türk zekâ oyunu: kuyulardan taş dağıt, hazineni doldur.</p>
+    <div class="lab">Rakip</div>
+    <div class="seg" id="segMode">
+      <button data-m="2p" aria-pressed="true">İki kişi</button>
+      <button data-m="ai1" aria-pressed="false">Bilgisayar · Kolay</button>
+      <button data-m="ai2" aria-pressed="false">Orta</button>
+      <button data-m="ai3" aria-pressed="false">Zor</button>
+    </div>
+    <button class="tog" id="togFace" aria-pressed="false"><span class="tl"><b>Karşılıklı oturma</b><small>Üst oyuncunun yazıları ters döner (iki kişilik)</small></span><span class="sw"></span></button>
+    <div class="row"><button class="btn" id="btnStart">Başla</button><button class="btn secondary hidden" id="btnResume">Devam</button></div>
+    <ul class="help">
+      <li>🪵 Her oyuncunun önünde <b>6 kuyu</b> ve sağında bir <b>hazine</b> var. Her kuyuda 4 taş ile başlanır.</li>
+      <li>👆 Kendi kuyundan birine dokun: taşları alırsın, <b>ilkini aynı kuyuya</b> bırakıp kalanları saat yönünün tersine <b>birer birer</b> dağıtırsın. Rakibin hazinesi atlanır. Kuyuda tek taş varsa yan kuyuya geçer.</li>
+      <li>⭐ Son taş <b>kendi hazinene</b> düşerse <b>bir hamle daha</b> yaparsın.</li>
+      <li>💰 Son taş rakibin kuyusundaki taşları <b>çift sayı</b> yaparsa o kuyudaki bütün taşlar senin olur.</li>
+      <li>🎯 Son taş <b>kendi boş kuyuna</b> düşerse ve karşısındaki rakip kuyusu doluysa, o taşlarla birlikte bu taşı da alırsın.</li>
+      <li>🏁 Bir oyuncunun kuyuları boşalınca oyun biter. <b>Taşı ilk biten</b>, rakibin kuyularındaki taşları da alır. Hazinesi dolu olan kazanır.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="card" id="endCard">
+    <h2 class="title" id="endTitle"></h2>
+    <div class="big"><span class="c0" id="endS0">0</span> – <span class="c1" id="endS1">0</span></div>
+    <p class="sub" id="endSub"></p>
+    <div class="row"><button class="btn" id="btnAgain">Yeniden oyna</button><button class="btn secondary" id="btnEndMenu">Menü</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- Kurallar ---------- */
+const STORE = [6, 13];
+const mine = (p, i) => p === 0 ? i >= 0 && i <= 5 : i >= 7 && i <= 12;
+const nx = (i, p) => { let j = (i + 1) % 14; if (j === STORE[1 - p]) j = (j + 1) % 14; return j; };
+const sideSum = (b, p) => { let s = 0; for (let k = 0; k < 6; k++) s += b[p * 7 + k]; return s; };
+function legal(st) { const r = []; for (let k = 0; k < 6; k++) { const i = st.turn * 7 + k; if (st.b[i] > 0) r.push(i); } return r; }
+function play(st, pit) {
+  const b = st.b.slice(), me = st.turn, seq = [];
+  let n = b[pit]; b[pit] = 0; let i;
+  if (n === 1) { i = nx(pit, me); b[i]++; seq.push(i); }
+  else { i = pit; b[i]++; seq.push(i); n--; while (n > 0) { i = nx(i, me); b[i]++; seq.push(i); n--; } }
+  const last = i; let cap = null, extra = false;
+  if (last === STORE[me]) extra = true;
+  else if (!mine(me, last) && b[last] % 2 === 0) { cap = { pits: [last], n: b[last], kind: 'even' }; b[STORE[me]] += b[last]; b[last] = 0; }
+  else if (mine(me, last) && b[last] === 1 && b[12 - last] > 0) { const o = 12 - last; cap = { pits: [last, o], n: 1 + b[o], kind: 'empty' }; b[STORE[me]] += 1 + b[o]; b[last] = 0; b[o] = 0; }
+  let over = false, sweep = null;
+  for (const p of [me, 1 - me]) if (sideSum(b, p) === 0) {
+    const q = 1 - p, pits = []; let tot = 0;
+    for (let k = 0; k < 6; k++) { const j = q * 7 + k; if (b[j]) { pits.push(j); tot += b[j]; b[j] = 0; } }
+    b[STORE[p]] += tot; sweep = { to: p, pits, n: tot }; over = true; break;
+  }
+  return { st: { b, turn: over ? me : (extra ? me : 1 - me) }, seq, cap, extra, over, sweep, pit, who: me };
+}
+// Yapay zekâ
+function evalSt(b, p) { return (b[STORE[p]] - b[STORE[1 - p]]) * 10 + (sideSum(b, p) - sideSum(b, 1 - p)) * 0.5; }
+let nodes = 0;
+function search(st, depth, a, bt, P) {
+  nodes++;
+  const ms = legal(st);
+  if (depth === 0 || !ms.length) return evalSt(st.b, P);
+  const kids = ms.map((m) => play(st, m)).sort((x, y) => (y.extra - x.extra));
+  if (st.turn === P) {
+    let v = -1e9;
+    for (const r of kids) { const s = r.over ? (r.st.b[STORE[P]] - r.st.b[STORE[1 - P]]) * 1000 : search(r.st, depth - 1, a, bt, P); if (s > v) v = s; if (v > a) a = v; if (a >= bt || nodes > 400000) break; }
+    return v;
+  }
+  let v = 1e9;
+  for (const r of kids) { const s = r.over ? (r.st.b[STORE[P]] - r.st.b[STORE[1 - P]]) * 1000 : search(r.st, depth - 1, a, bt, P); if (s < v) v = s; if (v < bt) bt = v; if (a >= bt || nodes > 400000) break; }
+  return v;
+}
+function aiPick(st, level) {
+  const ms = legal(st);
+  if (level === 1 && Math.random() < 0.4) return ms[Math.random() * ms.length | 0];
+  const depth = level === 1 ? 1 : level === 2 ? 4 : 8;
+  nodes = 0; let best = -1e9, pick = ms[0];
+  const order = ms.slice().sort(() => Math.random() - 0.5);
+  for (const m of order) {
+    const r = play(st, m);
+    const s = r.over ? (r.st.b[STORE[st.turn]] - r.st.b[STORE[1 - st.turn]]) * 1000 : search(r.st, depth - 1, -1e9, 1e9, st.turn);
+    if (s > best) { best = s; pick = m; }
+  }
+  return pick;
+}
+
+/* ---------- Durum ---------- */
+let mode = store.get('mangala.mode', '2p'), facing = store.get('mangala.face', false);
+let state = null, hist = [], disp = null, anim = null, busy = false, gameOver = false, lastMove = null, hover = -1, started = false;
+const aiLevel = () => mode === '2p' ? 0 : +mode[2];
+const isAI = (p) => aiLevel() > 0 && p === 1;
+const NAMES = () => aiLevel() ? ['Sen', 'Bilgisayar'] : ['Sarı', 'Mavi'];
+function newGame() {
+  state = { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn: 0 };
+  hist = []; disp = state.b.slice(); anim = null; busy = false; gameOver = false; lastMove = null; started = true;
+  $('endScreen').classList.add('hidden');
+  updateUI(); draw();
+}
+
+/* ---------- Ses ---------- */
+let actx = null, muted = store.get('mangala.mute', false);
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, d = 0.08, type = 'sine', v = 0.15, when = 0) {
+  if (muted) return; const c = ac(); if (!c) return;
+  const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const sClick = (k) => { tone(900 + (k % 6) * 70, 0.05, 'triangle', 0.12); tone(2400, 0.02, 'sine', 0.04); };
+const sCap = () => [523, 659, 784].forEach((f, k) => tone(f, 0.18, 'triangle', 0.14, k * 0.07));
+const sExtra = () => [784, 1046].forEach((f, k) => tone(f, 0.2, 'sine', 0.15, k * 0.09));
+const sWin = () => [523, 659, 784, 1046, 1318].forEach((f, k) => tone(f, 0.3, 'triangle', 0.14, k * 0.11));
+
+/* ---------- Çizim ---------- */
+const cv = $('cv'), cx = cv.getContext('2d'), cell = $('boardCell');
+let G = null, DPR = 1;
+const COLS = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#f8fafc', '#84cc16'];
+function layout() {
+  const W = cell.clientWidth, H = cell.clientHeight; if (!W || !H) return;
+  const cw = Math.min(W / 8.3, H / 3.1);
+  const bw = cw * 8.3, bh = Math.min(H, cw * 4.6);
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = bw + 'px'; cv.style.height = bh + 'px'; cv.width = Math.round(bw * DPR); cv.height = Math.round(bh * DPR);
+  const pad = cw * 0.15, ph = (bh - pad * 2 - cw * 0.12) / 2, rects = [];
+  for (let i = 0; i < 14; i++) {
+    let x, y, w = cw * 0.88, h = ph;
+    if (i === 6 || i === 13) { x = pad + (i === 13 ? 0 : 7) * cw + cw * 0.04; y = pad; h = bh - pad * 2; }
+    else if (i < 6) { x = pad + (1 + i) * cw + cw * 0.06; y = pad + ph + cw * 0.12; }
+    else { x = pad + (13 - i) * cw + cw * 0.06; y = pad; }
+    if (i === 6 || i === 13) w = cw * 0.92;
+    rects[i] = { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+  }
+  G = { W: bw, H: bh, cw, rects, rs: cw * 0.12 };
+  draw();
+}
+function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function hash(a, b) { let h = (a * 374761393 + b * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function stonePos(i, k, n) {
+  const R = G.rects[i], rs = G.rs, big = i === 6 || i === 13;
+  const ax = R.w / 2 - rs * 1.1, ay = R.h / 2 - rs * 1.1;
+  const sp = rs * 1.05, ang = k * 2.39996 + i;
+  let r = sp * Math.sqrt(k + 0.3);
+  const maxR = sp * Math.sqrt(Math.max(1, n - 1) + 0.3), lim = big ? 1 : Math.min(ax, ay);
+  const sc = big ? 1 : Math.min(1, lim / maxR);
+  r *= sc;
+  let x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+  if (big) { const cols = Math.max(1, Math.floor((R.w - rs * 1.4) / (rs * 1.7))); const col = k % cols, row = Math.floor(k / cols); x = (col - (cols - 1) / 2) * rs * 1.7 + (hash(i, k) - 0.5) * rs * 0.5; y = R.h / 2 - rs * 1.6 - row * rs * 1.35; return { x: R.cx + x, y: R.y + y, c: COLS[Math.floor(hash(k, i * 3) * COLS.length)] }; }
+  x += (hash(i, k) - 0.5) * rs * 0.4; y += (hash(k, i) - 0.5) * rs * 0.4;
+  return { x: R.cx + x, y: R.cy + y, c: COLS[Math.floor(hash(k, i * 3) * COLS.length)] };
+}
+function stone(x, y, r, c) {
+  const g = cx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, '#fff'); g.addColorStop(0.25, c); g.addColorStop(1, shade(c));
+  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.arc(x + r * 0.15, y + r * 0.25, r, 0, 7); cx.fill();
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+}
+const shadeCache = {};
+function shade(c) { if (shadeCache[c]) return shadeCache[c]; const n = parseInt(c.slice(1), 16), f = 0.45; const r = ((n >> 16) & 255) * f | 0, g = ((n >> 8) & 255) * f | 0, b = (n & 255) * f | 0; return (shadeCache[c] = `rgb(${r},${g},${b})`); }
+function draw() {
+  if (!G) return;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, G.W, G.H);
+  // tahta
+  const wood = cx.createLinearGradient(0, 0, 0, G.H); wood.addColorStop(0, '#b87436'); wood.addColorStop(1, '#8a5122');
+  cx.fillStyle = wood; rr(0, 0, G.W, G.H, G.cw * 0.4); cx.fill();
+  cx.save(); rr(0, 0, G.W, G.H, G.cw * 0.4); cx.clip(); cx.strokeStyle = 'rgba(60,30,10,.18)'; cx.lineWidth = 1.2;
+  for (let k = 0; k < 14; k++) { const y = (k + 0.5) * G.H / 14; cx.beginPath(); cx.moveTo(0, y); for (let x = 0; x <= G.W; x += 20) cx.lineTo(x, y + Math.sin(x / 60 + k) * 3); cx.stroke(); }
+  cx.restore();
+  cx.strokeStyle = 'rgba(255,220,170,.25)'; cx.lineWidth = 2; rr(1, 1, G.W - 2, G.H - 2, G.cw * 0.4); cx.stroke();
+  const turn = state.turn, b = disp;
+  const human = !busy && !gameOver && !isAI(turn);
+  for (let i = 0; i < 14; i++) {
+    const R = G.rects[i], big = i === 6 || i === 13, rad = big ? R.w / 2 : Math.min(R.w, R.h) * 0.45;
+    const g = cx.createRadialGradient(R.cx, R.cy - R.h * 0.15, R.w * 0.1, R.cx, R.cy, Math.max(R.w, R.h) * 0.6);
+    g.addColorStop(0, '#4a2a10'); g.addColorStop(1, '#6b3d18');
+    cx.fillStyle = g; rr(R.x, R.y, R.w, R.h, rad); cx.fill();
+    cx.strokeStyle = 'rgba(0,0,0,.35)'; cx.lineWidth = 2; cx.stroke();
+    const owner = big ? (i === 6 ? 0 : 1) : (i < 6 ? 0 : 1);
+    const can = human && mine(turn, i) && b[i] > 0;
+    if (can) { cx.strokeStyle = owner ? 'rgba(56,189,248,.75)' : 'rgba(251,191,36,.75)'; cx.lineWidth = i === hover ? 4 : 2.2; rr(R.x + 2, R.y + 2, R.w - 4, R.h - 4, rad - 2); cx.stroke(); }
+    if (big) { cx.strokeStyle = owner ? 'rgba(56,189,248,.55)' : 'rgba(251,191,36,.55)'; cx.lineWidth = 2.5; rr(R.x + 3, R.y + 3, R.w - 6, R.h - 6, rad - 3); cx.stroke(); }
+    if (lastMove && lastMove.pit === i) { cx.fillStyle = 'rgba(255,255,255,.08)'; rr(R.x, R.y, R.w, R.h, rad); cx.fill(); }
+    if (anim && anim.flash && anim.flash.includes(i)) { cx.fillStyle = `rgba(253,224,71,${0.25 + 0.2 * Math.sin(performance.now() / 60)})`; rr(R.x, R.y, R.w, R.h, rad); cx.fill(); }
+    const n = b[i];
+    for (let k = 0; k < n; k++) { const p = stonePos(i, k, n); stone(p.x, p.y, G.rs, p.c); }
+    // sayı
+    const fs = Math.max(11, G.cw * 0.22);
+    cx.font = `800 ${fs}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    let tx = R.cx, ty = big ? R.y + R.h - fs * 0.9 : (i < 6 ? R.y + R.h - fs * 0.75 : R.y + fs * 0.75);
+    if (big) ty = i === 6 ? R.y + R.h - fs * 0.9 : R.y + fs * 0.9;
+    const flip = facing && !aiLevel() && owner === 1;
+    cx.save(); cx.translate(tx, ty); if (flip) cx.rotate(Math.PI);
+    cx.fillStyle = 'rgba(0,0,0,.45)'; rr(-fs * 0.8, -fs * 0.62, fs * 1.6, fs * 1.24, fs * 0.6); cx.fill();
+    cx.fillStyle = owner ? '#bae6fd' : '#fde68a'; cx.fillText(String(n), 0, fs * 0.04);
+    cx.restore();
+  }
+  if (anim && anim.fly) {
+    const f = anim.fly, t = Math.min(1, (performance.now() - f.t0) / f.d), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e - Math.sin(Math.PI * t) * G.cw * 0.35;
+    for (let k = 0; k < f.n; k++) stone(x + (k % 3 - 1) * G.rs * 0.9, y - Math.floor(k / 3) * G.rs * 0.8, G.rs * 1.05, f.c[k % f.c.length]);
+  }
+}
+function loop() { if (anim) { draw(); requestAnimationFrame(loop); } }
+
+/* ---------- Hamle animasyonu ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function flyTo(from, to, n, d) {
+  const a = G.rects[from], b = G.rects[to];
+  anim.fly = { x0: a.cx, y0: a.cy, x1: b.cx, y1: b.cy, n: Math.min(n, 9), c: [COLS[(from * 3 + n) % COLS.length], COLS[(to + 2) % COLS.length], COLS[(from + to) % COLS.length]], t0: performance.now(), d };
+  await sleep(d); anim.fly = null;
+}
+async function doMove(pit) {
+  if (busy || gameOver) return;
+  busy = true; hover = -1;
+  hist.push({ b: state.b.slice(), turn: state.turn, last: lastMove });
+  const r = play(state, pit);
+  anim = { flash: null, fly: null }; requestAnimationFrame(loop);
+  const sp = reduce ? 40 : Math.max(70, 150 - r.seq.length * 4);
+  disp = state.b.slice(); let hand = disp[pit]; disp[pit] = 0;
+  let prev = pit;
+  for (let k = 0; k < r.seq.length; k++) {
+    const to = r.seq[k];
+    if (to !== prev) await flyTo(prev, to, hand, sp);
+    disp[to]++; hand--; sClick(k); prev = to;
+    if (to === prev && k === 0) await sleep(sp * 0.6);
+  }
+  if (r.cap) {
+    anim.flash = r.cap.pits; await sleep(reduce ? 150 : 420);
+    for (const p of r.cap.pits) disp[p] = 0;
+    anim.flash = null; await flyTo(r.cap.pits[0], STORE[r.who], r.cap.n, 320);
+    disp[STORE[r.who]] += r.cap.n; sCap();
+    toast(`${NAMES()[r.who]} ${r.cap.n} taş kazandı!`);
+  } else if (r.extra && !r.over) { sExtra(); toast(`⭐ ${NAMES()[r.who]} bir hamle daha yapar`); }
+  if (r.sweep && r.sweep.n) {
+    await sleep(250); anim.flash = r.sweep.pits; await sleep(reduce ? 150 : 450);
+    for (const p of r.sweep.pits) disp[p] = 0; anim.flash = null;
+    await flyTo(r.sweep.pits[0], STORE[r.sweep.to], r.sweep.n, 380); disp[STORE[r.sweep.to]] += r.sweep.n; sCap();
+  }
+  state = r.st; disp = state.b.slice(); lastMove = { pit, who: r.who }; anim = null; busy = false;
+  if (r.over) { gameOver = true; updateUI(); draw(); setTimeout(showEnd, 500); return; }
+  updateUI(); draw(); maybeAI();
+}
+function maybeAI() {
+  if (gameOver || !isAI(state.turn)) return;
+  busy = true; updateUI();
+  setTimeout(() => { const m = aiPick(state, aiLevel()); busy = false; doMove(m); }, 550);
+}
+
+/* ---------- Arayüz ---------- */
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600); }
+function updateUI() {
+  const nm = NAMES(), b = state.b;
+  $('nm0').textContent = nm[0]; $('nm1').textContent = nm[1];
+  $('sc0').textContent = b[6]; $('sc1').textContent = b[13];
+  for (const p of [0, 1]) {
+    const on = !gameOver && state.turn === p;
+    $('pl' + p).classList.toggle('on', on);
+    $('st' + p).textContent = gameOver ? '' : on ? (isAI(p) ? 'Düşünüyor…' : (aiLevel() ? 'Sıra sende' : 'Sıra sende')) : `Kuyularda ${sideSum(b, p)} taş`;
+  }
+  $('pl1').classList.toggle('flip', facing && !aiLevel());
+  $('hudMid').innerHTML = !started ? '<b>Mangala</b>' : gameOver ? '<b>Oyun bitti</b>' : `Sıra: <b style="color:var(--c${state.turn})">${nm[state.turn]}</b>`;
+  $('btnUndo').disabled = !hist.length || busy || (aiLevel() && !hist.some((h) => h.turn === 0));
+}
+function showEnd() {
+  const b = state.b, nm = NAMES(), s0 = b[6], s1 = b[13];
+  $('endS0').textContent = s0; $('endS1').textContent = s1;
+  let title, sub;
+  if (s0 === s1) { title = 'Berabere!'; sub = 'Hazineler eşit.'; }
+  else { const w = s0 > s1 ? 0 : 1; title = aiLevel() ? (w === 0 ? 'Kazandın! 🎉' : 'Bilgisayar kazandı') : `${nm[w]} kazandı! 🎉`; sub = `${Math.abs(s0 - s1)} taş farkla.`; }
+  if (aiLevel() && s0 > s1) { const wins = store.get('mangala.best', 0) + 1; store.set('mangala.best', wins); sub += ` Bilgisayara karşı ${wins}. galibiyetin.`; }
+  if (s0 !== s1) sWin();
+  $('endTitle').textContent = title; $('endSub').textContent = sub;
+  $('endCard').classList.toggle('flip', facing && !aiLevel() && s1 > s0);
+  $('endScreen').classList.remove('hidden');
+}
+function undo() {
+  if (busy || !hist.length) return;
+  let h = hist.pop();
+  if (aiLevel()) { while (h && h.turn !== 0) h = hist.pop(); if (!h) return; }
+  state = { b: h.b, turn: h.turn }; lastMove = h.last; disp = state.b.slice(); gameOver = false;
+  $('endScreen').classList.add('hidden'); updateUI(); draw();
+}
+
+/* ---------- Girdi ---------- */
+function pitAt(e) {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (let i = 0; i < 14; i++) { const R = G.rects[i]; if (x >= R.x - 3 && x <= R.x + R.w + 3 && y >= R.y - 3 && y <= R.y + R.h + 3) return i; }
+  return -1;
+}
+cv.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); ac();
+  if (busy || gameOver || isAI(state.turn)) return;
+  const i = pitAt(e);
+  if (i < 0) return;
+  if (!mine(state.turn, i)) { if ((i < 6 || i > 6) && i !== 13 && i !== 6) toast(`Sıra ${NAMES()[state.turn]} oyuncusunda`); return; }
+  if (!state.b[i]) { toast('Bu kuyu boş'); return; }
+  doMove(i);
+});
+cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !G) return; const i = pitAt(e); if (i !== hover) { hover = i; cv.style.cursor = !busy && i >= 0 && mine(state.turn, i) && state.b[i] && !isAI(state.turn) ? 'pointer' : 'default'; draw(); } });
+cv.addEventListener('pointerleave', () => { hover = -1; draw(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if ($('menu').classList.contains('hidden')) openMenu(); else if (state) closeMenu(); return; }
+  if (!$('menu').classList.contains('hidden')) return;
+  const k = e.key.toLowerCase();
+  if (/^[1-6]$/.test(k) && !busy && !gameOver && !isAI(state.turn)) { const i = state.turn * 7 + (+k - 1); if (state.b[i]) doMove(i); }
+  else if (k === 'u') undo();
+  else if (k === 'n') newGame();
+  else if (k === 'm') setMute(!muted);
+});
+
+/* ---------- Menü ---------- */
+function renderMenu() {
+  for (const b of $('segMode').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
+  $('togFace').setAttribute('aria-pressed', facing); $('togFace').style.display = aiLevel() ? 'none' : '';
+  $('btnResume').classList.toggle('hidden', !state || gameOver);
+}
+function openMenu() { renderMenu(); $('menu').classList.remove('hidden'); }
+function closeMenu() { $('menu').classList.add('hidden'); }
+$('segMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; store.set('mangala.mode', mode); renderMenu(); });
+$('togFace').onclick = () => { facing = !facing; store.set('mangala.face', facing); renderMenu(); if (state) { updateUI(); draw(); } };
+$('btnStart').onclick = () => { ac(); closeMenu(); newGame(); };
+$('btnResume').onclick = () => { closeMenu(); updateUI(); draw(); };
+$('btnMenu').onclick = openMenu;
+$('btnNew').onclick = () => { if (!busy) newGame(); };
+$('btnUndo').onclick = undo;
+$('btnAgain').onclick = () => newGame();
+$('btnEndMenu').onclick = () => { $('endScreen').classList.add('hidden'); openMenu(); };
+function setMute(m) { muted = m; store.set('mangala.mute', m); $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none'; $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); }
+$('btnMute').onclick = () => setMute(!muted);
+setMute(muted);
+new ResizeObserver(layout).observe(cell);
+window.addEventListener('resize', layout);
+state = { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn: 0 }; disp = state.b.slice(); gameOver = true;
+updateUI(); renderMenu(); layout();
+$('btnResume').classList.add('hidden');
+window.__mg = { play, aiPick, get state() { return state; }, doMove };
+})();
+</script>
+</body>
+</html>

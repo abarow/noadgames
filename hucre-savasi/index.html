@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1220">
+  <title>Hücre Savaşı</title>
+  <meta name="description" content="Mavi hücrelerinden sürükleyerek birim gönder, tarafsız ve rakip hücreleri ele geçir. Bir-üç bilgisayar rakibine karşı 15 bölüm.">
+  <link rel="canonical" href="https://abarow.com/noadgames/hucre-savasi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Hücre Savaşı · Mini Oyunlar">
+  <meta property="og:description" content="Mavi hücrelerinden sürükleyerek birim gönder, tarafsız ve rakip hücreleri ele geçir. Bir-üç bilgisayar rakibine karşı 15 bölüm.">
+  <meta property="og:url" content="https://abarow.com/noadgames/hucre-savasi/">
+  <style>
+    :root { --bg:#0a1220; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#f2f2f5; --muted:#9fb0c8; --accent:#3b82f6; --accent-hover:#60a5fa; --gold:#ffc542; --s:1; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; background:radial-gradient(ellipse at top,#16243d 0%,var(--bg) 60%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; overscroll-behavior:none; }
+    #app { display:flex; flex-direction:column; gap:8px; }
+    .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; height:44px; }
+    .stats { display:flex; gap:12px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn:focus-visible, .btn:focus-visible, .lv:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stage { position:relative; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.6); margin:0 auto; }
+    canvas { display:block; touch-action:none; }
+    .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(12px * var(--s)); padding:16px; text-align:center; background:rgba(8,14,26,.84); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); font-size:max(12px, calc(15px * var(--s))); overflow:auto; animation:fade .2s ease-out; touch-action:pan-y; }
+    .overlay.hidden { display:none; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .title { margin:0; font-size:max(26px, calc(38px * var(--s))); font-weight:800; line-height:1.1; }
+    .title .accent { color:#60a5fa; } .title .accent2 { color:#f87171; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; max-width:320px; text-align:left; }
+    .help strong { color:var(--text); font-weight:600; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:700; font-size:1.1em; color:#fff; background:var(--accent); cursor:pointer; box-shadow:0 4px 16px rgba(59,130,246,.35); transition:background .15s, transform .1s; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn:active { transform:scale(.97); }
+    .btn.secondary { background:transparent; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.25); font-weight:600; font-size:1em; }
+    .hint { color:var(--muted); font-size:.85em; margin:0; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .stars { font-size:max(34px, calc(46px * var(--s))); letter-spacing:.08em; line-height:1; }
+    .stars .on { color:var(--gold); text-shadow:0 0 14px rgba(255,197,66,.6); } .stars .off { color:rgba(255,255,255,.18); }
+    .levels { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; width:100%; max-width:320px; }
+    .lv { aspect-ratio:1; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); font:inherit; font-weight:800; font-size:1.05em; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; }
+    .lv:hover:not(:disabled) { background:rgba(59,130,246,.2); }
+    .lv small { font-size:.6em; color:var(--gold); font-weight:700; }
+    .lv:disabled { opacity:.35; cursor:default; }
+    .lv.cur { border-color:var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+<style id="side-hud">/* Yatay telefon: bilgi çubuğu solda */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.side-hud-ok #app { flex-direction: row !important; align-items: center; gap: 12px; width: auto !important; }
+  body.side-hud-ok .hud { flex-direction: column; height: auto; justify-content: center; align-items: stretch; gap: 12px; max-width: 150px; }
+  body.side-hud-ok .hud .stats { flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+  body.side-hud-ok .hud .actions { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; justify-content: start; }
+  body.side-hud-ok .rotate-hint { display: none !important; }
+}
+</style>
+<script>
+  window.__side = () => document.body.classList.contains("side-hud-ok") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  window.__sideW = (hud) => (window.__side() ? hud.offsetWidth + 14 : 0);
+  window.__sideH = (hud, extra) => (window.__side() ? 20 : hud.offsetHeight + extra);
+</script>
+</head>
+<body class="side-hud-ok">
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Bölüm <b id="hudLevel">1</b></span>
+      <span>★ <b id="hudStars">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnLevels" title="Bölümler" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="overlay" id="menuScreen">
+      <h1 class="title"><span class="accent">Hücre</span> <span class="accent2">Savaşı</span></h1>
+      <ul class="help">
+        <li><strong>Mavi</strong> hücreler senin. İçlerindeki sayı zamanla artar.</li>
+        <li>Kendi hücrenden başka bir hücreye <strong>sürükle</strong>: birimlerin <strong>yarısı</strong> yola çıkar. Gelen birim içerdekinden fazlaysa hücre <strong>senin olur</strong>.</li>
+        <li>Sürüklerken birden çok kendi hücrenin üstünden geç: <strong>hepsi birden saldırır</strong>. Ya da dokun-seç, sonra hedefe dokun.</li>
+        <li>Bütün rakip hücreleri ele geçir!</li>
+      </ul>
+      <div class="row"><button class="btn" id="btnPlay">Oyna</button><button class="btn secondary" id="btnLevels2">Bölümler</button></div>
+    </div>
+    <div class="overlay hidden" id="levelsScreen">
+      <h2 class="title">Bölümler</h2>
+      <p class="hint" id="starTotal"></p>
+      <div class="levels" id="levels"></div>
+      <button class="btn secondary" id="btnCloseLevels">Kapat</button>
+    </div>
+    <div class="overlay hidden" id="pauseScreen">
+      <h2 class="title">Duraklatıldı</h2>
+      <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnRestartP">Yeniden Başla</button></div>
+    </div>
+    <div class="overlay hidden" id="winScreen">
+      <h2 class="title"><span class="accent" id="winTitle">Zafer!</span></h2>
+      <div class="stars" id="winStars"></div>
+      <p class="hint" id="winInfo"></p>
+      <div class="row"><button class="btn" id="btnNext">Sonraki bölüm</button><button class="btn secondary" id="btnReplay">Tekrar</button></div>
+    </div>
+    <div class="overlay hidden" id="loseScreen">
+      <h2 class="title" style="color:#f87171">Yenildin</h2>
+      <p class="hint">Bütün hücrelerini kaybettin.</p>
+      <div class="row"><button class="btn" id="btnRetry">Tekrar dene</button><button class="btn secondary" id="btnLevels3">Bölümler</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const W = 360, H = 560, TAU = Math.PI * 2, SPEED = 75;
+  const STORE_STARS = "hucre.stars", STORE_BEST = "hucre.best", STORE_MUTED = "hucre.muted", STORE_LAST = "hucre.last";
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const screens = { menu: $("menuScreen"), levels: $("levelsScreen"), pause: $("pauseScreen"), win: $("winScreen"), lose: $("loseScreen") };
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const COLORS = { 0: ["#64748b", "#94a3b8"], 1: ["#2563eb", "#60a5fa"], 2: ["#dc2626", "#f87171"], 3: ["#ea580c", "#fdba74"], 4: ["#9333ea", "#d8b4fe"] };
+  const SIZES = { s: { r: 18, rate: 0.9, cap: 30 }, m: { r: 25, rate: 1.4, cap: 55 }, l: { r: 33, rate: 2.0, cap: 90 } };
+
+  // ---------- Bölümler (tohumlu rastgele harita) ----------
+  // ai: rakip sayısı, n: hücre sayısı, think: rakip düşünme aralığı (sn), neutral: tarafsız başlangıç sayısı aralığı
+  const LEVELS = [
+    { ai: 1, n: 7, think: 3.2, neutral: [6, 12], seed: 11 }, { ai: 1, n: 9, think: 2.8, neutral: [6, 14], seed: 23 }, { ai: 1, n: 10, think: 2.4, neutral: [8, 16], seed: 37 },
+    { ai: 2, n: 11, think: 3.4, neutral: [8, 16], seed: 41 }, { ai: 1, n: 12, think: 2.0, neutral: [10, 18], seed: 59 }, { ai: 2, n: 12, think: 2.4, neutral: [8, 18], seed: 67 },
+    { ai: 2, n: 13, think: 2.1, neutral: [10, 20], seed: 79 }, { ai: 3, n: 13, think: 3.0, neutral: [8, 18], seed: 83 }, { ai: 2, n: 14, think: 1.8, neutral: [10, 22], seed: 97 },
+    { ai: 3, n: 14, think: 2.2, neutral: [10, 22], seed: 101 }, { ai: 3, n: 15, think: 1.9, neutral: [12, 24], seed: 113 }, { ai: 2, n: 15, think: 1.5, neutral: [12, 24], seed: 127 },
+    { ai: 3, n: 16, think: 1.7, neutral: [12, 26], seed: 131 }, { ai: 3, n: 16, think: 1.9, neutral: [14, 28], seed: 163 }, { ai: 3, n: 17, think: 1.3, neutral: [14, 30], seed: 151 },
+  ];
+  function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function buildMap(L) {
+    const rnd = mulberry(L.seed * 7919), cells = [];
+    const place = (x, y, size, owner, count) => cells.push({ x, y, size, r: SIZES[size].r, owner, count, sel: false, pulse: 0, ai: 0 });
+    // Oyuncu altta, rakipler üstte/köşelerde
+    if (L.ai >= 2) place(W / 2, H - 66, "l", 1, 30); else place(W / 2, H - 60, "m", 1, 20);
+    const aiSpots = [[W / 2, 60], [60, 150], [W - 60, 150]];
+    for (let i = 0; i < L.ai; i++) place(aiSpots[i][0], aiSpots[i][1], "m", 2 + i, 20);
+    let guard = 0;
+    while (cells.length < L.n + 1 && guard++ < 2000) {
+      const size = rnd() < 0.2 ? "l" : rnd() < 0.55 ? "m" : "s", r = SIZES[size].r;
+      const x = 20 + r + rnd() * (W - 40 - 2 * r), y = 40 + r + rnd() * (H - 80 - 2 * r);
+      if (cells.some((c) => Math.hypot(c.x - x, c.y - y) < c.r + r + 26)) continue;
+      const [a, b] = L.neutral; place(x, y, size, 0, Math.round(a + rnd() * (b - a) * (size === "l" ? 1.4 : size === "s" ? 0.7 : 1)));
+    }
+    return cells;
+  }
+
+  // ---------- Durum ----------
+  let stars = []; try { stars = JSON.parse(load(STORE_STARS) || "[]"); } catch { stars = []; }
+  let levelIdx = Math.min(LEVELS.length - 1, parseInt(load(STORE_LAST), 10) || 0);
+  let state = "menu", L, cells = [], fleets = [], particles = [], time = 0, textBoost = 1, msg = null, picked = null;
+  function totalStars() { return stars.reduce((a, b) => a + (b || 0), 0); }
+  function unlocked(i) { return i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0; }
+
+  function startLevel(i) {
+    levelIdx = i; save(STORE_LAST, i); L = LEVELS[i];
+    cells = buildMap(L); fleets = []; particles = []; time = 0; drag = null; picked = null;
+    for (const k in aiTimers) delete aiTimers[k];
+    state = "playing"; showScreen(null); $("btnPause").disabled = false; setPauseIcon(false);
+    updateHud(); msg = { text: `Bölüm ${i + 1}: ${L.ai} rakip`, life: 1.8 };
+  }
+
+  // ---------- Gönderme ----------
+  function send(from, to, frac = 0.5) {
+    if (from === to || from.count < 2) return;
+    const n = Math.floor(from.count * frac); if (n < 1) return;
+    from.count -= n;
+    const a = Math.atan2(to.y - from.y, to.x - from.x);
+    fleets.push({ owner: from.owner, n, x: from.x + Math.cos(a) * from.r, y: from.y + Math.sin(a) * from.r, to, seed: Math.random() * 100 });
+    if (from.owner === 1) sfx.send();
+  }
+  function arrive(f) {
+    const c = f.to;
+    if (c.owner === f.owner) c.count += f.n;
+    else {
+      c.count -= f.n;
+      if (c.count < 0) {
+        const prev = c.owner; c.owner = f.owner; c.count = -c.count; c.pulse = 1;
+        burst(c.x, c.y, COLORS[f.owner][1]);
+        if (f.owner === 1) sfx.capture(); else if (prev === 1) sfx.lost();
+      } else { c.pulse = Math.max(c.pulse, 0.4); if (f.owner === 1 || c.owner === 1) sfx.hit(); }
+    }
+  }
+
+  // ---------- Yapay zekâ ----------
+  function aiThink(owner) {
+    const mine = cells.filter((c) => c.owner === owner);
+    if (!mine.length) return;
+    const incoming = (c) => fleets.filter((f) => f.to === c).reduce((s, f) => s + (f.owner === c.owner ? f.n : -f.n), 0);
+    // Tehlikedeki hücreyi takviye et
+    for (const c of mine) {
+      if (c.count + incoming(c) < 0) {
+        const helper = mine.filter((m) => m !== c && m.count > 12).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+        if (helper) { send(helper, c, 0.5); return; }
+      }
+    }
+    // En iyi saldırı
+    let best = null, bs = -Infinity;
+    for (const src of mine) {
+      if (src.count < 10) continue;
+      for (const t of cells) {
+        if (t.owner === owner) continue;
+        const d = Math.hypot(t.x - src.x, t.y - src.y), arriveCount = t.count + (t.owner ? SIZES[t.size].rate * d / SPEED : 0) + incoming(t) * (t.owner ? 1 : 0);
+        const need = Math.max(0, arriveCount) + 2, have = Math.floor(src.count * 0.5);
+        if (have <= need) continue;
+        const score = (SIZES[t.size].rate * 10) - need * 0.6 - d * 0.04 + (t.owner === 1 ? 4 : 0) + (t.owner === 0 ? 2 : 0);
+        if (score > bs) { bs = score; best = [src, t]; }
+      }
+    }
+    if (best) send(best[0], best[1], 0.5);
+    else {
+      // Biriktir; dolmuş hücreden öndeki hücreye aktar
+      const full = mine.find((c) => c.count >= SIZES[c.size].cap * 0.95);
+      if (full && mine.length > 1) { const tgt = mine.filter((c) => c !== full).sort((a, b) => a.count - b.count)[0]; send(full, tgt, 0.5); }
+    }
+  }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  const lastT = {};
+  function tone(freq, dur, { type = "sine", vol = 0.05, delay = 0, slideTo = 0, key = null, gap = 0 } = {}) {
+    if (muted || !audioCtx || fast) return;
+    if (key) { const n = performance.now(); if (lastT[key] && n - lastT[key] < gap) return; lastT[key] = n; }
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    pick: () => tone(600, 0.04, { type: "triangle", vol: 0.03 }),
+    send: () => tone(440, 0.1, { type: "triangle", vol: 0.04, slideTo: 660, key: "send", gap: 60 }),
+    hit: () => tone(220, 0.05, { type: "square", vol: 0.015, key: "hit", gap: 80 }),
+    capture: () => { tone(523, 0.08, { type: "triangle" }); tone(784, 0.12, { type: "triangle", delay: 0.07 }); },
+    lost: () => tone(300, 0.25, { type: "sawtooth", vol: 0.04, slideTo: 120 }),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, { type: "triangle", vol: 0.06, delay: i * 0.1 })),
+    lose: () => { tone(392, 0.3, { type: "triangle", vol: 0.05 }); tone(262, 0.5, { type: "triangle", vol: 0.05, delay: 0.25 }); },
+  };
+  function setMuted(m) { muted = m; save(STORE_MUTED, m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Arayüz ----------
+  function showScreen(n) { for (const k in screens) screens[k].classList.toggle("hidden", k !== n); }
+  function updateHud() { $("hudLevel").textContent = levelIdx + 1; $("hudStars").textContent = totalStars(); }
+  function setPauseIcon(p) { $("icoPause").style.display = p ? "none" : ""; $("icoPlay").style.display = p ? "" : "none"; $("btnPause").setAttribute("aria-label", p ? "Devam et" : "Duraklat"); }
+  function pauseGame() { if (state !== "playing") return; state = "paused"; drag = null; setPauseIcon(true); showScreen("pause"); }
+  function resumeGame() { if (state !== "paused") return; ensureAudio(); state = "playing"; setPauseIcon(false); showScreen(null); }
+  function openLevels() {
+    if (state === "playing") { state = "paused"; setPauseIcon(true); }
+    const box = $("levels"); box.innerHTML = "";
+    LEVELS.forEach((lv, i) => {
+      const b = document.createElement("button"); b.className = "lv" + (i === levelIdx ? " cur" : "");
+      const s = stars[i] || 0; b.disabled = !unlocked(i);
+      b.innerHTML = `${i + 1}<small>${s ? "★".repeat(s) : b.disabled ? "🔒" : "&nbsp;"}</small>`;
+      b.addEventListener("click", () => { ensureAudio(); startLevel(i); });
+      box.appendChild(b);
+    });
+    $("starTotal").textContent = `Toplam ★ ${totalStars()} / ${LEVELS.length * 3}`;
+    showScreen("levels");
+  }
+  function win() {
+    state = "won"; $("btnPause").disabled = true; sfx.win();
+    const par = 40 + L.n * 4 + L.ai * 15, st = time <= par ? 3 : time <= par * 1.7 ? 2 : 1;
+    if (st > (stars[levelIdx] || 0)) { stars[levelIdx] = st; save(STORE_STARS, JSON.stringify(stars)); save(STORE_BEST, totalStars()); }
+    updateHud();
+    $("winTitle").textContent = levelIdx === LEVELS.length - 1 ? "Bütün hücreler senin!" : "Zafer!";
+    $("winStars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < st ? "on" : "off"}">★</span>`).join("");
+    $("winInfo").textContent = `${Math.floor(time)} saniyede kazandın · 3 yıldız için ${par} sn`;
+    $("btnNext").style.display = levelIdx < LEVELS.length - 1 ? "" : "none";
+    setTimeout(() => showScreen("win"), fast ? 0 : 600);
+  }
+  function lose() { state = "lost"; $("btnPause").disabled = true; sfx.lose(); setTimeout(() => showScreen("lose"), fast ? 0 : 600); }
+  $("btnPlay").addEventListener("click", () => { ensureAudio(); startLevel(unlocked(levelIdx) ? levelIdx : 0); });
+  $("btnLevels").addEventListener("click", (e) => { e.currentTarget.blur(); openLevels(); });
+  $("btnLevels2").addEventListener("click", openLevels); $("btnLevels3").addEventListener("click", openLevels);
+  $("btnCloseLevels").addEventListener("click", () => { if (L && state === "paused") resumeGame(); else showScreen(L ? (state === "won" ? "win" : state === "lost" ? "lose" : null) : "menu"); });
+  $("btnNext").addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, levelIdx + 1)));
+  $("btnReplay").addEventListener("click", () => startLevel(levelIdx));
+  $("btnRetry").addEventListener("click", () => startLevel(levelIdx));
+  $("btnRestartP").addEventListener("click", () => startLevel(levelIdx));
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnPause").addEventListener("click", (e) => { state === "playing" ? pauseGame() : resumeGame(); e.currentTarget.blur(); });
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); });
+  window.addEventListener("keydown", (e) => { const code = e.code || e.key; if (code === "KeyM") setMuted(!muted); else if (code === "KeyP" || code === "Escape") { state === "playing" ? pauseGame() : resumeGame(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+
+  // ---------- Girdi ----------
+  function toLogical(cx, cy) { const r = canvas.getBoundingClientRect(); return [(cx - r.left) / r.width * W, (cy - r.top) / r.height * H]; }
+  function cellAt(x, y, extra = 10) { let best = null, bd = Infinity; for (const c of cells) { const d = Math.hypot(c.x - x, c.y - y); if (d < c.r + extra && d < bd) { bd = d; best = c; } } return best; }
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (state !== "playing") return;
+    e.preventDefault(); ensureAudio();
+    const [x, y] = toLogical(e.clientX, e.clientY), c = cellAt(x, y);
+    // Önce seçilmiş hücre(ler) varsa: dokunulan hedef
+    if (picked && picked.length && c && !(c.owner === 1 && picked.includes(c))) {
+      if (c.owner === 1 && !picked.length) { /* yoksay */ }
+      for (const s of picked) send(s, c); picked = null; return;
+    }
+    if (c && c.owner === 1) { drag = { id: e.pointerId, src: [c], x, y, moved: false, start: [x, y] }; sfx.pick(); try { canvas.setPointerCapture(e.pointerId); } catch { /* yoksay */ } }
+    else picked = null;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const [x, y] = toLogical(e.clientX, e.clientY); drag.x = x; drag.y = y;
+    if (Math.hypot(x - drag.start[0], y - drag.start[1]) > 12) drag.moved = true;
+    const c = cellAt(x, y, 0);
+    if (c && c.owner === 1 && !drag.src.includes(c)) { drag.src.push(c); sfx.pick(); }
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const [x, y] = toLogical(e.clientX, e.clientY), c = cellAt(x, y);
+    if (!drag.moved) { picked = drag.src.slice(); drag = null; return; }   // dokun-seç
+    if (c) {
+      const srcs = drag.src.filter((s) => s !== c);
+      for (const s of srcs) send(s, c);
+    }
+    drag = null;
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ---------- Adım ----------
+  const aiTimers = {};
+  function step(dt) {
+    time += dt;
+    for (const c of cells) {
+      if (c.owner) { const S = SIZES[c.size]; if (c.count < S.cap) c.count = Math.min(S.cap, c.count + S.rate * dt); else if (c.count > S.cap) c.count -= Math.min(c.count - S.cap, 2 * dt); }
+      if (c.pulse > 0) c.pulse -= dt * 1.5;
+    }
+    for (const f of fleets) {
+      const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
+      if (d < f.to.r) { f.done = true; arrive(f); continue; }
+      f.x += dx / d * SPEED * dt; f.y += dy / d * SPEED * dt;
+    }
+    fleets = fleets.filter((f) => !f.done);
+    for (let o = 2; o < 2 + L.ai; o++) { aiTimers[o] = (aiTimers[o] || L.think * (0.5 + o * 0.2)) - dt; if (aiTimers[o] <= 0) { aiTimers[o] = L.think * (0.8 + Math.random() * 0.4); aiThink(o); } }
+    if (picked) picked = picked.filter((c) => c.owner === 1);
+    // Bitti mi?
+    const alive = (o) => cells.some((c) => c.owner === o) || fleets.some((f) => f.owner === o);
+    if (!alive(1)) { lose(); return; }
+    let enemies = false; for (let o = 2; o < 2 + L.ai; o++) if (alive(o)) enemies = true;
+    if (!enemies) win();
+  }
+  function burst(x, y, col) { for (let i = 0; i < 14; i++) { const a = Math.random() * TAU, s = 40 + Math.random() * 80; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, col }); } }
+
+  // ---------- Çizim ----------
+  function drawCell(c, t) {
+    const [dark, light] = COLORS[c.owner], r = c.r * (1 + Math.max(0, c.pulse) * 0.15) + (c.owner ? Math.sin(t * 2 + c.x) * 0.8 : 0);
+    const g = ctx.createRadialGradient(c.x - r * 0.3, c.y - r * 0.3, 2, c.x, c.y, r);
+    g.addColorStop(0, light); g.addColorStop(1, dark);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, TAU); ctx.fill();
+    // Kapasite halkası
+    const S = SIZES[c.size];
+    ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, 0, TAU); ctx.stroke();
+    if (c.owner) { ctx.strokeStyle = light; ctx.beginPath(); ctx.arc(c.x, c.y, r + 4, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, c.count / S.cap)); ctx.stroke(); }
+    // Çekirdek
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.arc(c.x + r * 0.25, c.y + r * 0.2, r * 0.3, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = `800 ${Math.round((c.size === "s" ? 13 : 16) * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+    ctx.fillText(Math.floor(c.count), c.x, c.y + 5 * textBoost);
+    ctx.textAlign = "start";
+    const isSel = (drag && drag.src.includes(c)) || (picked && picked.includes(c));
+    if (isSel) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(c.x, c.y, r + 9, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  function draw() {
+    const t = performance.now() / 1000;
+    ctx.fillStyle = "#0b1424"; ctx.fillRect(0, 0, W, H);
+    // Arka plan dokusu
+    ctx.strokeStyle = "rgba(96,165,250,.05)"; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (!L) return;
+    // Sürükleme çizgileri
+    if (drag && drag.moved) {
+      const tgt = cellAt(drag.x, drag.y);
+      for (const s of drag.src) { ctx.strokeStyle = "rgba(253,224,71,.7)"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(tgt && !drag.src.includes(tgt) ? tgt.x : drag.x, tgt && !drag.src.includes(tgt) ? tgt.y : drag.y); ctx.stroke(); }
+      ctx.setLineDash([]);
+      if (tgt && !drag.src.includes(tgt)) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tgt.x, tgt.y, tgt.r + 9, 0, TAU); ctx.stroke(); }
+    }
+    for (const c of cells) drawCell(c, t);
+    // Filolar
+    for (const f of fleets) {
+      const [, light] = COLORS[f.owner], k = Math.min(10, 2 + Math.floor(f.n / 4)), a = Math.atan2(f.to.y - f.y, f.to.x - f.x);
+      ctx.fillStyle = light;
+      for (let i = 0; i < k; i++) { const ph = f.seed + i * 1.7, ox = Math.sin(ph + t * 4) * 5 - Math.cos(a) * i * 3, oy = Math.cos(ph * 1.3 + t * 4) * 5 - Math.sin(a) * i * 3; ctx.beginPath(); ctx.arc(f.x + ox, f.y + oy, 2.6, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(10 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.textAlign = "center"; ctx.fillText(f.n, f.x, f.y - 9); ctx.textAlign = "start";
+    }
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / 0.6); ctx.fillStyle = q.col; ctx.fillRect(q.x - 2, q.y - 2, 4, 4); }
+    ctx.globalAlpha = 1;
+    // Güç çubuğu (toplam birim)
+    const tot = {}; let all = 0;
+    for (const c of cells) if (c.owner) { tot[c.owner] = (tot[c.owner] || 0) + c.count; all += c.count; }
+    for (const f of fleets) { tot[f.owner] = (tot[f.owner] || 0) + f.n; all += f.n; }
+    let x = 0; for (const o of [1, 2, 3, 4]) { if (!tot[o]) continue; const w = W * tot[o] / all; ctx.fillStyle = COLORS[o][0]; ctx.fillRect(x, 0, w, 6); x += w; }
+    if (msg) { ctx.globalAlpha = Math.min(1, msg.life * 2); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(0, H / 2 - 24, W, 40); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = `800 ${Math.round(18 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText(msg.text, W / 2, H / 2 + 3); ctx.textAlign = "start"; ctx.globalAlpha = 1; }
+    if (state === "playing" && time < 6 && levelIdx === 0 && !msg) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(13 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText("Mavi hücreden gri hücreye sürükle", W / 2, H - 112); ctx.textAlign = "start"; }
+  }
+
+  const STEP = 1 / 60; let last = performance.now(), acc = 0, fast = false;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === "playing") { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; if (state !== "playing") { acc = 0; break; } } } else acc = 0;
+    for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; }
+    particles = particles.filter((q) => q.life > 0);
+    if (msg) { msg.life -= dt; if (msg.life <= 0) msg = null; }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.max(0.3, Math.min((vw - 16 - __sideW(hud)) / W, (vh - __sideH(hud, 28)) / H, 1.6));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale), dpr = window.devicePixelRatio || 1;
+    textBoost = Math.max(1, Math.min(1.4, 0.85 / scale));
+    app.style.width = Math.max(cssW, Math.min(vw - 16, 330)) + "px"; stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    stage.style.setProperty("--s", Math.min(1.15, Math.max(0.75, scale)).toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize(); setMuted(muted); updateHud();
+  requestAnimationFrame(loop);
+
+  window.__dbg = { get state() { return state; }, get cells() { return cells; }, get fleets() { return fleets; }, get time() { return time; }, LEVELS, startLevel, send, aiThink, setFast: (v) => { fast = v; }, step: (n) => { for (let i = 0; i < n && state === "playing"; i++) step(STEP); } };
+})();
+</script>
+</body>
+</html>

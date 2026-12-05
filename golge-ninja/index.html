@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1430">
+  <title>Gölge Ninja</title>
+  <meta name="description" content="Her turda rakipleri dövüp kapıdan geç. Vur, zıpla, kaç; 5 turda bir patrona karşı dövüş.">
+  <link rel="canonical" href="https://abarow.com/noadgames/golge-ninja/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Gölge Ninja · Mini Oyunlar">
+  <meta property="og:description" content="Her turda rakipleri dövüp kapıdan geç. Vur, zıpla, kaç; 5 turda bir patrona karşı dövüş.">
+  <meta property="og:url" content="https://abarow.com/noadgames/golge-ninja/">
+  <style>
+    :root {
+      --bg: #140e1f;
+      --panel: rgba(255, 255, 255, 0.07);
+      --panel-hover: rgba(255, 255, 255, 0.14);
+      --text: #f2f2f5;
+      --muted: #b3a9bd;
+      --accent: #e63946;
+      --accent-hover: #f05561;
+      --danger: #ff5a3c;
+      --gold: #ffc542;
+      --s: 1;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, #2a1d3d 0%, var(--bg) 60%);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; min-height: 100dvh;
+      overflow: hidden;
+      user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #app { display: flex; flex-direction: column; gap: 10px; position: relative; }
+    html, body { touch-action: none; overscroll-behavior: none; }
+    .overlay { touch-action: pan-y; }
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 44px; }
+    .stats { display: flex; gap: 14px; font-size: 14px; color: var(--muted); white-space: nowrap; align-items: baseline; }
+    .stats b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
+    .hearts { color: var(--accent); font-size: 16px; letter-spacing: 1px; }
+    .hearts .empty { color: rgba(255,255,255,.18); }
+    .actions { display: flex; gap: 6px; }
+    .icon-btn { width: 38px; height: 38px; display: grid; place-items: center; background: var(--panel); border: 0; border-radius: 10px; color: var(--text); cursor: pointer; text-decoration: none; transition: background .15s; }
+    .icon-btn:hover { background: var(--panel-hover); }
+    .icon-btn:disabled { opacity: .35; cursor: default; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 560px) { .stats .opt { display: none; } .stats { gap: 10px; } }
+    #stage { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+    canvas { display: block; touch-action: none; }
+
+    /* Dokunmatik kontroller */
+    .touch { position: absolute; left: 0; right: 0; bottom: 0; display: none; justify-content: space-between; align-items: flex-end; padding: 8px 10px; pointer-events: none; }
+    .touch.show { display: flex; }
+    .touch .grp { display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+    .tbtn {
+      width: max(46px, calc(58px * var(--s))); aspect-ratio: 1; border-radius: 50%;
+      background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.28);
+      color: #fff; font-size: max(17px, calc(22px * var(--s))); font-weight: 800;
+      display: grid; place-items: center; touch-action: none; cursor: pointer;
+    }
+    .tbtn.big { width: max(54px, calc(68px * var(--s))); background: rgba(230,57,70,.4); }
+    .tbtn.on { background: rgba(255,255,255,.35); }
+    .touch.below { position: static; padding: 8px 2px 0; }
+    .touch.below .tbtn { width: 64px; font-size: 24px; }
+    .touch.below .tbtn.big { width: 78px; }
+
+    .overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: calc(12px * var(--s)); padding: 16px; text-align: center;
+      background: rgba(16, 10, 24, 0.76);
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      font-size: max(12px, calc(15px * var(--s)));
+      overflow: auto;
+      animation: fade .2s ease-out;
+    }
+    .overlay.hidden { display: none; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .title { margin: 0; font-size: max(24px, calc(38px * var(--s))); font-weight: 800; letter-spacing: .02em; }
+    .title .accent { color: var(--accent); }
+    .crash { color: var(--danger); }
+    .help { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--muted); line-height: 1.4; }
+    .help strong { color: var(--text); font-weight: 600; }
+    kbd { display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.12); border-bottom: 2px solid rgba(255,255,255,.2); color: var(--text); font: inherit; font-size: .9em; }
+    .btn { border: 0; border-radius: 999px; padding: .7em 2em; font: inherit; font-weight: 700; font-size: 1.1em; color: #fff; background: var(--accent); cursor: pointer; box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 40%, transparent); transition: background .15s, transform .1s; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(.97); }
+    .btn.secondary { background: transparent; box-shadow: none; border: 1px solid rgba(255,255,255,.25); font-weight: 600; font-size: 1em; }
+    .hint { color: var(--muted); font-size: .85em; margin: 0; }
+    .rotate-hint { display: none; color: var(--gold); font-size: .9em; margin: 0; }
+    @media (orientation: portrait) and (pointer: coarse) { .rotate-hint { display: block; } }
+    .final-score { font-size: max(40px, calc(56px * var(--s))); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .label { color: var(--muted); font-size: .85em; text-transform: uppercase; letter-spacing: .12em; }
+    .badge { background: var(--gold); color: #1a1a1a; font-weight: 800; font-size: .85em; padding: 4px 12px; border-radius: 999px; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+    .badge.hidden { display: none; }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 20px; color: var(--muted); font-size: .9em; }
+    .result-grid b { display: block; color: var(--text); font-size: 1.3em; font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { .overlay, .badge { animation: none; } }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Tur <b id="hudRound">1</b></span>
+      <span>Skor <b id="hudScore">0</b></span>
+      <span class="opt">En iyi <b id="hudBest">0</b></span>
+      <span class="hearts" id="hudLives" aria-label="Can">♥♥♥♥♥</span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      </a>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="overlay" id="menuScreen">
+      <h1 class="title">Gölge <span class="accent">Ninja</span></h1>
+      <ul class="help">
+        <li>Her turda <strong>rakipleri yen</strong>, açılan kapıdan geç. 5 turda bir <strong>patron</strong> çıkar</li>
+        <li><strong>Yürü:</strong> <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> &nbsp; <strong>Zıpla:</strong> <kbd>Boşluk</kbd> / <kbd>↑</kbd> (havada tekrar: çift zıplama)</li>
+        <li><strong>Vur:</strong> <kbd>J</kbd> / <kbd>X</kbd> / fare (art arda 3 vuruş = tekme) &nbsp; <strong>Kaç:</strong> <kbd>K</kbd> / <kbd>Shift</kbd></li>
+        <li>Rakip <strong style="color:#ff5a3c">!</strong> gösterince saldıracak: kaç, zıpla ya da önce sen vur</li>
+        <li><strong>Duraklat:</strong> <kbd>P</kbd> / <kbd>Esc</kbd> &nbsp; <strong>Ses:</strong> <kbd>M</kbd></li>
+      </ul>
+      <p class="rotate-hint">Daha rahat oynamak için telefonu yan çevir ↻</p>
+      <button class="btn" id="btnStart">Başla</button>
+      <p class="hint"><kbd>Enter</kbd> ile de başlayabilirsin</p>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h2 class="title">Duraklatıldı</h2>
+      <div class="row">
+        <button class="btn" id="btnResume">Devam Et</button>
+        <button class="btn secondary" id="btnRestartFromPause">Yeniden Başla</button>
+      </div>
+      <p class="hint"><kbd>P</kbd> / <kbd>Esc</kbd> ile devam et</p>
+    </div>
+
+    <div class="overlay hidden" id="overScreen">
+      <h2 class="title crash">YENİLDİN</h2>
+      <div>
+        <div class="label">Skor</div>
+        <div class="final-score" id="finalScore">0</div>
+      </div>
+      <span class="badge hidden" id="newRecord">YENİ REKOR!</span>
+      <div class="result-grid">
+        <div>En iyi<b id="finalBest">0</b></div>
+        <div>Tur<b id="finalRound">1</b></div>
+        <div>Yenilen rakip<b id="finalKills">0</b></div>
+      </div>
+      <button class="btn" id="btnRestart">Tekrar Oyna</button>
+      <p class="hint"><kbd>Enter</kbd> ile hemen tekrar başla</p>
+    </div>
+  </div>
+
+  <!-- Dokunmatik kontroller: yatayda oyun alanının üstünde, dikeyde altında -->
+  <div class="touch" id="touch" aria-hidden="true">
+    <div class="grp">
+      <button class="tbtn" data-hold="left">◀</button>
+      <button class="tbtn" data-hold="right">▶</button>
+    </div>
+    <div class="grp">
+      <button class="tbtn" data-press="dash">»</button>
+      <button class="tbtn" data-press="jump" data-hold="jump">▲</button>
+      <button class="tbtn big" data-press="attack">✊</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Sabitler ----------
+  const W = 640, H = 352, FLOOR_Y = 288;
+  const G = 1900, JUMP_V = 600, DJUMP_V = 520, MAX_FALL = 1100;
+  const RUN = 210, ACC = 2600, FRIC = 3000;
+  const PW = 18, PH = 28;
+  const COYOTE = 0.09, BUFFER = 0.13, CUT = 0.5;
+  const STEP = 1 / 120;
+  const MAX_HEARTS = 5;
+  const GATE_X = W - 30;
+  const STORE_BEST = "ninja.best", STORE_MUTED = "ninja.muted";
+
+  // Oyuncu saldırıları: süre, etkin pencere, hasar, geri itme, vuruş kutusu
+  const ATK = {
+    1: { dur: 0.24, a0: 0.05, a1: 0.13, dmg: 1, kb: 130, box: { dy: 6, w: 26, h: 14 } },
+    2: { dur: 0.24, a0: 0.05, a1: 0.13, dmg: 1, kb: 130, box: { dy: 6, w: 26, h: 14 } },
+    3: { dur: 0.36, a0: 0.09, a1: 0.2, dmg: 2, kb: 300, box: { dy: 12, w: 32, h: 16 }, kick: true },
+    air: { dur: 0.38, a0: 0.04, a1: 0.3, dmg: 2, kb: 220, box: { dy: 12, w: 30, h: 20 }, kick: true },
+  };
+
+  // Rakip türleri
+  const ENEMY = {
+    thug: { name: "Haydut", w: 20, h: 34, hp: 3, speed: 95, reach: 40, windup: 0.45, lunge: 140, recover: 0.55, body: "#5a4a3a", band: "#d4a017", mask: "#e0b48a" },
+    thrower: { name: "Atıcı", w: 18, h: 30, hp: 2, speed: 85, body: "#2f5d3a", band: "#9be15d", mask: "#e8c9a6" },
+    shield: { name: "Kalkanlı", w: 22, h: 34, hp: 4, speed: 70, reach: 42, windup: 0.55, lunge: 170, recover: 0.8, body: "#2b3f63", band: "#7fb3ff", mask: "#e8c9a6" },
+    boss: { name: "Usta", w: 28, h: 48, hp: 12, speed: 80, body: "#4a1020", band: "#ffcc33", mask: "#f1d6c0" },
+  };
+
+  const HINTS = {
+    1: { key: "Vur: J / X · Zıpla: Boşluk · Kaç: K / Shift", touch: "✊ vur · ▲ zıpla · » kaç" },
+    2: { key: "Art arda 3 kez vur: son vuruş güçlü bir tekme", touch: "✊ butonuna art arda 3 kez bas: tekme" },
+    3: { key: "Atıcının shurikenini vurarak yok et ya da üstünden atla", touch: "Shurikeni vurarak yok et ya da üstünden atla" },
+    4: { key: "Kalkanlıya arkadan vur ya da saldırısından sonra yakala", touch: "Kalkanlıya arkadan vur ya da saldırısından sonra yakala" },
+    5: { key: "Patron! Saldırılarından sonra açık verir", touch: "Patron! Saldırılarından sonra açık verir" },
+  };
+
+  // ---------- DOM ----------
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const touchUI = $("touch");
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), over: $("overScreen") };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let isTouch = window.matchMedia("(pointer: coarse)").matches;
+
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const approach = (v, t, d) => (v < t ? Math.min(t, v + d) : Math.max(t, v - d));
+  const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  // ---------- Durum ----------
+  let state = "menu";
+  let best = parseInt(load(STORE_BEST), 10) || 0;
+  let round = 1, score = 0, kills = 0, hearts = MAX_HEARTS, roundHurt = false, roundTime = 0, cleared = false;
+  let player, enemies = [], shots = [], particles = [], popups = [], platforms = [], gate = { open: false, t: 0 };
+  let hitstop = 0, trans = null, toast = null, shake = 0, flash = 0, overReady = false, overTimer = null, deathT = 0, clock = 0;
+  let textBoost = 1;
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1";
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, { type = "square", vol = 0.04, delay = 0, slideTo = 0 } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.2, delay = 0) {
+    if (muted || !audioCtx) return;
+    const len = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+    g.gain.value = vol; src.buffer = buf; src.connect(g).connect(audioCtx.destination); src.start(audioCtx.currentTime + delay);
+  }
+  const sfx = {
+    swing: () => noise(0.06, 0.06),
+    hit: (heavy) => { noise(heavy ? 0.12 : 0.07, heavy ? 0.28 : 0.18); tone(heavy ? 120 : 180, 0.1, { type: "square", vol: 0.06, slideTo: 60 }); },
+    block: () => { tone(1400, 0.08, { type: "triangle", vol: 0.06 }); tone(900, 0.1, { type: "triangle", vol: 0.04, delay: 0.03 }); },
+    parry: () => tone(1800, 0.08, { type: "sine", vol: 0.06 }),
+    ko: () => tone(500, 0.35, { type: "triangle", vol: 0.07, slideTo: 120 }),
+    hurt: () => { noise(0.15, 0.2); tone(260, 0.25, { type: "sawtooth", vol: 0.06, slideTo: 90 }); },
+    jump: () => tone(380, 0.1, { type: "square", vol: 0.03, slideTo: 700 }),
+    double: () => tone(600, 0.12, { type: "triangle", vol: 0.05, slideTo: 1100 }),
+    dash: () => noise(0.12, 0.1),
+    whoosh: () => noise(0.08, 0.08),
+    gate: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, { type: "triangle", vol: 0.05, delay: i * 0.08 })),
+    boss: () => { tone(110, 0.5, { type: "sawtooth", vol: 0.06 }); tone(98, 0.6, { type: "sawtooth", vol: 0.06, delay: 0.4 }); },
+    slam: () => { noise(0.3, 0.3); tone(80, 0.3, { type: "sine", vol: 0.12, slideTo: 40 }); },
+    over: () => { tone(392, 0.2, { type: "sawtooth", vol: 0.05 }); tone(330, 0.2, { type: "sawtooth", vol: 0.05, delay: 0.18 }); tone(262, 0.45, { type: "sawtooth", vol: 0.05, delay: 0.36 }); },
+    start: () => { tone(440, 0.08); tone(660, 0.12, { delay: 0.08 }); },
+  };
+  function setMuted(m) {
+    muted = m; save(STORE_MUTED, m ? "1" : "0");
+    $("icoSound").style.display = m ? "none" : "";
+    $("icoMuted").style.display = m ? "" : "none";
+    $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat");
+  }
+
+  // ---------- Arayüz ----------
+  function showScreen(name) { for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  function updateHud() {
+    $("hudRound").textContent = round;
+    $("hudScore").textContent = score;
+    $("hudBest").textContent = Math.max(best, score);
+    let h = "";
+    for (let i = 0; i < MAX_HEARTS; i++) h += i < hearts ? "♥" : '<span class="empty">♥</span>';
+    $("hudLives").innerHTML = h;
+    $("hudLives").setAttribute("aria-label", `Can: ${hearts}`);
+  }
+  function setPauseIcon(p) {
+    $("icoPause").style.display = p ? "none" : "";
+    $("icoPlay").style.display = p ? "" : "none";
+    $("btnPause").setAttribute("aria-label", p ? "Devam et" : "Duraklat");
+  }
+  function updateTouchUI() {
+    const show = isTouch && state === "playing";
+    if (show !== touchUI.classList.contains("show")) { touchUI.classList.toggle("show", show); resize(); }
+  }
+  function showToast(text, color = "#ffc542") { toast = { text, color, t: 1.4, max: 1.4 }; }
+  function popup(x, y, text, color = "#ffc542") { popups.push({ x, y, text, color, t: 0.8 }); }
+  function burst(x, y, color, count, power, gravity = 0) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, s = Math.random() * power;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.25, 0.6), max: 0.6, color, size: rand(2, 4), g: gravity });
+    }
+  }
+
+  // ---------- Tur kurulumu ----------
+  function newPlayer() {
+    return { x: 40, y: FLOOR_Y - PH, vx: 0, vy: 0, face: 1, onGround: true, canDouble: true, cut: true, coyote: COYOTE, buffer: 0,
+      atk: null, atkQueued: false, combo: 0, comboT: 0, dashT: 0, dashCd: 0, inv: 0, hurtT: 0, runPhase: 0, spin: 0, dead: false };
+  }
+
+  function makeEnemy(type, x, n, delay) {
+    const d = ENEMY[type], lvl = Math.floor((n - 1) / 6), sm = Math.min(1.35, 1 + n * 0.02);
+    let hp = d.hp + lvl;
+    if (type === "boss") hp = 12 + 5 * (Math.floor(n / 5) - 1);
+    return { type, ...d, hp, maxHp: hp, speed: d.speed * (type === "thrower" ? 1 : sm),
+      x, y: FLOOR_Y - d.h, vx: 0, vy: 0, face: -1, onGround: true,
+      state: "idle", t: 0.4, spawnT: delay, spawned: false, flash: 0, turnT: 0, cd: rand(1, 1.8), rot: 0, hitDone: false, pending: [] };
+  }
+
+  function roundTypes(n) {
+    const count = Math.min(4, 1 + Math.floor(n / 2));
+    const out = [];
+    if (n === 3) out.push("thrower");
+    if (n === 4) out.push("shield");
+    const pool = ["thug"];
+    if (n >= 3) pool.push("thrower");
+    if (n >= 4) pool.push("shield");
+    while (out.length < count) {
+      const t = pick(pool);
+      if (t === "thrower" && out.filter((x) => x === "thrower").length >= 2) continue; // en fazla 2 atıcı
+      out.push(t);
+    }
+    return out;
+  }
+
+  function genPlatforms(n) {
+    if (n % 5 === 0) return [{ x: 120, y: FLOOR_Y - 84, w: 120 }, { x: 390, y: FLOOR_Y - 84, w: 120 }];
+    const list = [{ x: rand(110, 240), y: FLOOR_Y - 76, w: rand(100, 150) }];
+    if (n > 1 && Math.random() < 0.7) list.push({ x: rand(330, 450), y: FLOOR_Y - rand(80, 130), w: rand(90, 130) });
+    return list;
+  }
+
+  function buildRound(n) {
+    round = n; roundHurt = false; roundTime = 0; cleared = false;
+    gate = { open: false, t: 0 };
+    shots = []; enemies = []; popups = [];
+    platforms = genPlatforms(n);
+    player = newPlayer();
+    if (n % 5 === 0) {
+      enemies.push(makeEnemy("boss", W - 150, n, 0.9));
+      showToast("PATRON: USTA!", "#ff5a3c"); sfx.boss();
+    } else {
+      roundTypes(n).forEach((t, i) => enemies.push(makeEnemy(t, W - 110 - i * 75, n, 0.5 + i * 0.45)));
+      showToast(`TUR ${n}`);
+    }
+    updateHud();
+  }
+
+  function roundClear() {
+    cleared = true; gate.open = true;
+    if (!roundHurt) { score += 400; showToast("KUSURSUZ! +400", "#ffc542"); }
+    else { score += 200; showToast("TUR GEÇİLDİ +200", "#9be15d"); }
+    if (hearts < MAX_HEARTS) { hearts++; popup(player.x + PW / 2, player.y - 16, "+1 ♥", "#e63946"); }
+    sfx.gate(); updateHud();
+  }
+
+  function nextRound() { if (!trans) trans = { t: 0, phase: "out" }; }
+
+  // ---------- Durum geçişleri ----------
+  function startGame() {
+    ensureAudio(); clearTimeout(overTimer);
+    score = 0; kills = 0; hearts = MAX_HEARTS; particles = []; toast = null; shake = 0; flash = 0; hitstop = 0; trans = null;
+    clearInput();
+    buildRound(1);
+    state = "playing"; overReady = false;
+    showScreen(null); $("btnPause").disabled = false; setPauseIcon(false); updateTouchUI();
+    sfx.start();
+    if (document.activeElement) document.activeElement.blur();
+  }
+  function pauseGame() {
+    if (state !== "playing") return;
+    state = "paused"; clearInput(); setPauseIcon(true); showScreen("pause"); updateTouchUI();
+  }
+  function resumeGame() {
+    if (state !== "paused") return;
+    ensureAudio(); state = "playing"; setPauseIcon(false); showScreen(null); updateTouchUI();
+    if (document.activeElement) document.activeElement.blur();
+  }
+  function gameOver() {
+    state = "over"; updateTouchUI();
+    sfx.over();
+    $("btnPause").disabled = true;
+    const isRecord = score > best;
+    if (isRecord) { best = score; save(STORE_BEST, best); }
+    $("finalScore").textContent = score;
+    $("finalBest").textContent = best;
+    $("finalRound").textContent = round;
+    $("finalKills").textContent = kills;
+    $("newRecord").classList.toggle("hidden", !(isRecord && score > 0));
+    updateHud();
+    overTimer = setTimeout(() => { showScreen("over"); overReady = true; }, 600);
+  }
+
+  // ---------- Girdi ----------
+  const keys = new Set();
+  const touchHeld = new Set();
+  const press = { jump: false, attack: false, dash: false };
+  const LEFT = ["ArrowLeft", "KeyA"], RIGHT = ["ArrowRight", "KeyD"], JUMP = ["Space", "ArrowUp", "KeyW"];
+  const ATTACK = ["KeyJ", "KeyX"], DASH = ["KeyK", "ShiftLeft", "ShiftRight", "KeyC"];
+  const isLeft = () => LEFT.some((k) => keys.has(k)) || touchHeld.has("left");
+  const isRight = () => RIGHT.some((k) => keys.has(k)) || touchHeld.has("right");
+  const jumpHeld = () => JUMP.some((k) => keys.has(k)) || touchHeld.has("jump");
+  function clearInput() { keys.clear(); touchHeld.clear(); press.jump = press.attack = press.dash = false; touchUI.querySelectorAll(".tbtn").forEach((b) => b.classList.remove("on")); }
+
+  window.addEventListener("keydown", (e) => {
+    const code = e.code || e.key;
+    const isEnter = code === "Enter" || code === "NumpadEnter";
+    if ((isEnter || code === "Space") && e.target instanceof HTMLButtonElement) return;
+    const game = [...LEFT, ...RIGHT, ...JUMP, ...ATTACK, ...DASH];
+    if (state === "playing" && game.includes(code)) {
+      e.preventDefault();
+      keys.add(code);
+      if (!e.repeat) {
+        if (JUMP.includes(code)) press.jump = true;
+        if (ATTACK.includes(code)) press.attack = true;
+        if (DASH.includes(code)) press.dash = true;
+      }
+      return;
+    }
+    if (code === "KeyP" || code === "Escape") { state === "playing" ? pauseGame() : resumeGame(); return; }
+    if (code === "KeyM") { setMuted(!muted); return; }
+    if (code === "KeyR" && (state === "paused" || (state === "over" && overReady))) { startGame(); return; }
+    if (isEnter || code === "Space") {
+      e.preventDefault();
+      if (state === "menu" || (state === "over" && overReady)) startGame();
+      else if (state === "paused") resumeGame();
+    }
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code || e.key));
+
+  // Fare ile vuruş (masaüstü)
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") { if (!isTouch) { isTouch = true; updateTouchUI(); resize(); } return; }
+    if (state !== "playing") return;
+    e.preventDefault(); press.attack = true;
+  });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // Dokunmatik butonlar
+  touchUI.querySelectorAll(".tbtn").forEach((b) => {
+    const hold = b.dataset.hold, pr = b.dataset.press;
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); ensureAudio();
+      try { b.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+      b.classList.add("on");
+      if (hold) touchHeld.add(hold);
+      if (pr && state === "playing") press[pr] = true;
+    });
+    const up = () => { b.classList.remove("on"); if (hold) touchHeld.delete(hold); };
+    b.addEventListener("pointerup", up);
+    b.addEventListener("pointercancel", up);
+    b.addEventListener("lostpointercapture", up);
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  window.addEventListener("blur", () => { clearInput(); pauseGame(); });
+
+  $("btnStart").addEventListener("click", startGame);
+  $("btnRestart").addEventListener("click", startGame);
+  $("btnRestartFromPause").addEventListener("click", startGame);
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnPause").addEventListener("click", (e) => { state === "playing" ? pauseGame() : resumeGame(); e.currentTarget.blur(); });
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); });
+
+  // ---------- Oyuncu ----------
+  const playerBox = () => ({ x: player.x + 2, y: player.y + 3, w: PW - 4, h: PH - 4 });
+  function atkBox(p) {
+    const b = ATK[p.atk.kind].box;
+    return { x: p.face > 0 ? p.x + PW - 2 : p.x - b.w + 2, y: p.y + b.dy, w: b.w, h: b.h };
+  }
+  function startAttack(kind) {
+    const p = player;
+    p.atk = { kind, t: 0, hit: new Set() }; p.atkQueued = false;
+    if (kind !== "air" && p.onGround) p.vx = p.face * 90;
+    sfx.swing();
+  }
+  function doJump() {
+    const p = player;
+    p.vy = -JUMP_V; p.onGround = false; p.coyote = 0; p.cut = false; p.canDouble = true;
+    burst(p.x + PW / 2, p.y + PH, "rgba(255,255,255,0.5)", 5, 60);
+    sfx.jump();
+  }
+  function doDouble() {
+    const p = player;
+    p.vy = -DJUMP_V; p.canDouble = false; p.cut = false; p.spin = 1;
+    burst(p.x + PW / 2, p.y + PH, "rgba(230,57,70,0.7)", 10, 90);
+    sfx.double();
+  }
+  function landPlayer(y) {
+    const p = player;
+    p.y = y - PH; p.vy = 0; p.onGround = true; p.canDouble = true; p.spin = 0;
+    if (p.atk && p.atk.kind === "air") p.atk = null;
+  }
+
+  function hurtPlayer(srcX) {
+    const p = player;
+    if (p.inv > 0 || p.dashT > 0 || p.dead) return;
+    hearts--; roundHurt = true;
+    p.inv = 1.1; p.hurtT = 0.3; p.atk = null;
+    p.vx = (p.x + PW / 2 >= srcX ? 1 : -1) * 240; p.vy = -320; p.onGround = false;
+    shake = reducedMotion ? 0 : 0.3; flash = 0.6; hitstop = 0.06;
+    burst(p.x + PW / 2, p.y + PH / 2, "#e63946", 12, 180);
+    sfx.hurt();
+    if (navigator.vibrate) navigator.vibrate(100);
+    updateHud();
+    if (hearts <= 0) {
+      p.dead = true; deathT = 1.0;
+      burst(p.x + PW / 2, p.y + PH / 2, "#15151c", 26, 240, 600);
+    }
+  }
+
+  function hurtEnemy(e, dmg, kb, heavy) {
+    const ex = e.x + e.w / 2, ey = e.y + e.h * 0.4;
+    e.hp -= dmg; e.flash = 0.12;
+    hitstop = heavy ? 0.08 : 0.045;
+    burst(ex, ey, heavy ? "#ffd166" : "#ffffff", heavy ? 14 : 8, heavy ? 220 : 150);
+    sfx.hit(heavy);
+    if (e.hp <= 0) {
+      e.state = "dead"; e.t = 0.8; e.vx = kb * 1.2; e.vy = -380; e.onGround = false;
+      kills++;
+      const pts = e.type === "boss" ? 1000 : 100;
+      score += pts; popup(ex, e.y - 10, `+${pts}`);
+      sfx.ko(); updateHud();
+      if (e.type === "boss") { shake = reducedMotion ? 0 : 0.5; burst(ex, ey, "#ffcc33", 40, 300); }
+      return;
+    }
+    if (e.type === "boss") { e.vx += kb * 0.25; return; }   // patron sendelemez
+    e.state = "stun"; e.t = heavy ? 0.45 : 0.28; e.vx = kb; e.pending = [];
+  }
+
+  function applyPlayerHits() {
+    const p = player, d = ATK[p.atk.kind], hb = atkBox(p);
+    for (const e of enemies) {
+      if (e.state === "dead" || e.spawnT > 0 || p.atk.hit.has(e)) continue;
+      if (!overlap(hb, e)) continue;
+      p.atk.hit.add(e);
+      const fromFront = Math.sign(p.x + PW / 2 - (e.x + e.w / 2)) === e.face;
+      if (e.type === "shield" && fromFront && ["approach", "windup", "idle"].includes(e.state)) {
+        // Kalkan önden gelen vuruşu engeller
+        burst(e.x + e.w / 2 + e.face * 12, e.y + 14, "#cfe3ff", 8, 120);
+        p.vx = -p.face * 220; hitstop = 0.03;
+        popup(e.x + e.w / 2, e.y - 8, "blok!", "#7fb3ff");
+        sfx.block();
+        continue;
+      }
+      hurtEnemy(e, d.dmg, d.kb * p.face, !!d.kick);
+      if (p.atk.kind === "air") { p.vy = -260; p.canDouble = true; }   // havada tekme: sekme
+    }
+    for (const s of shots) {
+      if (s.type === "shuriken" && !s.dead && overlap(hb, { x: s.x - 7, y: s.y - 7, w: 14, h: 14 })) {
+        s.dead = true; score += 10; updateHud();
+        burst(s.x, s.y, "#cfd2dc", 8, 140); sfx.parry();
+        popup(s.x, s.y - 10, "+10", "#cfd2dc");
+      }
+    }
+  }
+
+  function updatePlayer(dt) {
+    const p = player;
+    if (p.dead) { deathT -= dt; if (deathT <= 0) gameOver(); return; }
+    p.inv = Math.max(0, p.inv - dt);
+    p.dashCd = Math.max(0, p.dashCd - dt);
+    p.comboT = Math.max(0, p.comboT - dt);
+    const dir = (isRight() ? 1 : 0) - (isLeft() ? 1 : 0);
+    const control = p.hurtT <= 0;
+    if (p.hurtT > 0) p.hurtT -= dt;
+
+    if (press.dash) {
+      press.dash = false;
+      if (control && p.dashCd <= 0) {
+        if (dir) p.face = dir;
+        p.dashT = 0.18; p.dashCd = 0.6; p.inv = Math.max(p.inv, 0.22); p.atk = null;
+        sfx.dash();
+      }
+    }
+    if (press.attack) {
+      press.attack = false;
+      if (control && p.dashT <= 0) {
+        if (!p.atk) {
+          if (!p.onGround) startAttack("air");
+          else startAttack(p.comboT > 0 && p.combo < 3 ? p.combo + 1 : 1);
+        } else if (p.atk.kind !== "air" && p.atk.kind < 3) p.atkQueued = true;
+      }
+    }
+    if (press.jump) {
+      press.jump = false;
+      if (control) {
+        if (p.onGround || p.coyote > 0) doJump();
+        else if (p.canDouble) doDouble();
+        else p.buffer = BUFFER;
+      }
+    }
+    if (!jumpHeld() && p.vy < 0 && !p.cut) { p.vy *= CUT; p.cut = true; }
+
+    if (p.dashT > 0) {
+      p.dashT -= dt; p.vx = p.face * 560; p.vy = 0;
+      if (Math.random() < 0.7) particles.push({ x: p.x + PW / 2, y: p.y + rand(4, PH - 4), vx: 0, vy: 0, life: 0.2, max: 0.2, color: "rgba(230,57,70,0.5)", size: 4, g: 0 });
+    } else if (control) {
+      const rooted = p.atk && p.onGround;
+      const target = rooted ? 0 : dir * RUN;
+      p.vx = approach(p.vx, target, (dir && !rooted ? ACC : FRIC) * dt);
+      if (dir && !p.atk) p.face = dir;
+    } else {
+      p.vx = approach(p.vx, 0, 600 * dt);
+    }
+
+    if (p.dashT <= 0) p.vy = Math.min(p.vy + G * dt, MAX_FALL);
+    p.x += p.vx * dt;
+    p.x = clamp(p.x, 0, gate.open ? W + 60 : GATE_X - PW);
+
+    const prevBottom = p.y + PH;
+    p.y += p.vy * dt;
+    p.onGround = false;
+    if (p.vy >= 0) {
+      if (p.y + PH >= FLOOR_Y) landPlayer(FLOOR_Y);
+      else for (const pl of platforms) {
+        if (prevBottom <= pl.y + 0.5 && p.y + PH >= pl.y && p.x + PW > pl.x && p.x < pl.x + pl.w) { landPlayer(pl.y); break; }
+      }
+    }
+    if (p.y < -40) { p.y = -40; p.vy = Math.max(0, p.vy); }
+
+    if (p.onGround) {
+      p.coyote = COYOTE;
+      if (Math.abs(p.vx) > 20) p.runPhase += dt * 18;
+      if (p.buffer > 0) { p.buffer = 0; doJump(); }
+    } else p.coyote -= dt;
+    if (p.buffer > 0) p.buffer -= dt;
+    if (p.spin > 0) p.spin = Math.max(0, p.spin - dt / 0.35);
+
+    if (p.atk) {
+      const d = ATK[p.atk.kind];
+      p.atk.t += dt;
+      if (p.atk.t >= d.a0 && p.atk.t <= d.a1) applyPlayerHits();
+      if (p.atk && p.atk.t >= d.dur) {
+        const k = p.atk.kind;
+        p.atk = null;
+        if (k !== "air") {
+          p.combo = k; p.comboT = 0.35;
+          if (p.atkQueued && k < 3) startAttack(k + 1);
+        }
+      }
+    }
+
+    if (gate.open && p.x > W + 4) nextRound();
+  }
+
+  // ---------- Rakipler ----------
+  function enemyAtkBox(e) {
+    const reach = e.type === "shield" ? 26 : 24;
+    return { x: e.face > 0 ? e.x + e.w - 4 : e.x - reach + 4, y: e.y + e.h * 0.25, w: reach, h: e.h * 0.4 };
+  }
+  function throwShuriken(e, y) {
+    shots.push({ type: "shuriken", x: e.x + e.w / 2 + e.face * 12, y, vx: e.face * (e.type === "boss" ? 290 : 250), rot: 0 });
+    sfx.whoosh();
+  }
+
+  function aiMelee(e, dt, dx, adx) {
+    switch (e.state) {
+      case "idle":
+        e.vx = approach(e.vx, 0, 900 * dt);
+        if (e.t <= 0) e.state = "approach";
+        break;
+      case "approach": {
+        const want = dx >= 0 ? 1 : -1;
+        if (want !== e.face) {
+          // Kalkanlı yavaş döner: arkasına geçen oyuncuya fırsat
+          e.turnT += dt; e.vx = approach(e.vx, 0, 900 * dt);
+          if (e.type !== "shield" || e.turnT > 0.4) { e.face = want; e.turnT = 0; }
+          break;
+        }
+        e.turnT = 0;
+        if (adx > e.reach) e.vx = e.face * e.speed;
+        else { e.state = "windup"; e.t = e.windup; e.vx = 0; }
+        break;
+      }
+      case "windup":
+        e.vx = approach(e.vx, 0, 900 * dt);
+        if (e.t <= 0) { e.state = "strike"; e.t = 0.16; e.vx = e.face * e.lunge; e.hitDone = false; sfx.whoosh(); }
+        break;
+      case "strike":
+        if (!e.hitDone && !player.dead && overlap(enemyAtkBox(e), playerBox())) { e.hitDone = true; hurtPlayer(e.x + e.w / 2); }
+        if (e.t <= 0) { e.state = "recover"; e.t = e.recover; }
+        break;
+      case "recover":
+        e.vx = approach(e.vx, 0, 900 * dt);
+        if (e.t <= 0) { e.state = "idle"; e.t = rand(0.1, 0.45); }
+        break;
+    }
+  }
+
+  function aiThrower(e, dt, dx, adx) {
+    switch (e.state) {
+      case "idle":
+      case "approach": {
+        e.face = dx >= 0 ? 1 : -1;
+        let want = 0;
+        if (adx < 170) want = -e.face; else if (adx > 330) want = e.face;
+        const nx = e.x + want * 20;
+        if (nx < 6 || nx > GATE_X - e.w - 6) want = 0;           // köşeye sıkıştı
+        e.vx = want * e.speed;
+        e.cd -= dt;
+        if (e.cd <= 0) { e.state = "windup"; e.t = 0.5; e.vx = 0; }
+        break;
+      }
+      case "windup":
+        if (e.t <= 0) { throwShuriken(e, e.y + 14); e.state = "recover"; e.t = 0.35; e.cd = rand(1.5, 2.3); }
+        break;
+      case "recover":
+        e.vx = approach(e.vx, 0, 900 * dt);
+        if (e.t <= 0) e.state = "approach";
+        break;
+    }
+  }
+
+  function aiBoss(e, dt, dx, adx) {
+    const pcx = player.x + PW / 2, ecx = e.x + e.w / 2;
+    // Bekleyen ikinci shuriken
+    for (let i = e.pending.length - 1; i >= 0; i--) {
+      e.pending[i].t -= dt;
+      if (e.pending[i].t <= 0) { throwShuriken(e, e.pending[i].y); e.pending.splice(i, 1); }
+    }
+    switch (e.state) {
+      case "idle":
+      case "approach":
+        e.face = dx >= 0 ? 1 : -1;
+        e.vx = adx > 200 ? e.face * e.speed : approach(e.vx, 0, 600 * dt);
+        if (e.t <= 0) {
+          const opts = adx < 150 ? ["slamWind", "slamWind", "dashWind"] : ["dashWind", "slamWind", "throwWind"];
+          e.state = pick(opts); e.vx = 0;
+          e.t = e.state === "dashWind" ? 0.6 : e.state === "slamWind" ? 0.4 : 0.5;
+        }
+        break;
+      case "dashWind":
+        e.face = dx >= 0 ? 1 : -1;
+        if (e.t <= 0) { e.state = "dash"; e.t = 1.0; e.hitDone = false; sfx.dash(); }
+        break;
+      case "dash":
+        e.vx = e.face * 430;
+        if (!e.hitDone && overlap(e, playerBox())) { e.hitDone = true; hurtPlayer(ecx); }
+        if (e.t <= 0 || e.x <= 2 || e.x >= GATE_X - e.w - 2) { e.state = "recover"; e.t = 1.0; e.vx = 0; shake = reducedMotion ? 0 : 0.15; }
+        break;
+      case "slamWind":
+        if (e.t <= 0) {
+          e.state = "jump"; e.vy = -720; e.onGround = false; e.hitDone = false;
+          e.vx = clamp((pcx - ecx) / 0.76, -360, 360);
+        }
+        break;
+      case "jump":
+        if (!e.hitDone && overlap(e, playerBox())) { e.hitDone = true; hurtPlayer(ecx); }
+        if (e.onGround && e.vy === 0) {
+          e.vx = 0;
+          // İniş: iki yana yer dalgası (üstünden zıpla)
+          shots.push({ type: "wave", x: ecx - 16, dir: -1 }, { type: "wave", x: ecx + 16, dir: 1 });
+          shake = reducedMotion ? 0 : 0.3; sfx.slam();
+          burst(ecx, FLOOR_Y, "#ffb347", 18, 200);
+          e.state = "recover"; e.t = 0.9;
+        }
+        break;
+      case "throwWind":
+        e.face = dx >= 0 ? 1 : -1;
+        if (e.t <= 0) {
+          // Önce alçak (zıpla), sonra yüksek (yerde kal)
+          throwShuriken(e, FLOOR_Y - 14);
+          e.pending.push({ t: 0.5, y: FLOOR_Y - 48 });
+          if (e.hp < e.maxHp / 2) e.pending.push({ t: 1.0, y: FLOOR_Y - 14 });
+          e.state = "recover"; e.t = 1.2;
+        }
+        break;
+      case "recover":
+        e.vx = approach(e.vx, 0, 900 * dt);
+        if (e.t <= 0) { e.state = "approach"; e.t = rand(0.5, 1.1); }
+        break;
+    }
+  }
+
+  function updateEnemies(dt) {
+    const pcx = player.x + PW / 2;
+    for (const e of enemies) {
+      if (e.spawnT > 0) { e.spawnT -= dt; continue; }
+      if (!e.spawned) { e.spawned = true; burst(e.x + e.w / 2, e.y + e.h / 2, "rgba(200,190,220,0.6)", 16, 120); }
+      e.flash = Math.max(0, e.flash - dt);
+      e.t -= dt;
+      if (e.state === "dead") {
+        e.vy += G * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.rot += dt * 9 * (e.vx >= 0 ? 1 : -1);
+        if (e.t <= 0) e.remove = true;
+        continue;
+      }
+      const dx = pcx - (e.x + e.w / 2), adx = Math.abs(dx);
+      if (e.state === "stun") {
+        e.vx = approach(e.vx, 0, 900 * dt);
+        if (e.t <= 0) { e.state = "recover"; e.t = 0.25; }
+      } else if (player.dead) {
+        e.vx = approach(e.vx, 0, 900 * dt);
+      } else if (e.type === "thrower") aiThrower(e, dt, dx, adx);
+      else if (e.type === "boss") aiBoss(e, dt, dx, adx);
+      else aiMelee(e, dt, dx, adx);
+
+      e.vy = Math.min(e.vy + G * dt, MAX_FALL);
+      e.x = clamp(e.x + e.vx * dt, 0, GATE_X - e.w);
+      e.y += e.vy * dt;
+      if (e.y + e.h >= FLOOR_Y) { e.y = FLOOR_Y - e.h; e.vy = 0; e.onGround = true; } else e.onGround = false;
+    }
+    // Rakipler üst üste binmesin
+    const live = enemies.filter((e) => e.state !== "dead" && e.spawnT <= 0);
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], b = live[j], d = (b.x + b.w / 2) - (a.x + a.w / 2), min = (a.w + b.w) / 2 + 4;
+      if (Math.abs(d) < min) { const push = (min - Math.abs(d)) / 2 * (d >= 0 ? 1 : -1); a.x -= push; b.x += push; }
+    }
+    enemies = enemies.filter((e) => !e.remove);
+    if (!cleared && enemies.every((e) => e.state === "dead")) roundClear();
+  }
+
+  function updateShots(dt) {
+    const pb = playerBox();
+    for (const s of shots) {
+      if (s.dead) continue;
+      if (s.type === "shuriken") {
+        s.x += s.vx * dt; s.rot += dt * 18;
+        if (!player.dead && overlap(pb, { x: s.x - 5, y: s.y - 5, w: 10, h: 10 })) { s.dead = true; hurtPlayer(s.x); }
+        if (s.x < -20 || s.x > W + 20) s.dead = true;
+      } else if (s.type === "wave") {
+        s.x += s.dir * 300 * dt;
+        if (!player.dead && overlap(pb, { x: s.x - 10, y: FLOOR_Y - 18, w: 20, h: 18 })) { s.dead = true; hurtPlayer(s.x); }
+        if (s.x < -20 || s.x > GATE_X) s.dead = true;
+      }
+    }
+    shots = shots.filter((s) => !s.dead);
+  }
+
+  // ---------- Ana adım ----------
+  function step(dt) {
+    clock += dt;
+    if (trans) {
+      trans.t += dt;
+      if (trans.phase === "out" && trans.t >= 0.35) { buildRound(round + 1); trans = { t: 0, phase: "in" }; }
+      else if (trans.phase === "in" && trans.t >= 0.35) trans = null;
+      return;
+    }
+    if (hitstop > 0) { hitstop -= dt; return; }
+    roundTime += dt;
+    if (gate.open && gate.t < 1) gate.t = Math.min(1, gate.t + dt / 0.6);
+    updatePlayer(dt);
+    if (state !== "playing") return;
+    updateEnemies(dt);
+    updateShots(dt);
+  }
+
+  function updateEffects(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = popups.length - 1; i >= 0; i--) { popups[i].y -= 36 * dt; popups[i].t -= dt; if (popups[i].t <= 0) popups.splice(i, 1); }
+    if (toast) { toast.t -= dt; if (toast.t <= 0) toast = null; }
+    if (shake > 0) shake = Math.max(0, shake - dt);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+  }
+
+  // ---------- Çizim ----------
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  // Ortak dövüşçü çizimi: ayaklar (cx, by) noktasında, sağa bakar; s = ölçek
+  function drawFighter(o) {
+    const p = o.pose;
+    ctx.save();
+    ctx.translate(o.cx, o.by);
+    ctx.scale(o.face * o.s, o.s);
+    if (p.rot) { ctx.translate(0, -16); ctx.rotate(p.rot); ctx.translate(0, 16); }
+    if (p.hurt) ctx.rotate(-0.25);
+    const body = o.flash ? "#ffffff" : o.body;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+    // Bandana kuyrukları
+    ctx.strokeStyle = o.band; ctx.lineWidth = 2.5;
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath(); ctx.moveTo(-6, -28);
+      ctx.quadraticCurveTo(-14, -29 + Math.sin(clock * 16 + k) * 3, -21 + k * 3, -25 + k * 4 + Math.sin(clock * 12 + k * 2) * 3);
+      ctx.stroke();
+    }
+    // Bacaklar
+    ctx.strokeStyle = body; ctx.lineWidth = 4;
+    ctx.beginPath();
+    if (p.kick) { ctx.moveTo(-2, -8); ctx.lineTo(-5, 0); ctx.moveTo(2, -9); ctx.lineTo(16, -12); }
+    else if (p.air) { ctx.moveTo(-2, -8); ctx.lineTo(-7, -3); ctx.moveTo(3, -8); ctx.lineTo(8, -4); }
+    else { const k = Math.sin(p.phase) * p.move; ctx.moveTo(-1, -8); ctx.lineTo(-1 + k * 6, 0); ctx.moveTo(2, -8); ctx.lineTo(2 - k * 6, 0); }
+    ctx.stroke();
+    // Gövde
+    ctx.fillStyle = body; rr(-7, -21, 14, 14, 4); ctx.fill();
+    if (o.plates) { ctx.fillStyle = o.band; rr(-9, -21, 6, 5, 2); ctx.fill(); rr(4, -21, 6, 5, 2); ctx.fill(); }
+    // Kollar
+    ctx.lineWidth = 3.5; ctx.beginPath();
+    if (p.punch) { ctx.moveTo(2, -17); ctx.lineTo(16, -16); ctx.moveTo(-2, -16); ctx.lineTo(-6, -11); }
+    else if (p.windup) { ctx.moveTo(2, -17); ctx.lineTo(-5, -25); ctx.moveTo(-2, -16); ctx.lineTo(-7, -12); }
+    else { ctx.moveTo(2, -17); ctx.lineTo(8, -11 + Math.sin(p.phase) * p.move * 2); }
+    ctx.stroke();
+    if (p.punch) { ctx.fillStyle = body; ctx.beginPath(); ctx.arc(16, -16, 3, 0, Math.PI * 2); ctx.fill(); }
+    // Baş
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(1, -27, 7, 0, Math.PI * 2); ctx.fill();
+    if (o.hood) { ctx.fillStyle = o.flash ? "#fff" : o.hood; ctx.beginPath(); ctx.arc(0, -28, 8.5, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle = o.mask; ctx.fillRect(1, -29, 7.5, 3.5);
+    ctx.fillStyle = "#15151c"; ctx.fillRect(5, -28.5, 2, 2.5);
+    ctx.fillStyle = o.band; ctx.fillRect(-6, -33, 13, 3);
+    // Kalkan
+    if (o.shield) { ctx.fillStyle = "#9aa7b8"; ctx.strokeStyle = "#5d6b80"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(10, -15, 4, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    const p = player;
+    if (!p || p.dead) return;
+    if (p.inv > 0 && p.dashT <= 0 && Math.floor(p.inv * 12) % 2 === 0) return;
+    const k = p.atk ? p.atk.kind : null;
+    const active = p.atk && p.atk.t >= ATK[k].a0 && p.atk.t <= ATK[k].a1 + 0.05;
+    ctx.save();
+    if (p.spin > 0) { ctx.translate(p.x + PW / 2, p.y + PH / 2); ctx.rotate((1 - p.spin) * Math.PI * 2 * p.face); ctx.translate(-(p.x + PW / 2), -(p.y + PH / 2)); }
+    drawFighter({
+      cx: p.x + PW / 2, by: p.y + PH, face: p.face, s: 0.88, body: "#15151c", band: "#e63946", mask: "#f1d6c0",
+      pose: { phase: p.runPhase, move: p.onGround && Math.abs(p.vx) > 20 ? 1 : 0, air: !p.onGround, punch: (k === 1 || k === 2) && active, kick: (k === 3 || k === "air") && active, hurt: p.hurtT > 0 },
+    });
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    if (e.spawnT > 0) return;
+    const pose = {
+      phase: clock * 14, move: Math.abs(e.vx) > 10 && e.onGround ? 1 : 0, air: !e.onGround,
+      punch: e.state === "strike" || e.state === "dash", windup: /wind/i.test(e.state) || e.state === "windup",
+      hurt: e.state === "stun", rot: e.state === "dead" ? e.rot : 0, kick: false,
+    };
+    drawFighter({
+      cx: e.x + e.w / 2, by: e.y + e.h, face: e.face, s: e.h / 34, body: e.body, band: e.band, mask: e.mask, flash: e.flash > 0,
+      pose, shield: e.type === "shield", hood: e.type === "thrower" ? "#24472d" : null, plates: e.type === "boss",
+    });
+    if (e.state === "dead") return;
+    // Saldırı uyarısı
+    if (pose.windup && Math.floor(clock * 12) % 2 === 0) {
+      ctx.fillStyle = "#ff5a3c"; ctx.font = "900 18px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("!", e.x + e.w / 2, e.y - 12);
+      ctx.textAlign = "start";
+    }
+    // Can çubuğu (patron hariç: onun çubuğu üstte)
+    if (e.type !== "boss") {
+      const bw = 26, bx = e.x + e.w / 2 - bw / 2, by = e.y - 8;
+      ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(bx, by, bw, 4);
+      ctx.fillStyle = "#e63946"; ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 4);
+    }
+  }
+
+  function drawShots() {
+    for (const s of shots) {
+      if (s.type === "shuriken") {
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+        ctx.fillStyle = "#cfd2dc";
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 2.5 : 8; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#555"; ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else {
+        const g = ctx.createLinearGradient(0, FLOOR_Y - 20, 0, FLOOR_Y);
+        g.addColorStop(0, "rgba(255,179,71,0)"); g.addColorStop(1, "rgba(255,179,71,0.9)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(s.x - 12, FLOOR_Y); ctx.quadraticCurveTo(s.x, FLOOR_Y - 34, s.x + 12, FLOOR_Y); ctx.fill();
+      }
+    }
+  }
+
+  function layer(off, base, amp, color, f1, f2) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 16) {
+      const X = x + off;
+      ctx.lineTo(x, base - (Math.sin(X * f1) * 0.6 + Math.sin(X * f2 + 1.3) * 0.4 + 1) * amp);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+
+  function drawArena() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#1d1430"); g.addColorStop(0.6, "#552a4e"); g.addColorStop(1, "#a94b66");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,236,210,0.12)"; ctx.beginPath(); ctx.arc(W * 0.72, 74, 52, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,236,210,0.92)"; ctx.beginPath(); ctx.arc(W * 0.72, 74, 34, 0, Math.PI * 2); ctx.fill();
+    const wx = round * 420 + (player ? player.x * 0.15 : clock * 30);
+    layer(wx * 0.4, 220, 46, "#3b2445", 0.004, 0.011);
+    layer(wx, 262, 34, "#2a1a34", 0.0075, 0.019);
+
+    // Zemin
+    for (let c = 0; c < W / 32; c++) for (let r = 9; r < 11; r++) {
+      const x = c * 32, y = r * 32;
+      ctx.fillStyle = "#2b2236"; ctx.fillRect(x, y, 32, 32);
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(x, y + 16, 32, 1); ctx.fillRect(x + (r % 2 ? 10 : 22), y + 6, 1, 10);
+      if (r === 9) { ctx.fillStyle = "#86729a"; ctx.fillRect(x, y, 32, 4); ctx.fillStyle = "#4f405f"; ctx.fillRect(x, y + 4, 32, 2); }
+    }
+    // Platformlar (alttan geçilebilir)
+    for (const pl of platforms) {
+      ctx.fillStyle = "#3a2a22"; ctx.fillRect(pl.x + 8, pl.y + 8, 4, FLOOR_Y - pl.y - 8); ctx.fillRect(pl.x + pl.w - 12, pl.y + 8, 4, FLOOR_Y - pl.y - 8);
+      ctx.fillStyle = "#7a5640"; ctx.fillRect(pl.x, pl.y, pl.w, 9);
+      ctx.fillStyle = "#a07a5c"; ctx.fillRect(pl.x, pl.y, pl.w, 3);
+    }
+    // Kapı
+    const top = FLOOR_Y - 118, lift = gate.t * 112;
+    ctx.fillStyle = "#7a1f2a"; ctx.fillRect(GATE_X - 8, top, W - GATE_X + 8, 9); ctx.fillRect(GATE_X - 6, top, 6, FLOOR_Y - top);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(GATE_X, top + 9, W - GATE_X, FLOOR_Y - top - 9); ctx.clip();
+    ctx.fillStyle = "#9a9aab";
+    for (let x = GATE_X + 4; x < W; x += 7) ctx.fillRect(x, top + 9 - lift, 3, FLOOR_Y - top - 9);
+    ctx.restore();
+    if (gate.open && Math.floor(clock * 3) % 2 === 0) {
+      ctx.fillStyle = "#ffc542"; ctx.font = "800 22px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("→", GATE_X - 30, FLOOR_Y - 60); ctx.textAlign = "start";
+    }
+  }
+
+  function drawBossBar() {
+    const b = enemies.find((e) => e.type === "boss" && e.state !== "dead" && e.spawnT <= 0);
+    if (!b) return;
+    const w = 280, x = W / 2 - w / 2, y = 16;
+    ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(x - 2, y - 2, w + 4, 14);
+    ctx.fillStyle = "#e63946"; ctx.fillRect(x, y, w * Math.max(0, b.hp / b.maxHp), 10);
+    ctx.fillStyle = "#fff"; ctx.font = "700 11px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("USTA", W / 2, y + 24); ctx.textAlign = "start";
+  }
+
+  function drawHint() {
+    const h = HINTS[round];
+    if (!h || state !== "playing" || roundTime > 7 || round % 5 === 0 && roundTime > 4) return;
+    const fs = Math.round(14 * textBoost);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `600 ${fs}px system-ui, sans-serif`;
+    const text = isTouch ? h.touch : h.key, w = ctx.measureText(text).width + 24, y = round % 5 === 0 ? 58 : 30 + fs / 2;
+    ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(W / 2 - w / 2, y - fs, w, fs * 2);
+    ctx.fillStyle = "#fff"; ctx.fillText(text, W / 2, y);
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) { const m = shake * 12; ctx.translate(rand(-0.5, 0.5) * m, rand(-0.5, 0.5) * m); }
+    drawArena();
+    if (state !== "menu") {
+      enemies.forEach(drawEnemy);
+      drawShots();
+      drawPlayer();
+    } else {
+      // Menüde karşılıklı duran iki dövüşçü
+      drawFighter({ cx: 200, by: FLOOR_Y, face: 1, s: 1.2, body: "#15151c", band: "#e63946", mask: "#f1d6c0", pose: { phase: 0, move: 0 } });
+      drawFighter({ cx: 440, by: FLOOR_Y, face: -1, s: 1.6, body: "#4a1020", band: "#ffcc33", mask: "#f1d6c0", plates: true, pose: { phase: 0, move: 0, windup: Math.floor(clock) % 2 === 0 } });
+    }
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    drawBossBar();
+    drawHint();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const p of popups) {
+      ctx.globalAlpha = Math.min(1, p.t * 2);
+      ctx.fillStyle = p.color; ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+    if (toast) {
+      const k = toast.t / toast.max;
+      ctx.globalAlpha = Math.min(1, k * 3);
+      ctx.font = `800 ${Math.round(28 * Math.min(1.4, textBoost))}px system-ui, sans-serif`;
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,0.55)";
+      const y = 120 - (1 - k) * 16;
+      ctx.strokeText(toast.text, W / 2, y);
+      ctx.fillStyle = toast.color; ctx.fillText(toast.text, W / 2, y);
+      ctx.globalAlpha = 1;
+    }
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+    if (flash > 0) { ctx.fillStyle = `rgba(230,57,70,${flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
+    if (trans) {
+      const a = trans.phase === "out" ? trans.t / 0.35 : 1 - trans.t / 0.35;
+      ctx.fillStyle = `rgba(10,6,16,${clamp(a, 0, 1)})`; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // ---------- Döngü ----------
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (state === "playing") {
+      acc += dt;
+      while (acc >= STEP) { step(STEP); acc -= STEP; if (state !== "playing") { acc = 0; break; } }
+    } else { acc = 0; if (state === "menu") clock += dt; }
+    if (state !== "paused") updateEffects(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    // Dikey telefonda kontroller oyun alanının altına gelir (alanı kapatmasın)
+    const below = isTouch && vh > vw;
+    touchUI.classList.toggle("below", below);
+    const reserve = below && touchUI.classList.contains("show") ? 96 : 0;
+    const scale = Math.max(0.4, Math.min((vw - 16) / W, (vh - hud.offsetHeight - 30 - reserve) / H, 2));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);
+    const dpr = window.devicePixelRatio || 1;
+    textBoost = clamp(0.8 / scale, 1, 1.8);   // küçük ekranda yazılar okunur kalsın
+    app.style.width = cssW + "px";
+    stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    app.style.setProperty("--s", Math.min(1.25, scale).toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize(); setMuted(muted); updateHud();
+  platforms = genPlatforms(1);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

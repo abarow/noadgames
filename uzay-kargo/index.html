@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c18">
+  <title>Uzay Kargo</title>
+  <meta name="description" content="İki motorlu gemiyle mağaralarda kargo taşı. Sol ve sağ motoru dengele, rüzgâra dikkat et, piste yavaş ve dik in. 12 bölüm.">
+  <link rel="canonical" href="https://abarow.com/noadgames/uzay-kargo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Uzay Kargo · Mini Oyunlar">
+  <meta property="og:description" content="İki motorlu gemiyle mağaralarda kargo taşı. Sol ve sağ motoru dengele, rüzgâra dikkat et, piste yavaş ve dik in. 12 bölüm.">
+  <meta property="og:url" content="https://abarow.com/noadgames/uzay-kargo/">
+  <style>
+    :root { --bg:#0a0c18; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#f2f2f5; --muted:#9fa6c4; --accent:#fb923c; --accent-hover:#fdba74; --gold:#ffc542; --good:#4ade80; --s:1; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; background:radial-gradient(ellipse at top,#1a1f3d 0%,var(--bg) 60%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; min-height:100dvh; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; overscroll-behavior:none; }
+    #app { display:flex; flex-direction:column; gap:8px; }
+    .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; height:44px; }
+    .stats { display:flex; gap:12px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; transition:background .15s; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn:focus-visible, .btn:focus-visible, .lv:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stage { position:relative; border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.6); margin:0 auto; }
+    canvas { display:block; touch-action:none; }
+    .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(12px * var(--s)); padding:16px; text-align:center; background:rgba(8,10,22,.8); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); font-size:max(12px, calc(15px * var(--s))); overflow:auto; animation:fade .2s ease-out; touch-action:pan-y; }
+    .overlay.hidden { display:none; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .title { margin:0; font-size:max(26px, calc(38px * var(--s))); font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); } .title .accent2 { color:#93c5fd; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; max-width:330px; text-align:left; }
+    .help strong { color:var(--text); font-weight:600; }
+    kbd { display:inline-block; min-width:1.7em; padding:1px 6px; border-radius:5px; background:rgba(255,255,255,.12); border-bottom:2px solid rgba(255,255,255,.2); color:var(--text); font:inherit; font-size:.9em; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:700; font-size:1.1em; color:#2a1200; background:var(--accent); cursor:pointer; box-shadow:0 4px 16px rgba(251,146,60,.35); transition:background .15s, transform .1s; }
+    .btn:hover { background:var(--accent-hover); }
+    .btn:active { transform:scale(.97); }
+    .btn.secondary { background:transparent; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.25); font-weight:600; font-size:1em; }
+    .hint { color:var(--muted); font-size:.85em; margin:0; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .stars { font-size:max(34px, calc(46px * var(--s))); letter-spacing:.08em; line-height:1; }
+    .stars .on { color:var(--gold); text-shadow:0 0 14px rgba(255,197,66,.6); } .stars .off { color:rgba(255,255,255,.18); }
+    .levels { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; max-width:300px; }
+    .lv { aspect-ratio:1; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); font:inherit; font-weight:800; font-size:1.1em; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; }
+    .lv:hover:not(:disabled) { background:rgba(251,146,60,.18); }
+    .lv small { font-size:.62em; color:var(--gold); font-weight:700; }
+    .lv:disabled { opacity:.35; cursor:default; }
+    .lv.cur { border-color:var(--accent); }
+    .crash { color:#fb7185; }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+<style id="side-hud">/* Yatay telefon: bilgi çubuğu solda */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.side-hud-ok #app { flex-direction: row !important; align-items: center; gap: 12px; width: auto !important; }
+  body.side-hud-ok .hud { flex-direction: column; height: auto; justify-content: center; align-items: stretch; gap: 12px; max-width: 150px; }
+  body.side-hud-ok .hud .stats { flex-direction: column; align-items: flex-start; gap: 6px; white-space: nowrap; }
+  body.side-hud-ok .hud .actions { display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; justify-content: start; }
+  body.side-hud-ok .rotate-hint { display: none !important; }
+}
+</style>
+<script>
+  window.__side = () => document.body.classList.contains("side-hud-ok") && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  window.__sideW = (hud) => (window.__side() ? hud.offsetWidth + 14 : 0);
+  window.__sideH = (hud, extra) => (window.__side() ? 20 : hud.offsetHeight + extra);
+</script>
+</head>
+<body class="side-hud-ok">
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Bölüm <b id="hudLevel">1</b></span>
+      <span>★ <b id="hudStars">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnLevels" title="Bölümler" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="overlay" id="menuScreen">
+      <h1 class="title"><span class="accent">Uzay</span> <span class="accent2">Kargo</span></h1>
+      <ul class="help">
+        <li>Gemin iki motorlu. <strong id="hL">Sol</strong> motor gemiyi <strong>sola</strong>, <strong id="hR">sağ</strong> motor <strong>sağa</strong> yatırır; <strong>ikisi birden</strong> düz yükseltir.</li>
+        <li id="ctrlHelp">Klavye: <kbd>←</kbd> <kbd>→</kbd> tek motor, <kbd>↑</kbd> ya da ikisine birden bas: iki motor.</li>
+        <li><strong>Kargoyu al</strong>, hedef piste götür. Piste <strong>yavaş ve dik</strong> in: hız göstergesi yeşilken.</li>
+        <li>Yakıtın sınırlı. Duvarlara çarpma. Rüzgâr bölgeleri gemini iter.</li>
+      </ul>
+      <div class="row"><button class="btn" id="btnPlay">Oyna</button><button class="btn secondary" id="btnLevels2">Bölümler</button></div>
+    </div>
+    <div class="overlay hidden" id="levelsScreen">
+      <h2 class="title">Bölümler</h2>
+      <p class="hint" id="starTotal"></p>
+      <div class="levels" id="levels"></div>
+      <button class="btn secondary" id="btnCloseLevels">Kapat</button>
+    </div>
+    <div class="overlay hidden" id="pauseScreen">
+      <h2 class="title">Duraklatıldı</h2>
+      <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnRestartP">Yeniden Başla</button></div>
+    </div>
+    <div class="overlay hidden" id="winScreen">
+      <h2 class="title"><span class="accent2" id="winTitle">Teslimat tamam!</span></h2>
+      <div class="stars" id="winStars"></div>
+      <p class="hint" id="winInfo"></p>
+      <div class="row"><button class="btn" id="btnNext">Sonraki bölüm</button><button class="btn secondary" id="btnReplay">Tekrar</button></div>
+    </div>
+    <div class="overlay hidden" id="failScreen">
+      <h2 class="title crash" id="failTitle">Kaza!</h2>
+      <p class="hint" id="failInfo"></p>
+      <div class="row"><button class="btn" id="btnRetry">Tekrar dene</button><button class="btn secondary" id="btnLevels3">Bölümler</button></div>
+      <p class="hint" id="retryHint"><kbd>Enter</kbd> ile hemen tekrar</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const T = 40, COLS = 12, ROWS = 14, W = COLS * T, H = ROWS * T;
+  const STORE_STARS = "kargo.stars", STORE_BEST = "kargo.best", STORE_MUTED = "kargo.muted", STORE_LAST = "kargo.last";
+  const ENGINE = 105, TORQUE = 5.2, ANG_DAMP = 2.6, BURN = 1;     // motor ivmesi, dönme, sönüm, yakıt/sn/motor
+  const SAFE_VY = 75, SAFE_VX = 45, SAFE_ANG = 0.32;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+  const stage = $("stage"), app = $("app"), hud = document.querySelector(".hud");
+  const screens = { menu: $("menuScreen"), levels: $("levelsScreen"), pause: $("pauseScreen"), win: $("winScreen"), fail: $("failScreen") };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  if (isTouch) { $("ctrlHelp").innerHTML = "Ekranın <strong>sol yarısına</strong> dokun: gemi sola yatar. <strong>Sağ yarısına</strong>: sağa yatar. <strong>İki başparmakla birden</strong>: düz yükselir."; $("retryHint").style.display = "none"; }
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const TAU = Math.PI * 2;
+
+  // ---------- Bölümler ----------
+  // # kaya · harf: pist (2 kare, altı kaya) · S: başlangıç pisti · > < ^ : rüzgâr
+  const LEVELS = [
+    { name: "İlk teslimat", g: 55, fuel: 40, d: [["A", "S"]], map: [
+      "............", "............", "............", "............", "............", "............", "............",
+      "............", "............", "............", "............", ".SS......AA.", "############", "############"] },
+    { name: "Tepe", g: 60, fuel: 40, d: [["A", "S"]], map: [
+      "............", "............", "............", "............", "............", "............", "............",
+      ".....##.....", ".....##.....", "....####....", "....####....", ".SS.####.AA.", "############", "############"] },
+    { name: "Mağara", g: 60, fuel: 43, d: [["A", "B"]], map: [
+      "############", "#..........#", "#..........#", "#.......AA.#", "#.......####", "#..........#", "#..........#",
+      "#...####...#", "#..........#", "#..........#", "#..........#", "#SS......BB#", "############", "############"] },
+    { name: "Raflar", g: 62, fuel: 54, d: [["A", "S"], ["B", "S"]], map: [
+      "............", ".AA.........", "####........", "............", ".......BB...", ".......#####", "............",
+      "............", "............", "............", "............", ".SS.........", "############", "############"] },
+    { name: "Rüzgâr koridoru", g: 60, fuel: 49, d: [["A", "B"]], map: [
+      "............", "............", "..AA........", "..####......", "............", ">>>>>>>>>>>>", ">>>>>>>>>>>>",
+      "............", ".........BB.", ".........###", "............", ".SS.........", "############", "############"] },
+    { name: "Ay yüzeyi", g: 32, fuel: 46, d: [["A", "B"], ["B", "S"]], map: [
+      "............", "........BB..", "........####", "............", "............", "..AA........", "..###.......",
+      "............", "............", "....##......", "...####.....", ".SS####.....", "############", "############"] },
+    { name: "Baca", g: 58, fuel: 54, d: [["A", "S"]], map: [
+      "############", "#SS........#", "#####......#", "#..........#", "#......#####", "#..........#", "#####......#",
+      "#..........#", "#......#####", "#..........#", "#..........#", "#.....AA...#", "############", "############"] },
+    { name: "Ters rüzgâr", g: 60, fuel: 57, d: [["A", "B"]], map: [
+      "............", ".AA.........", "####........", "<<<<<<<<<<<<", "<<<<<<<<<<<<", "............", "............",
+      "......##....", "......##..BB", "......##..##", "............", ".SS.........", "############", "############"] },
+    { name: "Ağır kargo", g: 72, fuel: 59, d: [["A", "S"], ["B", "S"]], map: [
+      "............", "..........AA", "..........##", "............", "...####.....", "............", "............",
+      "............", "BB......####", "##..........", "............", ".....SS.....", "############", "############"] },
+    { name: "Yükselen akım", g: 64, fuel: 54, d: [["A", "B"]], map: [
+      "############", "#..........#", "#.BB.......#", "#.###......#", "#..........#", "#.....^^...#", "#.....^^...#",
+      "#..####^^..#", "#.......^^.#", "#.......^^.#", "#.AA....^^.#", "#.###...SS.#", "############", "############"] },
+    { name: "Labirent", g: 60, fuel: 80, d: [["A", "B"], ["C", "S"]], map: [
+      "############", "#AA......CC#", "####....####", "#..........#", "#....#######", "#..........#", "######.....#",
+      "#..........#", "#....#######", "#..........#", "#.......BB.#", "#SS.....####", "############", "############"] },
+    { name: "Fırtına", g: 66, fuel: 70, d: [["A", "B"], ["B", "C"], ["C", "S"]], map: [
+      "............", ".......CC...", ".......###..", "............", ">>>>>>......", ">>>>>>......", "..........BB",
+      "......<<<###", "AA....<<<...", "##..........", "............", "....SS......", "############", "############"] },
+  ];
+
+  // ---------- Durum ----------
+  let stars = []; try { stars = JSON.parse(load(STORE_STARS) || "[]"); } catch { stars = []; }
+  let levelIdx = Math.min(LEVELS.length - 1, parseInt(load(STORE_LAST), 10) || 0);
+  let emptyT = 0, state = "menu", lv, solid, wind, pads, ship, fuel, dIdx, carrying, landedT, crashInfo, playTime, msg;
+  let particles = [], popups = [];
+  let shake = 0, flash = 0, textBoost = 1;
+  const bgStars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.3, tw: Math.random() * 6 }));
+
+  function totalStars() { return stars.reduce((a, b) => a + (b || 0), 0); }
+  function unlocked(i) { return i === 0 || (stars[i - 1] || 0) > 0 || (stars[i] || 0) > 0; }
+
+  function startLevel(i) {
+    levelIdx = i; save(STORE_LAST, i); lv = LEVELS[i];
+    solid = []; wind = []; pads = {};
+    for (let r = 0; r < ROWS; r++) {
+      solid.push([]); wind.push([]);
+      for (let c = 0; c < COLS; c++) {
+        const ch = lv.map[r][c] || ".";
+        solid[r].push(ch === "#");
+        wind[r].push(ch === ">" ? [1, 0] : ch === "<" ? [-1, 0] : ch === "^" ? [0, -1] : null);
+        if (/[A-Z]/.test(ch)) { const p = pads[ch] || (pads[ch] = { id: ch, c0: c, c1: c, r }); p.c0 = Math.min(p.c0, c); p.c1 = Math.max(p.c1, c); }
+      }
+    }
+    for (const k in pads) { const p = pads[k]; p.x0 = p.c0 * T + 2; p.x1 = (p.c1 + 1) * T - 2; p.y = (p.r + 1) * T; }
+    const s = pads.S;
+    ship = { x: (s.x0 + s.x1) / 2, y: s.y - 14, vx: 0, vy: 0, a: 0, va: 0, landed: "S", L: false, R: false, dead: false };
+    fuel = lv.fuel; dIdx = 0; emptyT = 0; carrying = false; landedT = 0; particles = []; popups = []; playTime = 0; msg = null;
+    state = "playing"; showScreen(null); $("btnPause").disabled = false; setPauseIcon(false);
+    updateHud();
+    say(`Bölüm ${i + 1}: ${lv.name}`, 2.2);
+  }
+  function say(text, t) { msg = { text, life: t || 1.6 }; }
+  const curD = () => lv.d[dIdx];
+  const padName = (id) => (id === "S" ? "üs" : id + " pisti");
+  const target = () => (dIdx < lv.d.length ? (carrying ? curD()[1] : curD()[0]) : null);
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load(STORE_MUTED) === "1", engNode = null;
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    if (audioCtx && !engNode) {
+      // Sürekli motor uğultusu (gürültü + alçak geçiren süzgeç)
+      const len = audioCtx.sampleRate, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 380;
+      const g = audioCtx.createGain(); g.gain.value = 0;
+      src.connect(f).connect(g).connect(audioCtx.destination); src.start();
+      engNode = g;
+    }
+  }
+  function setEngineVol(v) { if (engNode && audioCtx) engNode.gain.setTargetAtTime(muted ? 0 : v, audioCtx.currentTime, 0.04); }
+  function tone(freq, dur, { type = "sine", vol = 0.05, delay = 0, slideTo = 0 } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    land: () => tone(330, 0.12, { type: "triangle", vol: 0.05 }),
+    load: () => { tone(523, 0.1, { type: "triangle" }); tone(784, 0.15, { type: "triangle", delay: 0.1 }); },
+    deliver: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15, { type: "triangle", vol: 0.06, delay: i * 0.08 })); },
+    crash: () => { tone(160, 0.6, { type: "sawtooth", vol: 0.08, slideTo: 30 }); },
+    warn: () => tone(880, 0.08, { type: "square", vol: 0.02 }),
+    empty: () => tone(200, 0.4, { type: "square", vol: 0.04, slideTo: 90 }),
+  };
+  function setMuted(m) { muted = m; save(STORE_MUTED, m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); if (m) setEngineVol(0); }
+
+  // ---------- Arayüz ----------
+  function showScreen(n) { for (const k in screens) screens[k].classList.toggle("hidden", k !== n); }
+  function updateHud() { $("hudLevel").textContent = levelIdx + 1; $("hudStars").textContent = totalStars(); }
+  function setPauseIcon(p) { $("icoPause").style.display = p ? "none" : ""; $("icoPlay").style.display = p ? "" : "none"; $("btnPause").setAttribute("aria-label", p ? "Devam et" : "Duraklat"); }
+  function pauseGame() { if (state !== "playing") return; state = "paused"; setEngineVol(0); touches.clear(); setPauseIcon(true); showScreen("pause"); }
+  function resumeGame() { if (state !== "paused") return; ensureAudio(); state = "playing"; setPauseIcon(false); showScreen(null); }
+  function openLevels() {
+    if (state === "playing") { state = "paused"; setEngineVol(0); setPauseIcon(true); }
+    const box = $("levels"); box.innerHTML = "";
+    LEVELS.forEach((L, i) => {
+      const b = document.createElement("button"); b.className = "lv" + (i === levelIdx ? " cur" : "");
+      const s = stars[i] || 0; b.disabled = !unlocked(i);
+      b.innerHTML = `${i + 1}<small>${s ? "★".repeat(s) : b.disabled ? "🔒" : "&nbsp;"}</small>`;
+      b.title = L.name; b.setAttribute("aria-label", `Bölüm ${i + 1}: ${L.name}`);
+      b.addEventListener("click", () => { ensureAudio(); startLevel(i); });
+      box.appendChild(b);
+    });
+    $("starTotal").textContent = `Toplam ★ ${totalStars()} / ${LEVELS.length * 3}`;
+    showScreen("levels");
+  }
+  function crash(reason) {
+    if (ship.dead) return;
+    ship.dead = true; state = "over"; setEngineVol(0);
+    burst(ship.x, ship.y, 50, ["#fb923c", "#fde047", "#fff", "#94a3b8"], 240);
+    shake = reducedMotion ? 0 : 0.5; flash = 1; sfx.crash();
+    if (navigator.vibrate) navigator.vibrate(200);
+    $("btnPause").disabled = true;
+    $("failTitle").textContent = reason === "fuel" ? "Yakıt bitti" : "Kaza!";
+    $("failInfo").textContent = reason === "fuel" ? "Hedefe ulaşmadan yakıtın tükendi." : reason || "Gemi parçalandı.";
+    setTimeout(() => showScreen("fail"), 900);
+  }
+  function win() {
+    state = "won"; setEngineVol(0); $("btnPause").disabled = true;
+    const frac = fuel / lv.fuel, st = frac >= 0.4 ? 3 : frac >= 0.2 ? 2 : 1;
+    if (st > (stars[levelIdx] || 0)) { stars[levelIdx] = st; save(STORE_STARS, JSON.stringify(stars)); save(STORE_BEST, totalStars()); }
+    updateHud(); sfx.deliver();
+    $("winTitle").textContent = levelIdx === LEVELS.length - 1 ? "Bütün teslimatlar tamam!" : "Teslimat tamam!";
+    $("winStars").innerHTML = [0, 1, 2].map((i) => `<span class="${i < st ? "on" : "off"}">★</span>`).join("");
+    $("winInfo").textContent = `Kalan yakıt %${Math.round(frac * 100)} · ${playTime.toFixed(1)} sn`;
+    $("btnNext").style.display = levelIdx < LEVELS.length - 1 ? "" : "none";
+    setTimeout(() => showScreen("win"), 700);
+  }
+  $("btnPlay").addEventListener("click", () => { ensureAudio(); startLevel(unlocked(levelIdx) ? levelIdx : 0); });
+  $("btnLevels").addEventListener("click", (e) => { e.currentTarget.blur(); openLevels(); });
+  $("btnLevels2").addEventListener("click", openLevels);
+  $("btnLevels3").addEventListener("click", openLevels);
+  $("btnCloseLevels").addEventListener("click", () => { if (lv && state === "paused") { resumeGame(); } else showScreen(lv && state !== "menu" ? (state === "won" ? "win" : state === "over" ? "fail" : null) : "menu"); });
+  $("btnNext").addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, levelIdx + 1)));
+  $("btnReplay").addEventListener("click", () => startLevel(levelIdx));
+  $("btnRetry").addEventListener("click", () => startLevel(levelIdx));
+  $("btnRestartP").addEventListener("click", () => startLevel(levelIdx));
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnPause").addEventListener("click", (e) => { state === "playing" ? pauseGame() : resumeGame(); e.currentTarget.blur(); });
+  $("btnMute").addEventListener("click", (e) => { ensureAudio(); setMuted(!muted); e.currentTarget.blur(); });
+
+  // ---------- Girdi ----------
+  const keys = new Set(), touches = new Map();
+  window.addEventListener("keydown", (e) => {
+    const code = e.code || e.key;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "KeyA", "KeyD", "KeyW", "Space"].includes(code) && state === "playing") { e.preventDefault(); keys.add(code); ensureAudio(); return; }
+    if (code === "KeyP" || code === "Escape") { state === "playing" ? pauseGame() : resumeGame(); return; }
+    if (code === "KeyM") { setMuted(!muted); return; }
+    if ((code === "Enter" || code === "KeyR") && (state === "over" || state === "playing" && code === "KeyR")) { startLevel(levelIdx); return; }
+    if (code === "Enter" && state === "won" && levelIdx < LEVELS.length - 1) startLevel(levelIdx + 1);
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code || e.key));
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest && e.target.closest("button, a, input, .overlay")) return;
+    if (state !== "playing") return;
+    e.preventDefault(); ensureAudio();
+    touches.set(e.pointerId, e.clientX < window.innerWidth / 2 ? "L" : "R");
+  }, { passive: false });
+  document.addEventListener("pointermove", (e) => { if (touches.has(e.pointerId)) touches.set(e.pointerId, e.clientX < window.innerWidth / 2 ? "L" : "R"); });
+  const endT = (e) => touches.delete(e.pointerId);
+  document.addEventListener("pointerup", endT); document.addEventListener("pointercancel", endT);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  window.addEventListener("blur", () => { keys.clear(); touches.clear(); pauseGame(); });
+
+  let testInput = null;
+  function readInput() {
+    if (testInput) return testInput;
+    let wantL = keys.has("ArrowLeft") || keys.has("KeyA"), wantR = keys.has("ArrowRight") || keys.has("KeyD");
+    const up = keys.has("ArrowUp") || keys.has("KeyW") || keys.has("Space");
+    for (const v of touches.values()) { if (v === "L") wantL = true; else wantR = true; }
+    if (up) { wantL = true; wantR = true; }
+    // "Sola" isteği: sağ motor çalışır (gemi sola yatar); "sağa": sol motor
+    return { leftEngine: wantR, rightEngine: wantL };
+  }
+
+  // ---------- Fizik ----------
+  function isSolidAt(x, y) {
+    if (x < 0 || x >= W) return true;
+    if (y < 0) return false;
+    if (y >= H) return true;
+    return solid[Math.floor(y / T)][Math.floor(x / T)];
+  }
+  function padUnder(x, y) {
+    for (const k in pads) { const p = pads[k]; if (x >= p.x0 - 1 && x <= p.x1 + 1 && Math.abs(y - p.y) < 6) return p; }
+    return null;
+  }
+  function local(px, py) { const c = Math.cos(ship.a), s = Math.sin(ship.a); return [ship.x + px * c - py * s, ship.y + px * s + py * c]; }
+  const HULL = [[0, -13], [-11, -2], [11, -2], [-9, 7], [9, 7]];
+  const LEGS = [[-11, 14], [11, 14]];
+  function step(dt) {
+    playTime += dt;
+    const s = ship, inp = readInput();
+    const carryMul = carrying ? 0.8 : 1;
+    let L = inp.leftEngine && fuel > 0, R = inp.rightEngine && fuel > 0;
+    if (s.landed && (L || R)) { s.landed = null; landedT = 0; emptyT = 0; s.y -= 1; }
+    s.L = L; s.R = R;
+    if (!s.landed) {
+      const ux = Math.sin(s.a), uy = -Math.cos(s.a);
+      const n = (L ? 1 : 0) + (R ? 1 : 0);
+      s.vx += ux * ENGINE * n * carryMul * dt; s.vy += uy * ENGINE * n * carryMul * dt;
+      if (L && !R) s.va += TORQUE * dt;     // sol motor: saat yönü (sağa yatar)
+      if (R && !L) s.va -= TORQUE * dt;
+      s.va *= Math.max(0, 1 - ANG_DAMP * dt);
+      // Kendiliğinden düzelme (yavaş)
+      if (!L && !R) s.va += -s.a * 1.2 * dt;
+      s.a += s.va * dt;
+      s.vy += lv.g * dt;
+      // Rüzgâr
+      const wr = Math.floor(s.y / T), wc = Math.floor(s.x / T);
+      if (wr >= 0 && wr < ROWS && wc >= 0 && wc < COLS && wind[wr][wc]) { const [wx, wy] = wind[wr][wc]; s.vx += wx * 70 * dt; s.vy += wy * 120 * dt; }
+      s.vx *= 1 - 0.05 * dt; s.vy *= 1 - 0.02 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (n) { fuel = Math.max(0, fuel - BURN * n * dt); if (fuel === 0) { sfx.empty(); say("Yakıt bitti!", 2); } }
+      // Çarpışma: bacaklar pist üstünde mi?
+      for (const [lx, ly] of LEGS) {
+        const [x, y] = local(lx, ly);
+        if (isSolidAt(x, y)) {
+          const p = padUnder(x, Math.floor(y / T) * T);
+          if (p && s.vy > -5) {
+            // İniş kontrolü
+            const bothOn = LEGS.every(([qx, qy]) => { const [xx] = local(qx, qy); return xx >= p.x0 - 2 && xx <= p.x1 + 2; });
+            if (bothOn && s.vy < SAFE_VY && Math.abs(s.vx) < SAFE_VX && Math.abs(s.a) < SAFE_ANG) { touchDown(p); return; }
+            const why = !bothOn ? "Pistin kenarına indin." : s.vy >= SAFE_VY ? "Çok hızlı düştün." : Math.abs(s.vx) >= SAFE_VX ? "Yana çok hızlı kayıyordun." : "Gemi fazla yatıktı.";
+            crash(why); return;
+          }
+          crash("Kayalara çarptın."); return;
+        }
+      }
+      for (const [hx, hy] of HULL) { const [x, y] = local(hx, hy); if (isSolidAt(x, y)) { crash("Kayalara çarptın."); return; } }
+      if (s.y < -60) { s.vy = Math.max(s.vy, 0); s.y = -60; }
+      if (carrying) for (const [cx, cy] of [[0, -33], [-9, -26], [9, -26]]) { const [bx, by] = local(cx, cy); if (isSolidAt(bx, by)) { crash("Kargo kayaya çarptı."); return; } }
+    } else {
+      landedT += dt;
+      const p = pads[s.landed], tg = target();
+      if (tg === p.id && landedT > 0.7) {
+        if (!carrying) { carrying = true; sfx.load(); say("Kargo yüklendi! Hedef: " + padName(curD()[1]), 1.6); }
+        else { carrying = false; dIdx++; sfx.deliver(); burst((p.x0 + p.x1) / 2, p.y - 10, 26, ["#4ade80", "#fde68a", "#fff"], 160); if (dIdx >= lv.d.length) { win(); return; } say(`Teslim edildi! Sıradaki kargo: ${padName(curD()[0])}`, 1.8); }
+        landedT = -999;
+      }
+      if (fuel <= 0 && dIdx < lv.d.length && target() !== p.id) { emptyT += dt; if (emptyT > 1.5) { crash("fuel"); return; } }
+    }
+    // Egzoz parçacıkları
+    for (const [on, ex] of [[s.L, -8], [s.R, 8]]) {
+      if (!on) continue;
+      const [x, y] = local(ex, 12), ux = -Math.sin(s.a), uy = Math.cos(s.a);
+      particles.push({ x, y, vx: ux * rand(120, 200) + rand(-20, 20) + s.vx * 0.5, vy: uy * rand(120, 200) + s.vy * 0.5, life: rand(0.18, 0.32), max: 0.32, color: Math.random() < 0.5 ? "#fde047" : "#fb923c", size: rand(2, 4) });
+    }
+    setEngineVol((s.L ? 0.06 : 0) + (s.R ? 0.06 : 0));
+  }
+  function touchDown(p) {
+    const s = ship;
+    s.landed = p.id; s.vx = 0; s.vy = 0; s.va = 0; s.a = 0; s.y = p.y - 14; landedT = 0;
+    sfx.land();
+    const tg = target();
+    if (tg === p.id) say(carrying ? "Teslim ediliyor…" : "Kargo yükleniyor…", 0.8);
+  }
+
+  function effects(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; if (q.life <= 0) particles.splice(i, 1); }
+    if (msg) { msg.life -= dt; if (msg.life <= 0) msg = null; }
+    if (shake > 0) shake = Math.max(0, shake - dt);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+  }
+  function burst(x, y, n, colors, spd) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, sp = Math.random() * spd; particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.4, 0.9), max: 0.9, color: colors[i % colors.length], size: rand(2, 4.5) }); }
+  }
+
+  // ---------- Çizim ----------
+  const THEMES = ["#1d2440", "#2a1d3f", "#1d3a3a", "#3a2a1d"];
+  function drawBg(t) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#070914"); g.addColorStop(1, lv ? THEMES[levelIdx % THEMES.length] : "#1d2440");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of bgStars) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t + s.tw); ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r, s.r); }
+    ctx.globalAlpha = 1;
+    // Uzak gezegen
+    ctx.fillStyle = "rgba(147,197,253,.12)"; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.18, 50, 0, TAU); ctx.fill();
+  }
+  function drawMap(t) {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const x = c * T, y = r * T;
+      if (solid[r][c]) {
+        ctx.fillStyle = "#3b3550"; ctx.fillRect(x, y, T, T);
+        const up = r > 0 && !solid[r - 1][c];
+        if (up) { ctx.fillStyle = "#5b5378"; ctx.fillRect(x, y, T, 5); }
+        ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(x + ((r * 7 + c * 13) % 24) + 4, y + ((r * 11 + c * 5) % 22) + 10, 6, 4);
+        if (c > 0 && !solid[r][c - 1]) { ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(x, y, 3, T); }
+      } else if (wind[r][c]) {
+        const [wx, wy] = wind[r][c];
+        ctx.fillStyle = "rgba(125,211,252,.06)"; ctx.fillRect(x, y, T, T);
+        ctx.strokeStyle = "rgba(186,230,253,.35)"; ctx.lineWidth = 1.5;
+        for (let k = 0; k < 2; k++) {
+          const ph = ((t * 1.4 + k * 0.5 + (r + c) * 0.13) % 1);
+          if (wx) { const xx = x + (wx > 0 ? ph : 1 - ph) * T, yy = y + 12 + k * 16; ctx.beginPath(); ctx.moveTo(xx - wx * 10, yy); ctx.lineTo(xx, yy); ctx.stroke(); }
+          else { const yy = y + (1 - ph) * T, xx = x + 12 + k * 16; ctx.beginPath(); ctx.moveTo(xx, yy + 10); ctx.lineTo(xx, yy); ctx.stroke(); }
+        }
+      }
+    }
+    // Pistler
+    const tg = state === "playing" || state === "paused" ? target() : null;
+    for (const k in pads) {
+      const p = pads[k], isT = tg === k;
+      ctx.fillStyle = "#94a3b8"; ctx.fillRect(p.x0, p.y - 5, p.x1 - p.x0, 5);
+      ctx.fillStyle = isT ? (carrying ? "#4ade80" : "#fb923c") : "#475569";
+      for (let x = p.x0 + 4; x < p.x1 - 4; x += 12) ctx.fillRect(x, p.y - 4, 6, 2);
+      // Işıklar
+      const blink = isT && Math.sin(t * 6) > 0;
+      ctx.fillStyle = blink ? (carrying ? "#4ade80" : "#fb923c") : "rgba(255,255,255,.25)";
+      ctx.beginPath(); ctx.arc(p.x0 + 3, p.y - 8, 3, 0, TAU); ctx.arc(p.x1 - 3, p.y - 8, 3, 0, TAU); ctx.fill();
+      ctx.fillStyle = isT ? "#fff" : "rgba(255,255,255,.55)"; ctx.font = `800 ${Math.round(13 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.textAlign = "center";
+      ctx.fillText(k === "S" ? "ÜS" : k, (p.x0 + p.x1) / 2, p.y + 15);
+      // Bekleyen kargo kutuları
+      for (let i = dIdx; i < lv.d.length; i++) {
+        if (lv.d[i][0] === k && !(i === dIdx && carrying)) { drawCrate((p.x0 + p.x1) / 2 + (i - dIdx) * 3, p.y - 14 - (i - dIdx) * 3, i === dIdx); break; }
+      }
+    }
+    ctx.textAlign = "start";
+  }
+  function drawCrate(x, y, active) {
+    ctx.fillStyle = active ? "#d97706" : "#92400e"; ctx.fillRect(x - 9, y - 9, 18, 18);
+    ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2; ctx.strokeRect(x - 9, y - 9, 18, 18);
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 9); ctx.lineTo(x + 9, y + 9); ctx.moveTo(x + 9, y - 9); ctx.lineTo(x - 9, y + 9); ctx.stroke();
+  }
+  function drawShip() {
+    const s = ship; if (s.dead) return;
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a);
+    // Alevler
+    for (const [on, ex] of [[s.L, -8], [s.R, 8]]) {
+      if (!on) continue;
+      const fl = 12 + Math.random() * 8;
+      ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.moveTo(ex - 4, 12); ctx.lineTo(ex + 4, 12); ctx.lineTo(ex, 12 + fl); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.moveTo(ex - 2, 12); ctx.lineTo(ex + 2, 12); ctx.lineTo(ex, 12 + fl * 0.6); ctx.closePath(); ctx.fill();
+    }
+    // Bacaklar
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-7, 5); ctx.lineTo(-11, 14); ctx.moveTo(7, 5); ctx.lineTo(11, 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-14, 14); ctx.lineTo(-8, 14); ctx.moveTo(8, 14); ctx.lineTo(14, 14); ctx.stroke();
+    // Motorlar
+    ctx.fillStyle = "#475569"; ctx.fillRect(-11, 6, 6, 6); ctx.fillRect(5, 6, 6, 6);
+    // Gövde
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath(); ctx.moveTo(0, -14); ctx.quadraticCurveTo(12, -8, 11, 6); ctx.lineTo(-11, 6); ctx.quadraticCurveTo(-12, -8, 0, -14); ctx.fill();
+    ctx.fillStyle = "#fb923c"; ctx.fillRect(-11, 1, 22, 4);
+    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(0, -5, 4.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(-1.5, -6.5, 1.5, 0, TAU); ctx.fill();
+    if (carrying) { ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, -12); ctx.lineTo(-6, -17); ctx.moveTo(5, -12); ctx.lineTo(6, -17); ctx.stroke(); drawCrate(0, -25, true); }
+    ctx.restore();
+  }
+  function drawGauges() {
+    // Yakıt çubuğu
+    const fx = 10, fy = 10, fw = 120, fh = 12, f = fuel / lv.fuel;
+    ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(fx - 2, fy - 2, fw + 4, fh + 4);
+    ctx.fillStyle = f > 0.4 ? "#4ade80" : f > 0.2 ? "#facc15" : "#fb7185"; ctx.fillRect(fx, fy, fw * f, fh);
+    ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(10 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.fillText("YAKIT", fx + 4, fy + 10);
+    // Kargo ilerlemesi
+    ctx.textAlign = "right"; ctx.font = `700 ${Math.round(12 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+    ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(W - 128, 8, 120, 18);
+    const pn = (id) => (id === "S" ? "ÜS" : id), tgt = target();
+    ctx.fillStyle = "#fde68a"; ctx.fillText(`Kargo ${dIdx}/${lv.d.length}${tgt ? (carrying ? "  → " + pn(tgt) : "  al: " + pn(tgt)) : ""}`, W - 12, 22);
+    ctx.textAlign = "start";
+    // Hız göstergesi (iniş güvenli mi?)
+    if (!ship.landed && !ship.dead) {
+      const safe = ship.vy < SAFE_VY && Math.abs(ship.vx) < SAFE_VX && Math.abs(ship.a) < SAFE_ANG;
+      const sp = Math.hypot(ship.vx, ship.vy);
+      ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(fx - 2, fy + 18, fw + 4, 16);
+      ctx.fillStyle = safe ? "#4ade80" : "#fb7185";
+      ctx.fillRect(fx, fy + 20, Math.min(fw, sp / 160 * fw), 12);
+      ctx.fillStyle = "#fff"; ctx.fillText(safe ? "HIZ: İNİŞE UYGUN" : "HIZ: YÜKSEK", fx + 4, fy + 30);
+    }
+    // Hedef oku (ekranın içinde ama uzaksa)
+    const tg = target();
+    if (tg && pads[tg] && !ship.dead && !(ship.landed === tg)) {
+      const p = pads[tg], tx = (p.x0 + p.x1) / 2, ty = p.y - 20, dx = tx - ship.x, dy = ty - ship.y, d = Math.hypot(dx, dy);
+      if (d > 70) {
+        const ax = ship.x + dx / d * 34, ay = ship.y + dy / d * 34, a = Math.atan2(dy, dx);
+        ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+        ctx.fillStyle = carrying ? "rgba(74,222,128,.85)" : "rgba(251,146,60,.85)";
+        ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-2, 0); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+    // Dokunmatik ipucu
+    if (isTouch && playTime < 5 && state === "playing") {
+      ctx.globalAlpha = 0.5 * (1 - playTime / 5) + 0.15;
+      ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(13 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; ctx.textAlign = "center";
+      ctx.fillText("◀ sol yarı", W * 0.25, H - 18); ctx.fillText("sağ yarı ▶", W * 0.75, H - 18);
+      ctx.fillText("ikisi birden: yüksel", W / 2, H - 42);
+      ctx.textAlign = "start"; ctx.globalAlpha = 1;
+    }
+  }
+
+  function draw() {
+    const t = performance.now() / 1000;
+    ctx.save();
+    if (shake > 0) { const m = shake * 14; ctx.translate(rand(-0.5, 0.5) * m, rand(-0.5, 0.5) * m); }
+    drawBg(t);
+    if (lv) { drawMap(t); drawShip(); }
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (lv && state !== "menu") drawGauges();
+    if (msg) {
+      ctx.globalAlpha = Math.min(1, msg.life * 2); ctx.textAlign = "center";
+      ctx.font = `800 ${Math.round(16 * textBoost)}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+      const w = ctx.measureText(msg.text).width + 24;
+      ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(W / 2 - w / 2, 52, w, 30);
+      ctx.fillStyle = "#fff"; ctx.fillText(msg.text, W / 2, 73);
+      ctx.textAlign = "start"; ctx.globalAlpha = 1;
+    }
+    if (flash > 0) { ctx.fillStyle = `rgba(251,113,133,${flash * 0.3})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  const STEP = 1 / 120;
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === "playing") { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; if (state !== "playing") { acc = 0; break; } } } else acc = 0;
+    if (state !== "paused") effects(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function resize() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.max(0.3, Math.min((vw - 16 - __sideW(hud)) / W, (vh - __sideH(hud, 28)) / H, 1.6));
+    const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale), dpr = window.devicePixelRatio || 1;
+    textBoost = Math.max(1, Math.min(1.6, 0.85 / scale));
+    app.style.width = Math.max(cssW, Math.min(vw - 16, 330)) + "px"; stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    stage.style.setProperty("--s", Math.min(1.15, Math.max(0.75, scale)).toFixed(3));
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  resize(); setMuted(muted); updateHud();
+  requestAnimationFrame(loop);
+
+  window.__dbg = { get state() { return state; }, get ship() { return ship; }, get fuel() { return fuel; }, get pads() { return pads; }, get target() { return target(); }, get carrying() { return carrying; }, get dIdx() { return dIdx; },
+    get lv() { return lv; }, LEVELS, startLevel, setInput: (i) => { testInput = i; }, step: (n) => { for (let i = 0; i < n && state === "playing"; i++) step(STEP); }, isSolidAt };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060914">
+  <title>Mıknatıs Top</title>
+  <meta name="description" content="Basılı tut: mavi ray çeker, bırak: kırmızı ray. Çelik topu iki ray arasında dengede tut, cıvata topla, engellerden kıl payı geç.">
+  <link rel="canonical" href="https://abarow.com/noadgames/miknatis-top/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Mıknatıs Top · Mini Oyunlar">
+  <meta property="og:description" content="Basılı tut: mavi ray çeker, bırak: kırmızı ray. Çelik topu iki ray arasında dengede tut, cıvata topla, engellerden kıl payı geç.">
+  <meta property="og:url" content="https://abarow.com/noadgames/miknatis-top/">
+  <style>
+    :root { --bg:#060914; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#eef2ff; --muted:#9aa6c4; --accent:#60a5fa; --accent-hover:#93c5fd; --blue:#3b82f6; --red:#f43f5e; --gold:#fbbf24; --hud:42px; --pt:max(6px, env(safe-area-inset-top)); }
+    * { box-sizing:border-box; }
+    html, body { height:100%; margin:0; overflow:hidden; touch-action:none; overscroll-behavior:none; }
+    body { background:radial-gradient(ellipse at top,#14203d 0%,var(--bg) 62%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+    #app { position:fixed; left:0; top:0; right:0; height:100vh; height:100dvh; display:flex; flex-direction:column; gap:6px; padding:var(--pt) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    .hud { flex:none; position:relative; z-index:20; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:8px; height:var(--hud); }
+    .back { flex:none; display:inline-flex; align-items:center; justify-content:center; height:36px; padding:0 12px; border-radius:999px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .stats { flex:1 1 auto; min-width:0; display:flex; gap:12px; justify-content:center; align-items:baseline; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .actions { flex:none; display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; padding:0; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #stageWrap { flex:1 1 0; min-height:0; min-width:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    #stage { position:relative; border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px rgba(148,163,184,.16), 0 12px 40px rgba(0,0,0,.6); }
+    canvas { display:block; touch-action:none; }
+    .overlay { position:fixed; left:0; right:0; bottom:0; top:calc(var(--pt) + var(--hud) + 4px); z-index:10; display:flex; padding:14px 16px max(14px, env(safe-area-inset-bottom)); background:rgba(4,7,16,.78); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); overflow-y:auto; touch-action:pan-y; animation:fade .2s ease-out; }
+    #menuScreen { background:rgba(4,7,16,.62); }
+    .overlay.hidden, .hidden { display:none !important; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { margin:auto; max-width:440px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+    .title { margin:0; font-size:38px; font-weight:800; line-height:1.08; letter-spacing:.01em; }
+    .title .a1 { color:#93c5fd; text-shadow:0 0 18px rgba(59,130,246,.55); }
+    .title .a2 { color:#fda4af; text-shadow:0 0 18px rgba(244,63,94,.5); }
+    .title.crash { color:#fb7185; }
+    .sub { margin:-6px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:12px 14px; display:grid; gap:7px; color:var(--muted); line-height:1.42; font-size:14.5px; text-align:left; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:14px; }
+    .help b { color:var(--text); }
+    .cb { color:#93c5fd; font-weight:700; } .cr { color:#fda4af; font-weight:700; }
+    kbd { display:inline-block; min-width:1.6em; padding:0 5px; border-radius:5px; background:rgba(255,255,255,.12); border-bottom:2px solid rgba(255,255,255,.22); color:var(--text); font:inherit; font-size:.88em; text-align:center; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.08em; color:#06142b; background:linear-gradient(180deg,#93c5fd,#60a5fa); cursor:pointer; box-shadow:0 4px 18px rgba(96,165,250,.38); transition:transform .1s, filter .15s; }
+    .btn:hover { filter:brightness(1.08); }
+    .btn:active { transform:scale(.97); }
+    .btn.secondary { background:transparent; color:var(--text); box-shadow:none; border:1px solid rgba(255,255,255,.26); font-weight:700; font-size:.98em; padding:.62em 1.4em; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .nut { display:inline-block; width:.95em; height:.95em; vertical-align:-.1em; margin-right:3px; }
+    .big { font-size:56px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 0 22px rgba(147,197,253,.35); }
+    .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.14em; }
+    .badge { background:var(--gold); color:#1a1205; font-weight:800; font-size:.85em; padding:4px 12px; border-radius:999px; animation:pop .5s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes pop { from { transform:scale(0); } to { transform:scale(1); } }
+    .facts { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+    .fact { background:var(--panel); border-radius:12px; padding:6px 12px; font-size:13px; color:var(--muted); }
+    .fact b { display:block; color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .skins { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; }
+    .skin { position:relative; border:0; border-radius:14px; padding:10px 4px 8px; background:var(--panel); color:var(--text); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .skin:hover { background:var(--panel-hover); }
+    .skin.sel { box-shadow:inset 0 0 0 2px var(--accent); background:rgba(96,165,250,.14); }
+    .skin.locked .ball { filter:grayscale(.75) brightness(.55); }
+    .skin.cant { opacity:.6; }
+    .skin .ball { width:40px; height:40px; border-radius:50%; box-shadow:0 3px 10px rgba(0,0,0,.5); }
+    .skin .nm { font-size:12.5px; font-weight:700; }
+    .skin .pr { font-size:11.5px; color:var(--gold); font-weight:700; min-height:14px; }
+    .skin.shake { animation:shk .3s; }
+    @keyframes shk { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+    .wallet { font-size:15px; color:var(--muted); } .wallet b { color:var(--gold); font-size:19px; }
+    @media (max-width:370px) { .back { padding:0 10px; font-size:13px; } .stats { gap:8px; } .icon-btn { width:34px; } .title { font-size:32px; } .help { font-size:13.5px; } }
+    @media (max-height:700px) { .title { font-size:32px; } .help { font-size:13.5px; gap:5px; padding:10px 12px; } .card { gap:10px; } .big { font-size:46px; } }
+    /* Yatay telefon: üst çubuk sola, oyun alanı tüm yükseklikte */
+    @media (orientation:landscape) and (max-height:520px) {
+      #app { flex-direction:row; gap:8px; padding-top:max(8px, env(safe-area-inset-top)); }
+      .hud { flex-direction:column; width:96px; height:auto; max-width:none; margin:0; align-items:stretch; justify-content:space-between; gap:8px; }
+      .stats { flex-direction:column; align-items:center; gap:6px; flex:0 1 auto; }
+      .stats span { display:flex; flex-direction:column; align-items:center; line-height:1.15; }
+      .actions { justify-content:center; }
+      .overlay { top:0; left:calc(max(8px, env(safe-area-inset-left)) + 104px); padding-top:10px; }
+      .title { font-size:28px; } .help { font-size:13px; gap:3px; padding:8px 12px; } .card { gap:8px; max-width:560px; } .big { font-size:40px; }
+      .skins { grid-template-columns:repeat(8, 1fr); } .skin .ball { width:32px; height:32px; }
+      .help .opt { display:none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .overlay, .badge, .skin.shake { animation:none; } }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="nutIco" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#fbbf24"/><circle cx="12" cy="12" r="3.6" fill="#1f2937"/></symbol></defs></svg>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar">← Oyunlar</a>
+    <div class="stats" aria-live="off">
+      <span>Puan <b id="hudScore">0</b></span>
+      <span>Rekor <b id="hudBest">0</b></span>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stageWrap"><div id="stage"><canvas id="cv" aria-label="Mıknatıs tüneli"></canvas></div></div>
+</div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <h1 class="title"><span class="a1">Mıknatıs</span> <span class="a2">Top</span></h1>
+    <ul class="help">
+      <li>Çelik top kendi ilerler. <b>Basılı tut</b>: <span class="cb">mavi ray</span> çeker. <b>Bırak</b>: <span class="cr">kırmızı ray</span> çeker.</li>
+      <li>Topu iki ray arasında dengede tut: raylara <b>yapışma</b>, demir engellere <b>çarpma</b>.</li>
+      <li><svg class="nut"><use href="#nutIco"/></svg><b>Cıvata</b> topla, engelleri <b>kıl payı</b> geç: kombo çarpanı büyür.</li>
+      <li class="opt">Ekranın <b>her yeri</b> çalışır · <kbd>Boşluk</kbd> / ok tuşları · Duraklat <kbd>P</kbd> · Ses <kbd>M</kbd></li>
+    </ul>
+    <div class="row"><button class="btn" id="btnStart">Başla</button><button class="btn secondary" id="btnShop1">Toplar</button></div>
+    <p class="hint">Rekor: <b id="menuBest">0</b> · <svg class="nut"><use href="#nutIco"/></svg><b id="menuBolts">0</b> cıvata</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="card">
+    <h2 class="title">Duraklatıldı</h2>
+    <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnRestartP">Yeniden Başla</button><button class="btn secondary" id="btnMenuP">Menü</button></div>
+    <p class="hint"><kbd>P</kbd> / <kbd>Esc</kbd> ile devam et</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overScreen">
+  <div class="card">
+    <h2 class="title crash" id="overTitle">ÇARPTIN!</h2>
+    <p class="sub" id="overSub"></p>
+    <div><div class="label">Puan</div><div class="big" id="finalScore">0</div></div>
+    <span class="badge hidden" id="newRecord">YENİ REKOR!</span>
+    <div class="facts">
+      <div class="fact">Mesafe<b id="fDist">0 m</b></div>
+      <div class="fact">Cıvata<b id="fBolts">0</b></div>
+      <div class="fact">Kıl payı<b id="fNear">0</b></div>
+      <div class="fact">Rekor<b id="fBest">0</b></div>
+    </div>
+    <div class="row"><button class="btn" id="btnRestart">Tekrar Oyna</button><button class="btn secondary" id="btnShop2">Toplar</button><button class="btn secondary" id="btnMenuO">Menü</button></div>
+    <p class="hint">Ekrana <b>dokun</b> ya da <kbd>Enter</kbd>: hemen tekrar</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="shopScreen">
+  <div class="card">
+    <h2 class="title" style="font-size:30px">Toplar</h2>
+    <p class="wallet"><svg class="nut"><use href="#nutIco"/></svg><b id="shopBolts">0</b> cıvata</p>
+    <div class="skins" id="skins"></div>
+    <p class="hint">Topladığın cıvatalarla yeni toplar aç. Görünüş değişir, fizik aynı kalır.</p>
+    <button class="btn" id="btnShopClose">Tamam</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  // @@SIM-BEGIN
+  // Kanonik alan: x = yanal (0..W), s = ileri mesafe. Dikeyde ileri = yukarı, yatayda ileri = sağ.
+  const W = 360, RW = 16, R = 10, ACC = 1050, DAMP = 1.6, STEP = 1 / 120;
+  const SPA = 490, SPB = 250, SPK = 32000, KREACH = 150;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const speedAt = (s) => SPA - SPB * Math.exp(-s / SPK);
+  const timeAt = (s) => (s + SPK * Math.log((SPA - SPB * Math.exp(-s / SPK)) / (SPA - SPB))) / SPA;
+  const diffAt = (s) => clamp((s - 900) / 52000, 0, 1);
+  function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function barRects(gaps, s0, s1) {
+    const r = []; let x = 0;
+    for (const g of gaps) { if (g[0] > x) r.push([x, g[0], s0, s1]); x = g[1]; }
+    if (x < W) r.push([x, W, s0, s1]);
+    return r;
+  }
+
+  function makeCourse(seed) {
+    const rnd = mulberry32((seed >>> 0) || 1);
+    const rr = (a, b) => a + rnd() * (b - a);
+    const C = { seed, obs: [], bolts: [], i0: 0, ni: 0, bi: 0, endS: 820, lastC: W / 2, alts: [[W / 2, W / 2]], lastDir: 0, lastShift: 0, n: 0 };
+    function addBolts(sA, xA, sB, xB) {
+      if (sB - sA < 150) return;
+      const n = 1 + Math.floor(rnd() * 3);
+      for (let k = 0; k < n; k++) {
+        const f = n === 1 ? 0.5 : 0.3 + 0.4 * (k / (n - 1));
+        const e = f * f * (3 - 2 * f);
+        C.bolts.push({ s: sA + (sB - sA) * f, x: xA + (xB - xA) * e, got: false });
+      }
+    }
+    function pickType(d, n) {
+      if (n < 3) return "bar";
+      const w = [["bar", 1], ["double", d > 0.06 ? 0.45 : 0], ["block", 0.35 + 0.3 * d], ["slider", d > 0.15 ? 0.25 + 0.65 * d : 0],
+        ["mines", d > 0.1 ? 0.45 : 0], ["rotor", d > 0.25 ? 0.2 + 0.45 * d : 0]];
+      let sum = 0; for (const e of w) sum += e[1];
+      let r = rnd() * sum;
+      for (const e of w) { r -= e[1]; if (r < 0) return e[0]; }
+      return "bar";
+    }
+    function gen() {
+      const d = diffAt(C.endS), n = C.n++, v = speedAt(C.endS);
+      const gw = n < 3 ? 176 - n * 10 : lerp(150, 88, d) * rr(0.96, 1.08), hw = gw / 2;
+      const lo = RW + hw + 12, hi = W - RW - hw - 12;
+      const base = lerp(430, 250, d) * rr(0.9, 1.12);
+      const reach = KREACH * (base / v) * (base / v);
+      let c = rnd() < 0.62 ? clamp(C.lastC + rr(-reach, reach), lo, hi) : rr(lo, hi);
+      if (n === 0) c = W / 2 + rr(-40, 40);
+      // Önceki engelin her geçilebilir yerinden (alternatif yollar dahil) yeni boşluğa ulaşılabilmeli
+      let shift = 0; for (const a of C.alts) shift = Math.max(shift, Math.abs(c - a[0]), Math.abs(c - a[1]));
+      // Yön değiştirmek önceki hareketin momentumunu yenmeyi gerektirir: ek pay
+      const dir = Math.sign(c - C.lastC);
+      if (dir && C.lastDir && dir !== C.lastDir) shift += 0.5 * C.lastShift;
+      const alts = [[c, c]];
+      const altIv = (x0, x1) => { const a = clamp(x0 + R + 4, RW + R + 6, W - RW - R - 6), b = clamp(x1 - R - 4, RW + R + 6, W - RW - R - 6); if (b > a) alts.push([a, b]); };
+      const gap = Math.max(base, v * Math.sqrt(shift / KREACH));
+      const s0 = C.endS + gap;
+      let type = pickType(d, n), ob = null;
+      if (type === "double") {
+        const cands = [];
+        for (let x = lo; x <= hi; x += 6) if (Math.abs(x - c) >= gw + 46) cands.push(x);
+        if (cands.length) {
+          const c2 = cands[Math.floor(rnd() * cands.length)]; alts.push([c2, c2]);
+          const gaps = [[c - hw, c + hw], [c2 - hw, c2 + hw]].sort((a, b) => a[0] - b[0]);
+          ob = { type, s0, s1: s0 + 18, gaps, rects: barRects(gaps, s0, s0 + 18) };
+        } else type = "bar";
+      }
+      if (type === "block") {
+        const bw = rr(80, 150), th = rr(34, 70);
+        let b0, b1;
+        if (c < W / 2) { b0 = c + hw; b1 = b0 + bw; if (W - RW - b1 < gw * 0.9) b1 = W; else altIv(b1, W - RW); }
+        else { b1 = c - hw; b0 = b1 - bw; if (b0 - RW < gw * 0.9) b0 = 0; else altIv(RW, b0); }
+        ob = { type, s0, s1: s0 + th, rects: [[b0, b1, s0, s0 + th]], wall: b0 === 0 || b1 === W };
+      }
+      if (type === "slider") {
+        const hw2 = hw + 6, om = rr(1.3, 2.3) * (0.85 + 0.3 * d), ph = rr(0, Math.PI * 2), tc = timeAt(s0 + 8);
+        let amp = rr(30, 62) * (0.6 + 0.6 * d), c0 = 0, ok = false;
+        for (let k = 0; k < 7 && !ok; k++) {
+          c0 = c - amp * Math.sin(om * tc + ph);
+          ok = c0 - amp - hw2 >= RW + 8 && c0 + amp + hw2 <= W - RW - 8;
+          if (!ok) amp *= 0.7;
+        }
+        if (ok && amp > 12) ob = { type, s0, s1: s0 + 16, c0, amp, om, ph, hw: hw2 };
+        else type = "bar";
+      }
+      if (type === "mines") {
+        const r = 10, sc = s0 + r, sp = 38, mines = [];
+        // boşluğun iki yanından duvara kadar; mayın ile ray arasında top sığacak aralık kalmasın
+        for (let x = c - hw - r; ; x -= sp) { mines.push([x, sc, r]); if (x - r - RW < 2 * R - 2) break; }
+        for (let x = c + hw + r; ; x += sp) { mines.push([x, sc, r]); if (W - RW - x - r < 2 * R - 2) break; }
+        ob = { type, s0, s1: sc + r, mines };
+      }
+      if (type === "rotor") {
+        const L = rr(44, 64), ext = L + 7, om = (rnd() < 0.5 ? -1 : 1) * rr(1.6, 2.5) * (0.85 + 0.3 * d);
+        const cx = c < W / 2 ? c + hw + 14 + ext + rr(0, 26) : c - hw - 14 - ext - rr(0, 26);
+        if (cx > RW + 22 && cx < W - RW - 22) {
+          ob = { type, s0, s1: s0 + 2 * ext, cx, sc: s0 + ext, L, om, ph: rr(0, Math.PI) };
+          const far = c < W / 2 ? [cx + ext, W - RW] : [RW, cx - ext];
+          if (far[1] - far[0] > 2 * R) altIv(far[0], far[1]);
+        }
+        else type = "bar";
+      }
+      if (!ob) { const gaps = [[c - hw, c + hw]]; ob = { type: "bar", s0, s1: s0 + 18, gaps, rects: barRects(gaps, s0, s0 + 18) }; }
+      ob.c = c; ob.mc = Infinity; ob.done = false; ob.id = n;
+      addBolts(C.endS, C.lastC, s0, c);
+      if ((ob.type === "bar" || ob.type === "double") && rnd() < 0.22) C.bolts.push({ s: (ob.s0 + ob.s1) / 2, x: c, got: false, gap: true });
+      C.obs.push(ob);
+      C.endS = ob.s1; C.lastDir = Math.sign(c - C.lastC); C.lastShift = Math.abs(c - C.lastC); C.lastC = c; C.alts = alts;
+    }
+    C.ensure = (s) => { while (C.endS < s) gen(); };
+    C.prune = (s) => {
+      while (C.i0 < C.obs.length && C.obs[C.i0].s1 + 60 < s) C.i0++;
+      const k = Math.min(C.i0, C.ni);
+      if (k > 200) { C.obs.splice(0, k); C.i0 -= k; C.ni -= k; }
+      if (C.bi > 300) { C.bolts.splice(0, C.bi); C.bi = 0; }
+    };
+    return C;
+  }
+
+  function rectDist(x0, x1, s0, s1, x, s) {
+    const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, ds = s < s0 ? s0 - s : s > s1 ? s - s1 : 0;
+    return (dx === 0 && ds === 0 ? 0 : Math.sqrt(dx * dx + ds * ds)) - R;
+  }
+  function sliderGap(o, t) { return o.c0 + o.amp * Math.sin(o.om * t + o.ph); }
+  function rotorAng(o, t) { return o.ph + o.om * t; }
+  function obDist(o, x, s, t) {
+    let m = Infinity;
+    if (o.type === "slider") {
+      const g = sliderGap(o, t);
+      m = Math.min(rectDist(0, g - o.hw, o.s0, o.s1, x, s), rectDist(g + o.hw, W, o.s0, o.s1, x, s));
+    } else if (o.type === "mines") {
+      for (const q of o.mines) { const dx = x - q[0], ds = s - q[1], dd = Math.sqrt(dx * dx + ds * ds) - q[2] - R; if (dd < m) m = dd; }
+    } else if (o.type === "rotor") {
+      const a = rotorAng(o, t), ex = Math.cos(a) * o.L, es = Math.sin(a) * o.L;
+      const px = x - (o.cx - ex), ps = s - (o.sc - es), qx = 2 * ex, qs = 2 * es;
+      const u = clamp((px * qx + ps * qs) / (qx * qx + qs * qs), 0, 1);
+      const dx = px - qx * u, ds = ps - qs * u;
+      m = Math.sqrt(dx * dx + ds * ds) - 6 - R;
+    } else {
+      for (const q of o.rects) { const dd = rectDist(q[0], q[1], q[2], q[3], x, s); if (dd < m) m = dd; }
+    }
+    return m;
+  }
+  const railDist = (x) => Math.min(x - RW, W - RW - x) - R;
+  function hitDist(C, x, s, t) {
+    let m = railDist(x);
+    const obs = C.obs;
+    for (let i = C.i0; i < obs.length; i++) {
+      const o = obs[i];
+      if (o.s0 > s + R + 1) break;
+      if (o.s1 < s - R - 1) continue;
+      const dd = obDist(o, x, s, t);
+      if (dd < m) m = dd;
+    }
+    return m;
+  }
+  // Tek sabit adım: ileri hız mesafeye bağlı, yanal kuvvet aktif raya doğru (yakındayken daha güçlü).
+  function simStep(st, hold, C) {
+    st.t += STEP;
+    st.s += speedAt(st.s) * STEP;
+    const dist = hold ? st.x - RW : W - RW - st.x;
+    const prox = 1 - clamp(dist / (W - 2 * RW), 0, 1);
+    st.vx += (hold ? -1 : 1) * ACC * (0.78 + 0.5 * prox * prox) * STEP;
+    st.vx -= st.vx * DAMP * STEP;
+    st.x += st.vx * STEP;
+    return hitDist(C, st.x, st.s, st.t);
+  }
+  // İleriye bakan arama pilotu (menü gösterisi ve testler için).
+  function makePilot(C, opt) {
+    opt = opt || {};
+    const SEG = opt.seg || 6, BUD = opt.budget || 5000, MAR = opt.margin == null ? 1.5 : opt.margin;
+    let vis, nodes, deep, H = opt.h || 20;
+    function run(st, a) { for (let i = 0; i < SEG; i++) if (simStep(st, a, C) < MAR) return false; return true; }
+    function dfs(st, depth, prefer) {
+      if (depth > deep) deep = depth;
+      if (depth >= H) return true;
+      if (++nodes > BUD) return false;
+      for (let k = 0; k < 2; k++) {
+        const a = k === 0 ? prefer : !prefer, n = { x: st.x, vx: st.vx, s: st.s, t: st.t };
+        if (!run(n, a)) continue;
+        const key = depth * 1e7 + Math.round(n.x / 3) * 1e3 + (Math.round(n.vx / 25) + 500);
+        if (vis.has(key)) continue;
+        vis.add(key);
+        if (dfs(n, depth + 1, a)) return true;
+      }
+      return false;
+    }
+    return function decide(st, prev) {
+      if (opt.look) H = Math.ceil(opt.look / speedAt(st.s) / (SEG * STEP));
+      let best = prev, bestDeep = -1;
+      for (let k = 0; k < 2; k++) {
+        const a = k === 0 ? prev : !prev, n = { x: st.x, vx: st.vx, s: st.s, t: st.t };
+        vis = new Set(); nodes = 0; deep = 0;
+        if (!run(n, a)) continue;
+        if (dfs(n, 1, a)) return a;
+        if (deep > bestDeep) { bestDeep = deep; best = a; }
+      }
+      return best;
+    };
+  }
+  // @@SIM-END
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("cv"), ctx = canvas.getContext("2d"), wrap = $("stageWrap"), stage = $("stage");
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), over: $("overScreen"), shop: $("shopScreen") };
+  const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = mqReduce.matches;
+  if (mqReduce.addEventListener) mqReduce.addEventListener("change", (e) => { reducedMotion = e.matches; });
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2, LA = 470;
+  const DBG = location.hash === "#dbg" || location.hash.startsWith("#dbg&");
+
+  // ---------- Toplar (görünüşler) ----------
+  const SKINS = [
+    { id: "celik", name: "Çelik", cost: 0, c: ["#f8fafc", "#94a3b8", "#1e293b"], tr: "#cbd5e1" },
+    { id: "bakir", name: "Bakır", cost: 30, c: ["#ffe4cc", "#d9773f", "#4a1d0a"], tr: "#fb923c" },
+    { id: "krom", name: "Krom", cost: 70, c: ["#e0f2fe", "#38bdf8", "#0c2a4a"], tr: "#7dd3fc" },
+    { id: "altin", name: "Altın", cost: 130, c: ["#fffbe0", "#eab308", "#5a3206"], tr: "#fde047" },
+    { id: "zumrut", name: "Zümrüt", cost: 210, c: ["#dcfce7", "#22c55e", "#052e16"], tr: "#4ade80" },
+    { id: "ametist", name: "Ametist", cost: 320, c: ["#fae8ff", "#c026d3", "#2e0638"], tr: "#e879f9" },
+    { id: "kor", name: "Kor", cost: 480, c: ["#fff7c2", "#f97316", "#5b0d0d"], tr: "#fb923c", glow: "rgba(249,115,22,.55)" },
+    { id: "gece", name: "Gece", cost: 700, c: ["#c7d2fe", "#312e81", "#020617"], tr: "#a5b4fc", glow: "rgba(129,140,248,.55)" },
+  ];
+
+  // ---------- Kayıt ----------
+  let best = Math.max(0, parseInt(load("miknatis.best"), 10) || 0);
+  let wallet = Math.max(0, parseInt(load("miknatis.bolts"), 10) || 0);
+  let owned = ["celik"];
+  try { const o = JSON.parse(load("miknatis.skins") || "[]"); if (Array.isArray(o)) owned = Array.from(new Set(["celik", ...o.filter((x) => SKINS.some((k) => k.id === x))])); } catch { /* yoksay */ }
+  let skinId = load("miknatis.skin"); if (!owned.includes(skinId)) skinId = "celik";
+  const skinOf = () => SKINS.find((k) => k.id === skinId) || SKINS[0];
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("miknatis.muted") === "1", noiseBuf = null, hum = null;
+  function ac() {
+    if (!AC) { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; AC = new A(); } catch { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, type = "square", v = 0.04, f2 = null, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function noise(d, v = 0.06, freq = 1200, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+    s.buffer = noiseBuf; f.type = "bandpass"; f.frequency.value = freq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  const lastS = {};
+  const thr = (n, gap) => { const now = performance.now(); if ((lastS[n] || 0) + gap > now) return false; lastS[n] = now; return true; };
+  const sfx = {
+    start: () => { tone(330, 0.08, "triangle", 0.05); tone(495, 0.1, "triangle", 0.05, null, 0.07); tone(660, 0.14, "triangle", 0.05, null, 0.14); },
+    pol: (h) => thr("pol", 45) && tone(h ? 480 : 360, 0.045, "square", 0.016, h ? 640 : 270),
+    bolt: (m) => thr("bolt", 40) && (tone(1180 + m * 110, 0.07, "triangle", 0.045), tone(1770 + m * 160, 0.09, "sine", 0.028, null, 0.04)),
+    near: () => thr("near", 90) && (noise(0.16, 0.05, 2600), tone(880, 0.12, "sine", 0.03, 1320)),
+    mile: () => thr("mile", 300) && (tone(660, 0.08, "triangle", 0.04), tone(990, 0.12, "triangle", 0.04, null, 0.08)),
+    crash: () => { noise(0.45, 0.13, 700); noise(0.2, 0.08, 3200); tone(240, 0.5, "sawtooth", 0.06, 40); },
+    record: () => [0, 4, 7, 12].forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.2, "triangle", 0.05, null, i * 0.09)),
+    buy: () => { tone(880, 0.08, "triangle", 0.05); tone(1320, 0.14, "triangle", 0.05, null, 0.08); },
+    pick: () => thr("pick", 60) && tone(700, 0.05, "triangle", 0.035),
+    deny: () => tone(160, 0.14, "square", 0.03),
+  };
+  // Mıknatıs uğultusu: tek kalıcı osilatör, tutunca gerilir.
+  function humOn() {
+    if (muted || hum) return; const a = ac(); if (!a) return;
+    try {
+      const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+      o.type = "sawtooth"; o.frequency.value = 58; o2.type = "sine"; o2.frequency.value = 116;
+      f.type = "lowpass"; f.frequency.value = 320; f.Q.value = 4; g.gain.value = 0;
+      o.connect(f); o2.connect(f); f.connect(g).connect(a.destination); o.start(); o2.start();
+      hum = { o, o2, f, g };
+    } catch { hum = null; }
+  }
+  function humSet(h, prox) {
+    if (!hum || !AC) return; const t = AC.currentTime;
+    hum.o.frequency.setTargetAtTime(h ? 84 + prox * 30 : 56 + prox * 20, t, 0.05);
+    hum.o2.frequency.setTargetAtTime(h ? 168 + prox * 60 : 112 + prox * 40, t, 0.05);
+    hum.f.frequency.setTargetAtTime(h ? 760 + prox * 600 : 300 + prox * 300, t, 0.06);
+    hum.g.gain.setTargetAtTime(h ? 0.03 : 0.016, t, 0.05);
+  }
+  function humOff() {
+    if (!hum || !AC) { hum = null; return; }
+    const t = AC.currentTime, h = hum; hum = null;
+    try { h.g.gain.setTargetAtTime(0, t, 0.04); h.o.stop(t + 0.3); h.o2.stop(t + 0.3); } catch { /* yoksay */ }
+  }
+  function setMuted(m) {
+    muted = m; store("miknatis.muted", m ? "1" : "0");
+    $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none";
+    $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat");
+    if (m) humOff(); else if (state === "play") { humOn(); humSet(run.hold, 0); }
+  }
+
+  // ---------- Oyun durumu ----------
+  let state = "menu", run = null, demo = null, demoPilot = null, demoWait = 0, dbgSeed = null;
+  let overReady = false, overTimer = null, deathT = 0, shake = 0, flash = 0, time = 0, firstRun = true, readyT = 0;
+  let particles = [], floats = [];
+  const pointers = new Set(), keys = new Set();
+  const holdNow = () => pointers.size > 0 || keys.size > 0;
+
+  function newRun(isDemo) {
+    const seed = (dbgSeed != null && !isDemo) ? dbgSeed : (Math.random() * 4294967296) >>> 0;
+    const C = makeCourse(seed); C.ensure(2200);
+    return { C, st: { x: W / 2, vx: 0, s: 0, t: 0 }, hold: false, bonus: 0, bolts: 0, near: 0, combo: 0, comboT: 0, score: 0, mile: 0,
+      dead: false, cause: "", demo: !!isDemo, trail: [], seed, decideIn: 0 };
+  }
+  const multOf = (G) => Math.min(5, 1 + Math.floor(G.combo / 3));
+
+  function addFloat(x, s, text, col, big) { if (floats.length < 24) floats.push({ x, s, text, col, life: 1.1, max: 1.1, big: !!big }); }
+  function burst(x, s, n, cols, sp, life) {
+    if (reducedMotion) n = Math.ceil(n / 2);
+    for (let i = 0; i < n && particles.length < 420; i++) {
+      const a = Math.random() * TAU, v = Math.random() * sp;
+      particles.push({ x, s, vx: Math.cos(a) * v, vs: Math.sin(a) * v, life: rand(life * 0.5, life), max: life, col: cols[i % cols.length], sz: rand(1.5, 3.5) });
+    }
+  }
+
+  // Bir sabit adım: fizik + toplama + kıl payı + kombo
+  function gameStep(G) {
+    const C = G.C, st = G.st;
+    const d = simStep(st, G.hold, C);
+    if (d < 0) { G.dead = true; G.cause = railDist(st.x) <= d + 1e-6 ? "rail" : "obs"; return false; }
+    C.ensure(st.s + 1900); C.prune(st.s - 260);
+    if (G.comboT > 0) { G.comboT -= STEP; if (G.comboT <= 0) G.combo = 0; }
+    // cıvatalar
+    const bs = C.bolts;
+    while (C.bi < bs.length && (bs[C.bi].got || bs[C.bi].s < st.s - 40)) C.bi++;
+    for (let i = C.bi; i < bs.length; i++) {
+      const b = bs[i];
+      if (b.s > st.s + 30) break;
+      if (b.got) continue;
+      const dx = b.x - st.x, ds = b.s - st.s;
+      if (dx * dx + ds * ds < (R + 11) * (R + 11)) {
+        b.got = true; G.bolts++; G.combo++; G.comboT = 3;
+        const m = multOf(G), p = 2 * m; G.bonus += p;
+        if (!G.demo) { sfx.bolt(m); addFloat(b.x, b.s, "+" + p, "#fde68a"); }
+        burst(b.x, b.s, 10, ["#fde68a", "#fbbf24", "#ffffff"], 160, 0.45);
+      }
+    }
+    // engel geçişleri (kıl payı)
+    const obs = C.obs;
+    for (let i = C.ni; i < obs.length; i++) {
+      const o = obs[i];
+      if (o.s0 - R - 30 > st.s) break;
+      if (o.done) { if (i === C.ni) C.ni++; continue; }
+      if (st.s - R - 2 > o.s1) {
+        o.done = true; if (i === C.ni) C.ni++;
+        if (o.mc < 7) {
+          G.near++; G.combo++; G.comboT = 3;
+          const m = multOf(G), p = 5 * m; G.bonus += p;
+          if (!G.demo) { sfx.near(); addFloat(st.x, st.s + 30, "Kıl payı! +" + p, "#a5f3fc", true); }
+          burst(st.x, st.s, 12, ["#a5f3fc", "#ffffff", "#60a5fa"], 200, 0.4);
+        }
+      } else {
+        const dd = obDist(o, st.x, st.s, st.t);
+        if (dd < o.mc) o.mc = dd;
+      }
+    }
+    G.score = Math.floor(st.s / 40) + G.bonus;
+    const mm = Math.floor(st.s / 40 / 250);
+    if (mm > G.mile) { G.mile = mm; if (!G.demo) { sfx.mile(); addFloat(W / 2, st.s + 140, mm * 250 + " m", "#c7d2fe", true); } }
+    return true;
+  }
+
+  // ---------- Arayüz ----------
+  function show(name) { for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  let shownScore = -1, shownBest = -1;
+  function updateHud() {
+    const sc = run && state !== "menu" ? run.score : 0, b = Math.max(best, sc);
+    if (sc !== shownScore) { shownScore = sc; $("hudScore").textContent = sc; }
+    if (b !== shownBest) { shownBest = b; $("hudBest").textContent = b; }
+  }
+  function refreshMenu() { $("menuBest").textContent = best; $("menuBolts").textContent = wallet; }
+  function blurActive() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+
+  function toMenu() {
+    clearTimeout(overTimer); humOff(); state = "menu"; run = null; overReady = false;
+    $("btnPause").disabled = true; refreshMenu(); show("menu"); updateHud();
+  }
+  // Başla: ilk turda topu ortada bekletip kısa öğretici göster; sonrakilerde hemen başla.
+  function startGame(fromTap) {
+    ac(); clearTimeout(overTimer);
+    run = newRun(false); particles = []; floats = []; shake = 0; flash = 0; overReady = false;
+    show(null); $("btnPause").disabled = false; blurActive();
+    shownScore = -1; updateHud();
+    if (firstRun && !fromTap) { state = "ready"; readyT = 0; }
+    else { state = "play"; run.hold = holdNow(); humOn(); humSet(run.hold, 0); sfx.start(); }
+    firstRun = false;
+  }
+  function beginPlay() { if (state !== "ready") return; state = "play"; run.hold = holdNow(); humOn(); humSet(run.hold, 0); sfx.start(); }
+  function pauseGame() {
+    if (state !== "play" && state !== "ready") return;
+    run.pausedFrom = state; state = "paused"; humOff(); pointers.clear(); keys.clear(); show("pause");
+  }
+  function resumeGame() {
+    if (state !== "paused") return;
+    state = run.pausedFrom || "play"; show(null); blurActive();
+    if (state === "play") { run.hold = holdNow(); humOn(); humSet(run.hold, 0); }
+  }
+  function crash() {
+    const G = run; state = "over"; deathT = 0; humOff();
+    const st = G.st, sk = skinOf();
+    burst(st.x, st.s, 46, [sk.c[0], sk.c[1], "#fde047", G.cause === "rail" ? (st.x < W / 2 ? "#60a5fa" : "#fb7185") : "#fbbf24"], 320, 0.9);
+    shake = reducedMotion ? 0 : 0.45; flash = 1; sfx.crash();
+    if (navigator.vibrate) { try { navigator.vibrate(120); } catch { /* yoksay */ } }
+    $("btnPause").disabled = true;
+    const isRecord = G.score > best;
+    if (isRecord) { best = G.score; store("miknatis.best", best); }
+    wallet += G.bolts; store("miknatis.bolts", wallet);
+    $("overTitle").textContent = G.cause === "rail" ? "YAPIŞTIN!" : "ÇARPTIN!";
+    $("overSub").textContent = G.cause === "rail" ? (st.x < W / 2 ? "Top mavi raya yapıştı" : "Top kırmızı raya yapıştı") : "Demir engele çarptın";
+    $("finalScore").textContent = G.score; $("fDist").textContent = Math.floor(st.s / 40) + " m";
+    $("fBolts").textContent = G.bolts; $("fNear").textContent = G.near; $("fBest").textContent = best;
+    $("newRecord").classList.toggle("hidden", !(isRecord && G.score > 0));
+    shownBest = -1; updateHud(); refreshMenu();
+    overTimer = setTimeout(() => { if (state !== "over") return; show("over"); overReady = false; setTimeout(() => { overReady = true; }, 280); if (isRecord && G.score > 0) sfx.record(); }, 700);
+  }
+
+  // ---------- Mağaza ----------
+  let shopBack = "menu";
+  function openShop(from) { shopBack = from; buildShop(); show("shop"); }
+  function closeShop() { show(shopBack === "over" ? "over" : "menu"); if (shopBack === "over") overReady = true; refreshMenu(); }
+  function buildShop() {
+    $("shopBolts").textContent = wallet;
+    const box = $("skins"); box.textContent = "";
+    for (const k of SKINS) {
+      const b = document.createElement("button"), have = owned.includes(k.id);
+      b.className = "skin" + (k.id === skinId ? " sel" : "") + (have ? "" : " locked") + (!have && wallet < k.cost ? " cant" : "");
+      b.setAttribute("aria-label", k.name + (have ? "" : ", " + k.cost + " cıvata"));
+      const ball = document.createElement("span"); ball.className = "ball";
+      ball.style.background = `radial-gradient(circle at 34% 30%, ${k.c[0]} 0%, ${k.c[1]} 42%, ${k.c[2]} 100%)`;
+      if (k.glow) ball.style.boxShadow = `0 0 14px ${k.glow}, 0 3px 10px rgba(0,0,0,.5)`;
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = k.name;
+      const pr = document.createElement("span"); pr.className = "pr";
+      pr.textContent = k.id === skinId ? "Seçili" : have ? "Seç" : k.cost + " cıvata";
+      if (have) pr.style.color = k.id === skinId ? "var(--accent)" : "var(--muted)";
+      b.append(ball, nm, pr);
+      b.addEventListener("click", () => {
+        ac();
+        if (owned.includes(k.id)) { skinId = k.id; store("miknatis.skin", skinId); sfx.pick(); }
+        else if (wallet >= k.cost) {
+          wallet -= k.cost; owned.push(k.id); skinId = k.id;
+          store("miknatis.bolts", wallet); store("miknatis.skins", JSON.stringify(owned)); store("miknatis.skin", skinId); sfx.buy();
+        } else { sfx.deny(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
+        buildShop();
+      });
+      box.appendChild(b);
+    }
+  }
+
+  // ---------- Girdi ----------
+  const HOLD_KEYS = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"];
+  const isUi = (t) => t && t.closest && t.closest("button, a, input, .skins");
+  function pressStart() {
+    if (state === "ready") beginPlay();
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (isUi(e.target)) return;
+    ac();
+    if (state === "over" && overReady && screens.over.contains(e.target)) { pointers.add(e.pointerId); e.preventDefault(); startGame(true); return; }
+    if (state !== "play" && state !== "ready") return;
+    if (e.target.closest && e.target.closest(".overlay")) return;
+    e.preventDefault();
+    pointers.add(e.pointerId);
+    pressStart();
+  }, { passive: false });
+  const up = (e) => { pointers.delete(e.pointerId); };
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("dblclick", (e) => e.preventDefault());
+  window.addEventListener("keydown", (e) => {
+    const code = e.code || e.key, isEnter = code === "Enter" || code === "NumpadEnter";
+    if ((isEnter || code === "Space") && e.target instanceof HTMLButtonElement) return;
+    if (code === "KeyM") { ac(); setMuted(!muted); return; }
+    if (code === "KeyP" || code === "Escape") {
+      if (state === "play" || state === "ready") pauseGame(); else if (state === "paused") resumeGame();
+      else if (code === "Escape" && !screens.shop.classList.contains("hidden")) closeShop();
+      return;
+    }
+    if (HOLD_KEYS.includes(code)) {
+      if (state === "play" || state === "ready") { e.preventDefault(); if (!e.repeat) { ac(); keys.add(code); pressStart(); } return; }
+    }
+    if (isEnter || code === "Space") {
+      e.preventDefault(); ac();
+      if (state === "menu" && screens.shop.classList.contains("hidden")) startGame(false);
+      else if (state === "over" && overReady && !screens.over.classList.contains("hidden")) startGame(true);
+      else if (state === "paused") resumeGame();
+    }
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code || e.key));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  window.addEventListener("blur", () => { pauseGame(); pointers.clear(); keys.clear(); });
+  $("btnStart").addEventListener("click", () => startGame(false));
+  $("btnRestart").addEventListener("click", () => startGame(true));
+  $("btnRestartP").addEventListener("click", () => startGame(true));
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnMenuP").addEventListener("click", toMenu);
+  $("btnMenuO").addEventListener("click", toMenu);
+  $("btnShop1").addEventListener("click", () => openShop("menu"));
+  $("btnShop2").addEventListener("click", () => openShop("over"));
+  $("btnShopClose").addEventListener("click", closeShop);
+  $("btnPause").addEventListener("click", (e) => { state === "paused" ? resumeGame() : pauseGame(); e.currentTarget.blur(); });
+  $("btnMute").addEventListener("click", (e) => { ac(); setMuted(!muted); e.currentTarget.blur(); });
+
+  // ---------- Boyut ----------
+  let portrait = true, VL = 640, sc = 1, dpr = 1, cssW = 360, cssH = 640, bgGrad = null;
+  function resize() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    portrait = h >= w * 0.95;
+    const long = portrait ? h : w, short = portrait ? w : h;
+    VL = Math.round(clamp((long / short) * W, 560, 780));
+    const LW = portrait ? W : VL, LH = portrait ? VL : W;
+    sc = Math.min(w / LW, h / LH, 2.4);
+    cssW = Math.floor(LW * sc); cssH = Math.floor(LH * sc);
+    dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    stage.style.width = cssW + "px"; stage.style.height = cssH + "px";
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    bgGrad = ctx.createLinearGradient(0, 0, W, 0);
+    bgGrad.addColorStop(0, "#0b1430"); bgGrad.addColorStop(0.5, "#070b19"); bgGrad.addColorStop(1, "#1a0b18");
+    draw();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+
+  // kanonik (x, y) -> CSS pikseli
+  function toScreen(x, y) { return portrait ? [x * sc, y * sc] : [(VL - y) * sc, x * sc]; }
+  function worldTransform(ox, oy) {
+    const k = sc * dpr;
+    if (portrait) ctx.setTransform(k, 0, 0, k, ox * dpr, oy * dpr);
+    else ctx.setTransform(0, k, -k, 0, VL * k + ox * dpr, oy * dpr);
+  }
+
+  // ---------- Çizim ----------
+  function steelRect(x0, y0, w, h, kind) {
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    g.addColorStop(0, "#4b5567"); g.addColorStop(0.45, "#2a3140"); g.addColorStop(1, "#1a1f2b");
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+    if (kind === "block" && h > 20) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+      ctx.strokeStyle = "rgba(251,191,36,.16)"; ctx.lineWidth = 7;
+      for (let k = -h; k < w; k += 22) { ctx.beginPath(); ctx.moveTo(x0 + k, y0 + h); ctx.lineTo(x0 + k + h, y0); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = "#94a3b8";
+      for (const [rx, ry] of [[x0 + 6, y0 + 6], [x0 + w - 6, y0 + 6], [x0 + 6, y0 + h - 6], [x0 + w - 6, y0 + h - 6]]) if (rx > RW && rx < W - RW) { ctx.beginPath(); ctx.arc(rx, ry, 2, 0, TAU); ctx.fill(); }
+    }
+    ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(x0, y0, w, 1.5);
+    ctx.strokeStyle = "rgba(251,191,36,.85)"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(x0 + 0.75, y0 + 0.75, w - 1.5, h - 1.5);
+  }
+  function gapGlow(x, y0, h) {
+    ctx.fillStyle = "rgba(253,224,71,.9)"; ctx.fillRect(x - 1.5, y0, 3, h);
+    ctx.fillStyle = "rgba(253,224,71,.16)"; ctx.fillRect(x - 5, y0 - 2, 10, h + 4);
+  }
+  function drawNut(x, y, rot, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a;
+    ctx.fillStyle = "rgba(251,191,36,.18)"; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fill();
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) { const q = i * Math.PI / 3; ctx.lineTo(Math.cos(q) * 8, Math.sin(q) * 8); }
+    ctx.closePath(); ctx.fillStyle = "#fbbf24"; ctx.fill(); ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "#3b2a0a"; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function drawBall(x, y, hold, sk, alpha, prox) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    const pc = hold ? "96,165,250" : "251,113,133";
+    const halo = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 2.6);
+    halo.addColorStop(0, `rgba(${pc},${0.35 + 0.3 * prox})`); halo.addColorStop(1, `rgba(${pc},0)`);
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, R * 2.6, 0, TAU); ctx.fill();
+    if (sk.glow) { ctx.fillStyle = sk.glow; ctx.beginPath(); ctx.arc(x, y, R + 4, 0, TAU); ctx.fill(); }
+    const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R * 1.05);
+    g.addColorStop(0, sk.c[0]); g.addColorStop(0.45, sk.c[1]); g.addColorStop(1, sk.c[2]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(${pc},.95)`; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(x, y, R + 1.2, 0, TAU); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(x - R * 0.38, y - R * 0.42, R * 0.28, R * 0.18, -0.6, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWorld(G) {
+    const st = G.st, cam = st.s, t = st.t, Y = (s) => LA - (s - cam);
+    const hold = G.hold && state !== "ready";
+    ctx.fillStyle = bgGrad || "#070b19"; ctx.fillRect(-30, -30, W + 60, VL + 60);
+    // ızgara (hız hissi)
+    ctx.strokeStyle = "rgba(148,163,184,.07)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let s = Math.floor((cam - (VL - LA)) / 40) * 40; Y(s) > -4; s += 40) { const y = Y(s); ctx.moveTo(RW, y); ctx.lineTo(W - RW, y); }
+    for (let x = RW + 41; x < W - RW; x += 41) { ctx.moveTo(x, 0); ctx.lineTo(x, VL); }
+    ctx.stroke();
+    // aktif rayın alanı
+    const prox = 1 - clamp((hold ? st.x - RW : W - RW - st.x) / (W - 2 * RW), 0, 1);
+    if (state !== "menu" || true) {
+      const fg = hold ? ctx.createLinearGradient(RW, 0, RW + 120, 0) : ctx.createLinearGradient(W - RW, 0, W - RW - 120, 0);
+      const col = hold ? "59,130,246" : "244,63,94";
+      fg.addColorStop(0, `rgba(${col},${0.2 + 0.25 * prox})`); fg.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = fg; ctx.fillRect(hold ? RW : W - RW - 120, 0, 120, VL);
+    }
+    // engeller
+    const C = G.C;
+    for (let i = C.i0; i < C.obs.length; i++) {
+      const o = C.obs[i];
+      if (Y(o.s1) > VL + 40) continue;
+      if (Y(o.s0) < -80) break;
+      const y0 = Y(o.s1), h = o.s1 - o.s0;
+      if (o.type === "slider") {
+        const g = sliderGap(o, t), yc = Y((o.s0 + o.s1) / 2);
+        ctx.strokeStyle = "rgba(253,224,71,.35)"; ctx.setLineDash([4, 6]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(o.c0 - o.amp, yc); ctx.lineTo(o.c0 + o.amp, yc); ctx.stroke(); ctx.setLineDash([]);
+        steelRect(0, y0, g - o.hw, h, "bar"); steelRect(g + o.hw, y0, W - g - o.hw, h, "bar");
+        gapGlow(g - o.hw, y0, h); gapGlow(g + o.hw, y0, h);
+        const dir = Math.cos(o.om * t + o.ph) * o.om >= 0 ? 1 : -1;
+        ctx.fillStyle = "rgba(253,224,71,.8)"; ctx.beginPath();
+        ctx.moveTo(g + dir * 9, yc); ctx.lineTo(g - dir * 3, yc - 6); ctx.lineTo(g - dir * 3, yc + 6); ctx.closePath(); ctx.fill();
+      } else if (o.type === "mines") {
+        for (const q of o.mines) {
+          const x = q[0], y = Y(q[1]), r = q[2], pulse = 0.5 + 0.5 * Math.sin(time * 6 + x);
+          ctx.fillStyle = `rgba(248,113,113,${0.12 + 0.12 * pulse})`; ctx.beginPath(); ctx.arc(x, y, r + 7, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2; ctx.beginPath();
+          for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + time * 0.8; ctx.moveTo(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7); ctx.lineTo(x + Math.cos(a) * (r + 3.5), y + Math.sin(a) * (r + 3.5)); }
+          ctx.stroke();
+          const g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, r);
+          g.addColorStop(0, "#fecaca"); g.addColorStop(0.5, "#dc2626"); g.addColorStop(1, "#450a0a");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r - 1, 0, TAU); ctx.fill();
+        }
+      } else if (o.type === "rotor") {
+        const yc = Y(o.sc), a = rotorAng(o, t), ex = Math.cos(a) * o.L, ey = -Math.sin(a) * o.L;
+        ctx.strokeStyle = "rgba(251,146,60,.22)"; ctx.setLineDash([3, 7]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(o.cx, yc, o.L + 6, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(251,146,60,.35)"; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(o.cx - ex, yc - ey); ctx.lineTo(o.cx + ex, yc + ey); ctx.stroke();
+        ctx.strokeStyle = "#3a4252"; ctx.lineWidth = 12; ctx.stroke();
+        ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.lineCap = "butt";
+        ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(o.cx, yc, 8, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(o.cx, yc, 3, 0, TAU); ctx.fill();
+      } else {
+        for (const q of o.rects) steelRect(q[0], Y(q[3]), q[1] - q[0], q[3] - q[2], o.type);
+        if (o.gaps) for (const g of o.gaps) { gapGlow(g[0], y0, h); gapGlow(g[1], y0, h); }
+        else for (const q of o.rects) { if (q[0] > RW) gapGlow(q[0], y0, h); if (q[1] < W - RW) gapGlow(q[1], y0, h); }
+      }
+    }
+    // cıvatalar
+    for (let i = C.bi; i < C.bolts.length; i++) {
+      const b = C.bolts[i]; const y = Y(b.s);
+      if (y > VL + 20) continue; if (y < -20) break;
+      if (!b.got) drawNut(b.x, y + Math.sin(time * 4 + b.s) * 1.5, time * 1.8 + b.s, 1);
+    }
+    // raylar
+    for (let side = 0; side < 2; side++) {
+      const act = (side === 0) === hold, x0 = side === 0 ? 0 : W - RW;
+      const g = ctx.createLinearGradient(x0, 0, x0 + RW, 0);
+      if (side === 0) { g.addColorStop(0, act ? "#1d4ed8" : "#172554"); g.addColorStop(1, act ? "#93c5fd" : "#2c4a8a"); }
+      else { g.addColorStop(0, act ? "#fda4af" : "#7a2a3a"); g.addColorStop(1, act ? "#be123c" : "#3b0a17"); }
+      ctx.fillStyle = g; ctx.fillRect(x0, -30, RW, VL + 60);
+      ctx.fillStyle = act ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.35)";
+      for (let s = Math.floor((cam - (VL - LA)) / 26) * 26; Y(s) > -10; s += 26) ctx.fillRect(x0 + 3, Y(s), RW - 6, 3);
+      const edge = side === 0 ? RW : W - RW;
+      ctx.fillStyle = act ? (side === 0 ? "#bfdbfe" : "#fecdd3") : (side === 0 ? "rgba(96,165,250,.45)" : "rgba(251,113,133,.45)");
+      ctx.fillRect(edge - 1, -30, 2, VL + 60);
+    }
+    // alan çizgileri
+    if (!G.dead && state !== "menu-hide") {
+      const by = LA, bx = st.x, ex = hold ? RW : W - RW, col = hold ? "147,197,253" : "253,164,175";
+      ctx.save(); ctx.setLineDash([5, 7]); ctx.lineDashOffset = -time * 70 * (hold ? -1 : 1); ctx.lineWidth = 1.4;
+      for (let k = -2; k <= 2; k++) {
+        ctx.strokeStyle = `rgba(${col},${(0.12 + 0.35 * prox) * (1 - Math.abs(k) * 0.22)})`;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo((bx + ex) / 2, by + k * 26, ex, by + k * 46); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // iz + top
+    const sk = skinOf();
+    if (!G.dead) {
+      for (let i = 0; i < G.trail.length; i++) {
+        const p = G.trail[i], f = (i + 1) / (G.trail.length + 1);
+        ctx.globalAlpha = f * 0.35; ctx.fillStyle = sk.tr; ctx.beginPath(); ctx.arc(p[0], Y(p[1]), R * (0.35 + 0.55 * f), 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      const bob = state === "ready" ? Math.sin(time * 3) * 3 : 0;
+      drawBall(st.x + bob, LA, hold, sk, 1, prox);
+    }
+    // parçacıklar
+    ctx.globalCompositeOperation = "lighter";
+    for (const q of particles) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.col; ctx.fillRect(q.x - q.sz / 2, Y(q.s) - q.sz / 2, q.sz, q.sz); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    // hazır ekranı okları
+    if (state === "ready") {
+      const a = 0.55 + 0.35 * Math.sin(time * 4);
+      for (const side of [0, 1]) {
+        const dir = side === 0 ? -1 : 1, x1 = W / 2 + dir * 34, x2 = side === 0 ? RW + 18 : W - RW - 18, y = LA;
+        ctx.strokeStyle = side === 0 ? `rgba(147,197,253,${a})` : `rgba(253,164,175,${a})`; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.moveTo(x2 - dir * 10, y - 9); ctx.lineTo(x2, y); ctx.lineTo(x2 - dir * 10, y + 9); ctx.stroke();
+        ctx.lineCap = "butt";
+      }
+    }
+  }
+
+  function drawScreenText(G) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fs = Math.round(clamp(sc * 15, 13, 22)), Y = (s) => LA - (s - G.st.s);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const f of floats) {
+      const k = f.life / f.max, [x, y] = toScreen(f.x, Y(f.s));
+      const lift = (1 - k) * 26;
+      ctx.globalAlpha = Math.min(1, k * 2.2);
+      ctx.font = `800 ${Math.round(fs * (f.big ? 1.05 : 0.95))}px system-ui, sans-serif`;
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, x, y - lift);
+      ctx.fillStyle = f.col; ctx.fillText(f.text, x, y - lift);
+    }
+    ctx.globalAlpha = 1;
+    if (state === "menu") return;
+    // sol üst: cıvata, sağ üst: kombo
+    ctx.textAlign = "left"; ctx.font = `800 ${fs}px system-ui, sans-serif`;
+    const nx = 10 + fs * 0.6, ny = 10 + fs * 0.6;
+    ctx.save(); ctx.translate(nx, ny); ctx.fillStyle = "#fbbf24"; ctx.beginPath();
+    for (let i = 0; i < 6; i++) { const q = i * Math.PI / 3 + Math.PI / 6; ctx.lineTo(Math.cos(q) * fs * 0.5, Math.sin(q) * fs * 0.5); }
+    ctx.closePath(); ctx.fill(); ctx.fillStyle = "#1f2937"; ctx.beginPath(); ctx.arc(0, 0, fs * 0.2, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#fde68a"; ctx.fillText(String(G.bolts), nx + fs * 0.8, ny + 1);
+    const m = multOf(G);
+    if (G.combo > 0 && m > 1) {
+      ctx.textAlign = "right"; ctx.fillStyle = "#a5f3fc";
+      ctx.font = `800 ${Math.round(fs * 1.1)}px system-ui, sans-serif`;
+      ctx.fillText("x" + m, cssW - 10, ny + 1);
+      ctx.fillStyle = "rgba(165,243,252,.25)"; ctx.fillRect(cssW - 10 - fs * 2.4, ny + fs * 0.75, fs * 2.4, 3);
+      ctx.fillStyle = "#a5f3fc"; ctx.fillRect(cssW - 10 - fs * 2.4, ny + fs * 0.75, fs * 2.4 * clamp(G.comboT / 3, 0, 1), 3);
+    }
+    ctx.textAlign = "center";
+    const side = portrait ? ["sol", "sağ"] : ["üst", "alt"];
+    if (state === "ready") {
+      const [cx, cy] = toScreen(W / 2, LA * 0.42);
+      const lh = fs * 1.55;
+      ctx.font = `700 ${fs}px system-ui, sans-serif`;
+      const lines = [
+        ["Basılı tut: mavi ray (" + side[0] + ") çeker", "#bfdbfe"],
+        ["Bırak: kırmızı ray (" + side[1] + ") çeker", "#fecdd3"],
+        ["Raylara ve engellere değme!", "#e2e8f0"],
+      ];
+      const bw = Math.min(cssW - 16, fs * 19), bh = lh * 4.6;
+      ctx.fillStyle = "rgba(4,7,16,.72)"; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 12); else ctx.rect(cx - bw / 2, cy - bh / 2, bw, bh);
+      ctx.fill();
+      lines.forEach((l, i) => { ctx.fillStyle = l[1]; ctx.fillText(l[0], cx, cy - lh * 1.5 + i * lh); });
+      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 5);
+      ctx.font = `800 ${Math.round(fs * 1.15)}px system-ui, sans-serif`; ctx.fillStyle = "#fde68a";
+      ctx.fillText(isTouch ? "Başlamak için dokun" : "Başlamak için tıkla / Boşluk", cx, cy + lh * 1.6);
+      ctx.globalAlpha = 1;
+    } else if (state === "play" && G.st.t < 4 && G.seedTut !== false) {
+      const [cx, cy] = toScreen(W / 2, LA * 0.3);
+      ctx.globalAlpha = clamp(4 - G.st.t, 0, 1) * 0.85;
+      ctx.font = `700 ${fs}px system-ui, sans-serif`; ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("Tut ↔ bırak: topu ortada tut", cx, cy);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function draw() {
+    const G = run || demo;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#060914"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!G) return;
+    let ox = 0, oy = 0;
+    if (shake > 0 && !reducedMotion) { const m = shake * 16; ox = rand(-0.5, 0.5) * m; oy = rand(-0.5, 0.5) * m; }
+    worldTransform(ox, oy);
+    drawWorld(G);
+    drawScreenText(G);
+    if (flash > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(244,63,94,${flash * (reducedMotion ? 0.15 : 0.32)})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+  }
+
+  // ---------- Döngü ----------
+  function pushTrail(G) { G.trail.push([G.st.x, G.st.s]); if (G.trail.length > 12) G.trail.shift(); }
+  function tick() {
+    const h = holdNow();
+    if (h !== run.hold) { run.hold = h; sfx.pol(h); }
+    if (!gameStep(run)) { crash(); return; }
+    run.stepN = (run.stepN || 0) + 1;
+    if (run.stepN % 2 === 0) pushTrail(run);
+    if (run.stepN % 6 === 0 && hum) humSet(run.hold, 1 - clamp((run.hold ? run.st.x - RW : W - RW - run.st.x) / (W - 2 * RW), 0, 1));
+  }
+  function demoTick() {
+    if (!demo) { demo = newRun(true); demoPilot = makePilot(demo.C, { h: 16, budget: 1500 }); }
+    if (demo.dead) return;
+    if (demo.decideIn-- <= 0) { demo.hold = demoPilot(demo.st, demo.hold); demo.decideIn = 5; }
+    if (!gameStep(demo)) { burst(demo.st.x, demo.st.s, 30, ["#e2e8f0", "#fde047"], 260, 0.8); demoWait = 1.2; return; }
+    demo.stepN = (demo.stepN || 0) + 1; if (demo.stepN % 2 === 0) pushTrail(demo);
+  }
+  function fx(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx * dt; q.s += q.vs * dt; q.vx *= 0.97; q.vs *= 0.97; q.life -= dt; if (q.life <= 0) particles.splice(i, 1); }
+    for (let i = floats.length - 1; i >= 0; i--) { floats[i].life -= dt; if (floats[i].life <= 0) floats.splice(i, 1); }
+    if (shake > 0) shake = Math.max(0, shake - dt);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2.4);
+  }
+  let last = performance.now(), acc = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    if (state === "play") {
+      acc += dt;
+      while (acc >= STEP) { tick(); acc -= STEP; if (state !== "play") { acc = 0; break; } }
+      updateHud();
+    } else if (state === "menu") {
+      if (demoWait > 0) { demoWait -= dt; if (demoWait <= 0) { demo = null; particles = []; } }
+      else { acc += dt; while (acc >= STEP) { demoTick(); acc -= STEP; if (!demo || demo.dead) { acc = 0; break; } } }
+    } else { acc = 0; if (state === "over") deathT += dt; if (state === "ready") readyT += dt; }
+    if (state !== "paused") fx(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  setMuted(muted); refreshMenu(); updateHud();
+  resize();
+  requestAnimationFrame(frame);
+
+  if (DBG) {
+    window.__dbg = {
+      sim: { W, RW, R, ACC, DAMP, STEP, SPA, SPB, SPK, speedAt, timeAt, diffAt, makeCourse, simStep, hitDist, obDist, railDist, makePilot, mulberry32 },
+      get state() { return state; }, get run() { return run; }, get best() { return best; }, get wallet() { return wallet; }, set wallet(v) { wallet = v; },
+      get pointers() { return pointers.size; }, get portrait() { return portrait; }, get VL() { return VL; },
+      set seed(v) { dbgSeed = v; }, startGame, beginPlay, toMenu, pauseGame, resumeGame, openShop, crash, gameStep, show,
+      // n adım ilerlet; hold boolean ya da (run) => boolean
+      step(n, hold) {
+        for (let i = 0; i < n && state === "play"; i++) {
+          const h = typeof hold === "function" ? hold(run) : hold == null ? holdNow() : !!hold;
+          if (h !== run.hold) run.hold = h;
+          if (!gameStep(run)) { crash(); break; }
+          run.stepN = (run.stepN || 0) + 1; if (run.stepN % 2 === 0) pushTrail(run);
+        }
+        updateHud();
+        return state;
+      },
+      fx, draw, get particles() { return particles; },
+      setOverReady() { overReady = true; },
+    };
+  }
+})();
+</script>
+</body>
+</html>

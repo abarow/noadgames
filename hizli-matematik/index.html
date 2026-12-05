@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101826">
+  <title>Hızlı Matematik</title>
+  <meta name="description" content="60 saniyede işlemler: doğru mu, yanlış mı? Üç seviye, seri çarpanı ve hatada doğru cevabı gösterir.">
+  <link rel="canonical" href="https://abarow.com/noadgames/hizli-matematik/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Hızlı Matematik · Mini Oyunlar">
+  <meta property="og:description" content="60 saniyede işlemler: doğru mu, yanlış mı? Üç seviye, seri çarpanı ve hatada doğru cevabı gösterir.">
+  <meta property="og:url" content="https://abarow.com/noadgames/hizli-matematik/">
+  <style>
+    :root { --bg:#101826; --card:#1a2436; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#f2f4f8; --muted:#9aa6bd; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --gold:#ffc542; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; }
+    body { margin:0; background:radial-gradient(ellipse at top,#1d2b45 0%,var(--bg) 60%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; min-height:100vh; min-height:100dvh; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+    button { touch-action:manipulation; }
+    #app { margin:auto; width:min(460px, calc(100vw - 32px)); display:flex; flex-direction:column; gap:14px; padding:16px 0; }
+    .hud { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .stats { display:flex; gap:14px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .mult { color:var(--gold) !important; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .timer { height:10px; background:var(--panel); border-radius:999px; overflow:hidden; }
+    .timer i { display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--accent),#818cf8); border-radius:999px; transition:width .1s linear; }
+    .timer.low i { background:linear-gradient(90deg,#f97316,var(--bad)); }
+    .card { position:relative; background:var(--card); border-radius:24px; padding:44px 16px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.4); overflow:hidden; }
+    .eq { font-size:clamp(40px, 12vw, 60px); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+    .eq .q { color:var(--accent); }
+    .flash { position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .25s; }
+    .flash.ok { background:rgba(34,197,94,.25); opacity:1; transition:none; }
+    .flash.bad { background:rgba(239,68,68,.28); opacity:1; transition:none; }
+    .card.shake { animation:shake .25s; }
+    @keyframes shake { 25% { transform:translateX(-8px); } 75% { transform:translateX(8px); } }
+    .feedback { position:absolute; left:0; right:0; bottom:12px; font-size:15px; font-weight:700; min-height:1.2em; color:var(--muted); }
+    .answers { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .ans { border:0; border-radius:20px; padding:22px 10px; font:inherit; font-size:24px; font-weight:800; color:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 6px 0 rgba(0,0,0,.25); transition:transform .06s; }
+    .ans small { font-size:12px; font-weight:600; opacity:.85; }
+    .ans:active { transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.25); }
+    .ans.no { background:var(--bad); }
+    .ans.yes { background:var(--ok); }
+    .ans:disabled { opacity:.4; }
+    .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(8,12,22,.8); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); z-index:5; animation:fade .2s ease-out; }
+    .overlay.hidden { display:none; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .sheet { width:min(420px,100%); background:var(--card); border-radius:24px; padding:22px; display:flex; flex-direction:column; gap:14px; align-items:center; text-align:center; }
+    .sheet h1, .sheet h2 { margin:0; font-size:30px; font-weight:800; }
+    .sheet h1 span { color:var(--accent); }
+    .muted { color:var(--muted); margin:0; line-height:1.45; }
+    .levels { display:grid; gap:10px; width:100%; }
+    .lvl { border:0; border-radius:16px; padding:14px; background:var(--panel); color:var(--text); font:inherit; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; }
+    .lvl:hover { background:var(--panel-hover); }
+    .lvl b { font-size:17px; } .lvl small { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+    .lvl .best { color:var(--gold); font-weight:700; white-space:nowrap; }
+    .big { font-size:64px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px 18px; color:var(--muted); font-size:14px; }
+    .grid3 b { display:block; color:var(--text); font-size:20px; }
+    .badge { background:var(--gold); color:#1a1a1a; font-weight:800; font-size:.85em; padding:4px 12px; border-radius:999px; }
+    .badge.hidden { display:none; }
+    .btn { border:0; border-radius:999px; padding:12px 26px; font:inherit; font-weight:700; font-size:17px; cursor:pointer; color:var(--text); background:var(--panel); }
+    .btn.primary { background:var(--accent); color:#04233a; }
+    kbd { display:inline-block; padding:1px 6px; border-radius:5px; background:rgba(255,255,255,.12); border-bottom:2px solid rgba(255,255,255,.2); font:inherit; font-size:.9em; }
+    .hint { color:var(--muted); font-size:13px; text-align:center; margin:0; }
+    @media (prefers-reduced-motion: reduce) { .card.shake, .overlay { animation:none; } .timer i, .flash { transition:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Puan <b id="hudScore">0</b></span>
+      <span>Seri <b id="hudStreak">0</b></span>
+      <b class="mult" id="hudMult"></b>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="timer" id="timer" role="progressbar" aria-label="Kalan süre" aria-valuemin="0" aria-valuemax="60"><i id="timerFill"></i></div>
+  <div class="card" id="card">
+    <div class="eq" id="eq" aria-live="polite">7 + 5 = <span class="q">12</span></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+  <div class="answers">
+    <button class="ans no" id="btnNo" disabled>✘ Yanlış<small>← / A</small></button>
+    <button class="ans yes" id="btnYes" disabled>✔ Doğru<small>→ / D</small></button>
+  </div>
+  <p class="hint">Yanlış cevap 2 saniye kaybettirir. 5 doğru seride puan çarpanı artar.</p>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="sheet">
+    <h1>Hızlı <span>Matematik</span></h1>
+    <p class="muted">60 saniyede olabildiğince çok işlemi doğru bil! İşlem doğruysa <strong>✔</strong>, yanlışsa <strong>✘</strong>.</p>
+    <div class="levels" id="levels"></div>
+    <p class="hint">Klavye: <kbd>←</kbd> yanlış, <kbd>→</kbd> doğru</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="over">
+  <div class="sheet">
+    <h2>Süre doldu!</h2>
+    <div><div class="muted">Puan</div><div class="big" id="finalScore">0</div></div>
+    <span class="badge hidden" id="newRecord">YENİ REKOR!</span>
+    <div class="grid3">
+      <div>Doğru<b id="finalOk">0</b></div>
+      <div>Yanlış<b id="finalBad">0</b></div>
+      <div>En uzun seri<b id="finalStreak">0</b></div>
+    </div>
+    <p class="muted" id="finalBest"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn" id="btnMenu">Seviye seç</button>
+      <button class="btn primary" id="btnAgain">Tekrar oyna</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const TIME = 60, PENALTY = 2;
+
+  const LEVELS = {
+    easy: { name: "Kolay", desc: "Toplama ve çıkarma (1–10)" },
+    medium: { name: "Orta", desc: "Toplama, çıkarma ve çarpım tablosu" },
+    hard: { name: "Zor", desc: "İki basamaklı sayılar, çarpma ve bölme" },
+  };
+
+  // İşlem üretimi: zorluk seviyeye ve o anki seriye göre biraz artar
+  function makeProblem(level, n) {
+    let a, b, op, ans;
+    const grow = Math.min(1, n / 25);
+    if (level === "easy") {
+      op = pick(["+", "-"]);
+      a = ri(1, 10); b = ri(1, 10);
+      if (op === "-" && b > a) [a, b] = [b, a];
+    } else if (level === "medium") {
+      op = pick(["+", "-", "×", "×"]);
+      if (op === "×") { a = ri(2, 9); b = ri(2, Math.round(5 + 5 * grow)); }
+      else { a = ri(5, Math.round(20 + 30 * grow)); b = ri(2, 20); if (op === "-" && b > a) [a, b] = [b, a]; }
+    } else {
+      op = pick(["+", "-", "×", "÷"]);
+      if (op === "×") { a = ri(3, 12); b = ri(3, 12); }
+      else if (op === "÷") { b = ri(2, 12); ans = ri(2, 12); a = b * ans; }
+      else { a = ri(12, 99); b = ri(11, 89); if (op === "-" && b > a) [a, b] = [b, a]; }
+    }
+    if (op === "+") ans = a + b; else if (op === "-") ans = a - b; else if (op === "×") ans = a * b; else if (op === "÷") ans = a / b;
+    const truth = Math.random() < 0.5;
+    let shown = ans;
+    if (!truth) {
+      // Akla yatkın yanlış cevaplar: ±1, ±2, ±10, rakamları ters
+      const opts = [ans + 1, ans - 1, ans + 2, ans - 2];
+      if (ans >= 10) opts.push(ans + 10, ans - 10, Number(String(ans).split("").reverse().join("")));
+      if (op === "×") opts.push(ans + a, ans - b);
+      const valid = opts.filter((x) => x !== ans && x >= 0);
+      shown = pick(valid);
+    }
+    return { text: `${a} ${op} ${b} =`, shown, truth };
+  }
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load("matematik.muted") === "1";
+  function ensureAudio() { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(f, d, { vol = 0.05, delay = 0, type = "sine" } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfx = {
+    ok: (m) => tone(660 + m * 80, 0.09, { type: "triangle", vol: 0.06 }),
+    bad: () => tone(160, 0.2, { type: "square", vol: 0.05 }),
+    tick: () => tone(1000, 0.04, { type: "square", vol: 0.03 }),
+    end: () => [784, 659, 523].forEach((f, i) => tone(f, 0.18, { delay: i * 0.12, type: "triangle" })),
+  };
+  function setMuted(m) { muted = m; save("matematik.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Durum ----------
+  let level = "easy", playing = false, prob, score, streak, maxStreak, ok, bad, timeLeft, endAt, raf, lastTick;
+  const bestKey = (l) => `matematik.best.${l}`;
+  const best = (l) => parseInt(load(bestKey(l)), 10) || 0;
+  const mult = () => Math.min(4, 1 + Math.floor(streak / 5));
+
+  function renderLevels() {
+    const box = $("levels"); box.innerHTML = "";
+    for (const [k, L] of Object.entries(LEVELS)) {
+      const b = document.createElement("button");
+      b.className = "lvl";
+      b.innerHTML = `<span><b>${L.name}</b><small>${L.desc}</small></span><span class="best">${best(k) ? "🏆 " + best(k) : ""}</span>`;
+      b.addEventListener("click", () => start(k));
+      box.appendChild(b);
+    }
+  }
+
+  function updateHud() {
+    $("hudScore").textContent = score; $("hudStreak").textContent = streak;
+    $("hudMult").textContent = mult() > 1 ? `x${mult()}` : "";
+  }
+  function next() {
+    prob = makeProblem(level, ok);
+    $("eq").innerHTML = `${prob.text} <span class="q">${prob.shown}</span>`;
+  }
+
+  function start(l) {
+    ensureAudio();
+    level = l; score = 0; streak = 0; maxStreak = 0; ok = 0; bad = 0;
+    $("menu").classList.add("hidden"); $("over").classList.add("hidden");
+    $("btnNo").disabled = $("btnYes").disabled = false;
+    $("feedback").textContent = "";
+    endAt = performance.now() + TIME * 1000; lastTick = TIME;
+    playing = true; updateHud(); next();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    $("btnYes").focus();
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    timeLeft = Math.max(0, (endAt - now) / 1000);
+    $("timerFill").style.width = (timeLeft / TIME) * 100 + "%";
+    $("timer").classList.toggle("low", timeLeft <= 10);
+    $("timer").setAttribute("aria-valuenow", Math.ceil(timeLeft));
+    const s = Math.ceil(timeLeft);
+    if (s <= 5 && s < lastTick && s > 0) sfx.tick();
+    lastTick = s;
+    if (timeLeft <= 0) { finish(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function answer(saysTrue) {
+    if (!playing) return;
+    const card = $("card"), flash = $("flash");
+    flash.className = "flash";
+    void flash.offsetWidth;
+    if (saysTrue === prob.truth) {
+      ok++; streak++; maxStreak = Math.max(maxStreak, streak);
+      score += mult();
+      flash.className = "flash ok";
+      $("feedback").textContent = streak > 0 && streak % 5 === 0 ? `Seri ${streak}! Çarpan x${mult()} 🔥` : "";
+      sfx.ok(mult());
+    } else {
+      bad++; streak = 0;
+      endAt -= PENALTY * 1000;
+      flash.className = "flash bad";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      // Doğru cevabı kısaca göster: öğrenmeye yardımcı olsun
+      const real = prob.truth ? prob.shown : evalText(prob.text);
+      $("feedback").textContent = `${prob.text} ${real} olmalıydı (−${PENALTY} sn)`;
+      sfx.bad();
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+    setTimeout(() => (flash.className = "flash"), 120);
+    updateHud(); next();
+  }
+  function evalText(t) {
+    const [a, op, b] = t.replace("=", "").trim().split(" ");
+    const x = Number(a), y = Number(b);
+    return op === "+" ? x + y : op === "-" ? x - y : op === "×" ? x * y : x / y;
+  }
+
+  function finish() {
+    playing = false;
+    $("btnNo").disabled = $("btnYes").disabled = true;
+    $("timerFill").style.width = "0%";
+    sfx.end();
+    const prev = best(level), isRecord = score > prev;
+    if (isRecord) save(bestKey(level), score);
+    $("finalScore").textContent = score; $("finalOk").textContent = ok; $("finalBad").textContent = bad; $("finalStreak").textContent = maxStreak;
+    $("newRecord").classList.toggle("hidden", !(isRecord && score > 0));
+    $("finalBest").textContent = `${LEVELS[level].name} seviyesi en iyi: ${Math.max(prev, score)}`;
+    $("over").classList.remove("hidden");
+    $("btnAgain").focus();
+  }
+
+  $("btnYes").addEventListener("click", () => answer(true));
+  $("btnNo").addEventListener("click", () => answer(false));
+  $("btnAgain").addEventListener("click", () => start(level));
+  $("btnMenu").addEventListener("click", () => { renderLevels(); $("over").classList.add("hidden"); $("menu").classList.remove("hidden"); });
+  $("btnMute").addEventListener("click", () => { ensureAudio(); setMuted(!muted); });
+  window.addEventListener("keydown", (e) => {
+    const k = e.code || e.key;
+    if (k === "KeyM") { setMuted(!muted); return; }
+    if (!playing) return;
+    if (k === "ArrowRight" || k === "KeyD") { e.preventDefault(); answer(true); }
+    else if (k === "ArrowLeft" || k === "KeyA") { e.preventDefault(); answer(false); }
+  });
+  // Sekme değişince süre durmaz ama oyun devam ederken arka plana geçilirse bitir yerine süreyi koru
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (!playing) return;
+    if (document.hidden) hiddenAt = performance.now();
+    else if (hiddenAt) { endAt += performance.now() - hiddenAt; hiddenAt = 0; }
+  });
+
+  setMuted(muted);
+  renderLevels();
+})();
+</script>
+</body>
+</html>

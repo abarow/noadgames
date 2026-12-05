@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#15131f">
+  <title>Ritim Ekibi</title>
+  <meta name="description" content="Ses simgelerini 7 karaktere ver, beatbox yaparak birlikte müzik üretsinler. 3 sahne, 60 ses, gizli bonuslar, kaydet ve paylaş.">
+  <link rel="canonical" href="https://abarow.com/noadgames/ritim-ekibi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Ritim Ekibi · Mini Oyunlar">
+  <meta property="og:description" content="Ses simgelerini 7 karaktere ver, beatbox yaparak birlikte müzik üretsinler. 3 sahne, 60 ses, gizli bonuslar, kaydet ve paylaş.">
+  <meta property="og:url" content="https://abarow.com/noadgames/ritim-ekibi/">
+  <style>
+    :root { --bg:#15131f; --panel:rgba(255,255,255,.08); --panel-hover:rgba(255,255,255,.15); --text:#f4f2fa; --muted:#a9a3bd; --accent:#ff8a3d;
+      --g0:#ff8a3d; --g1:#a78bfa; --g2:#34d399; --g3:#60a5fa; --ic:min(50px, calc((100vw - 66px) / 10)); }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px; height:40px; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; }
+    .back:hover { background:var(--panel-hover); }
+    .lvl { flex:1 1 auto; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:700; color:var(--muted); }
+    .lvl b { color:var(--text); }
+    .lvl .bon { color:#fde68a; }
+    .lvl .recd { color:#f87171; }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; font:inherit; padding:0; }
+    .icon-btn:hover:not(:disabled) { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn.rec { background:rgba(248,113,113,.25); color:#fca5a5; animation:blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { background:rgba(248,113,113,.5); } }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+
+    #stage { position:relative; flex:1 1 0; min-height:0; width:100%; max-width:1100px; margin:0 auto; border-radius:18px; overflow:hidden; touch-action:none; box-shadow:0 14px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.05); }
+    #sky { position:absolute; inset:0; }
+    #sky svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    #fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; mix-blend-mode:screen; }
+    #crew { position:absolute; inset:0; }
+    .char { position:absolute; display:flex; flex-direction:column; align-items:center; cursor:pointer; touch-action:none; transition:filter .25s, opacity .25s; }
+    .char svg { display:block; width:100%; height:auto; overflow:visible; }
+    .char.muted svg { filter:grayscale(.85) brightness(.7); }
+    .char.dim svg { filter:grayscale(.6) brightness(.55); }
+    .char.target svg { filter:drop-shadow(0 0 10px #fff) brightness(1.15); }
+    .char.pick svg { animation:pick 1s ease-in-out infinite; }
+    @keyframes pick { 50% { filter:drop-shadow(0 0 8px rgba(255,255,255,.8)); } }
+    .char .lbl { margin-top:3px; max-width:120%; padding:2px 8px; border-radius:999px; background:rgba(0,0,0,.5); font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; height:19px; line-height:15px; }
+    .char .lbl.empty { background:none; color:rgba(255,255,255,.45); font-weight:700; }
+    .char .x { position:absolute; top:2%; right:2%; width:24px; height:24px; border-radius:50%; border:0; background:rgba(0,0,0,.55); color:#fff; font:inherit; font-size:15px; line-height:1; cursor:pointer; padding:0; display:none; }
+    .char.has:hover .x { display:block; }
+    @media (hover:none) { .char.has:hover .x { display:none; } }
+    .char.solo::before { content:""; position:absolute; left:-20%; right:-20%; top:-10%; bottom:5%; background:radial-gradient(ellipse at 50% 30%, rgba(255,255,220,.35), transparent 65%); pointer-events:none; }
+
+    #tray { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; }
+    .grp { display:flex; gap:4px; padding:4px; border-radius:12px; background:rgba(255,255,255,.04); }
+    .ic { --c:var(--g0); width:var(--ic); height:var(--ic); border:0; padding:0; border-radius:10px; background:var(--c); color:#fff; display:grid; place-items:center; cursor:grab; touch-action:none; box-shadow:inset 0 -3px 0 rgba(0,0,0,.25); transition:transform .12s, opacity .2s; }
+    .ic svg { width:62%; height:62%; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+    .ic:hover:not(.used) { transform:translateY(-2px); }
+    .ic.used { opacity:.28; cursor:default; }
+    .ic.sel { outline:3px solid #fff; outline-offset:2px; transform:translateY(-3px); }
+    .ghost { position:fixed; left:0; top:0; z-index:40; pointer-events:none; width:54px; height:54px; border-radius:12px; display:grid; place-items:center; color:#fff; box-shadow:0 10px 24px rgba(0,0,0,.5); opacity:.95; }
+    .ghost svg { width:62%; height:62%; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+    @media (max-aspect-ratio: 1/1) { #tray { gap:6px; } .grp { gap:3px; padding:3px; } }
+    @media (min-aspect-ratio: 1/1) { :root { --ic:min(46px, calc((100vw - 130px) / 20)); } #tray { gap:4px 8px; } .grp { gap:3px; padding:3px; } }
+    @media (max-height:520px) { .hud { height:36px; } #app { gap:6px; padding-top:max(6px, env(safe-area-inset-top)); padding-bottom:max(6px, env(safe-area-inset-bottom)); } .char .lbl { font-size:10.5px; height:16px; line-height:12px; } }
+    @media (max-width:430px) { .icon-btn { width:33px; height:34px; } .actions { gap:3px; } .back { padding:0 8px; } .back span { display:none; } .lvl { font-size:13px; } }
+
+    .toast { position:fixed; left:50%; top:58px; transform:translateX(-50%); background:rgba(30,26,44,.96); box-shadow:0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(0,0,0,.4); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50; white-space:nowrap; max-width:94vw; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+    .toast.show { opacity:1; }
+
+    .overlay { position:fixed; inset:0; z-index:30; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(12,10,20,.86); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:520px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:38px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14px; text-align:left; }
+    .help b { color:var(--text); }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#2a1405; background:var(--accent); cursor:pointer; box-shadow:0 0 22px rgba(255,138,61,.3); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; box-shadow:none; }
+    .btn.small { padding:.45em 1.1em; font-size:.88em; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    #logo { width:min(220px, 60vw); display:block; }
+    .themes { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; width:100%; }
+    .th { border:0; border-radius:14px; padding:10px 6px; color:#fff; font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.08); }
+    .th b { font-size:16px; }
+    .th small { font-size:12px; opacity:.85; }
+    .th[aria-pressed="true"] { box-shadow:inset 0 0 0 3px #fff; }
+    .sec { width:100%; text-align:left; display:flex; flex-direction:column; gap:6px; }
+    .sec h3 { margin:6px 0 0; font-size:15px; color:var(--text); }
+    .bonus { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; background:var(--panel); font-size:13.5px; }
+    .bonus .nm { font-weight:800; }
+    .bonus .need { display:flex; gap:3px; margin-left:auto; flex:none; }
+    .bonus .need i { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; color:#fff; font-style:normal; font-size:12px; font-weight:800; }
+    .bonus .need i svg { width:70%; height:70%; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+    .bonus.lock .nm { color:var(--muted); }
+    .save { display:flex; align-items:center; gap:8px; padding:6px 6px 6px 12px; border-radius:12px; background:var(--panel); font-size:13.5px; }
+    .save .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+    .save small { color:var(--muted); }
+    .chip { border:0; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; padding:.42em .85em; border-radius:999px; cursor:pointer; white-space:nowrap; }
+    .chip:hover { background:var(--panel-hover); }
+    .note { color:var(--muted); font-size:13px; margin:0; }
+    .banner { width:100%; padding:10px 12px; border-radius:12px; background:rgba(253,230,138,.12); color:#fde68a; font-weight:700; font-size:14px; }
+    input[type=text] { width:100%; font:inherit; font-size:15px; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.3); color:var(--text); user-select:text; -webkit-user-select:text; }
+    .kbd { display:none; }
+    @media (hover:hover) and (pointer:fine) { .kbd { display:block; } }
+    @media (max-height:520px) { .title { font-size:28px; } #logo { width:150px; } .card { gap:8px; } .help { font-size:13px; gap:4px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay, .icon-btn.rec, .char.pick svg { animation:none; } .toast, .ic, .char { transition:none; } }
+    .twinkle { animation:tw 2.4s ease-in-out infinite; }
+    @keyframes tw { 50% { opacity:.25; } }
+    .fly { animation:fly 6s ease-in-out infinite alternate; }
+    @keyframes fly { to { transform:translate(30px,-20px); } }
+    @media (prefers-reduced-motion: reduce) { .twinkle, .fly { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+    <div class="lvl" id="hudMid" aria-live="polite"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btnRand" title="Rastgele ekip (R)" aria-label="Rastgele ekip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg></button>
+      <button class="icon-btn" id="btnClear" title="Herkesi çıkar" aria-label="Herkesi çıkar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      <button class="icon-btn" id="btnRec" title="Kaydet ve indir" aria-label="Ses kaydını başlat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="#f87171"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button class="icon-btn" id="btnShare" title="Karışımı kaydet / paylaş" aria-label="Karışımı kaydet veya paylaş"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Menü (Esc)" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="sky"></div>
+    <canvas id="fx"></canvas>
+    <div id="crew"></div>
+  </main>
+  <nav id="tray" aria-label="Ses simgeleri"></nav>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <div id="logo"></div>
+    <h1 class="title">Ritim <span class="accent">Ekibi</span></h1>
+    <p class="sub">Ses simgelerini karakterlere ver, birlikte beatbox yapsınlar.</p>
+    <div class="banner hidden" id="sharedBanner">Sana bir karışım gönderilmiş! Dinlemek için başla.</div>
+    <div class="themes" id="themes"></div>
+    <div class="row"><button class="btn" id="btnStart">Başla</button></div>
+    <ul class="help">
+      <li>🎤 Bir <b>ses simgesini</b> bir karaktere <b>sürükle</b> (ya da önce simgeye, sonra karaktere dokun).</li>
+      <li>🎵 Yeni ses <b>bir sonraki ölçünün başında</b> girer. Bütün sesler aynı tempoda ve uyumlu çalar.</li>
+      <li>👆 Karaktere <b>dokun</b>: sustur / aç. <b>Basılı tut</b>: solo. <b>Sürükleyip bırak</b> ya da ×: çıkar.</li>
+      <li>✨ Belirli <b>4 sesi</b> birlikte bir süre çal: <b>gizli bonus</b> açılır.</li>
+      <li>🎲 Rastgele ekip · <b>●</b> kaydı indir · <b>paylaş</b> düğmesiyle karışımını kaydet ya da bağlantı gönder.</li>
+      <li class="kbd">⌨️ <b>1–7</b> sustur, <b>Shift+1–7</b> solo, <b>R</b> rastgele, <b>S</b> hepsini sustur, <b>M</b> ses, <b>Esc</b> menü.</li>
+    </ul>
+    <div class="sec">
+      <h3>Bonus koleksiyonu</h3>
+      <div id="bonusList" style="display:grid;gap:6px"></div>
+    </div>
+    <div class="sec">
+      <h3>Kayıtlı karışımlar</h3>
+      <div id="saveList" style="display:grid;gap:6px"></div>
+    </div>
+    <div class="row"><button class="chip" id="btnMuteAll">Hepsini sustur / aç</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="sheet">
+  <div class="card" style="max-width:400px">
+    <h2 class="title" style="font-size:28px">Karışımın</h2>
+    <input type="text" id="mixName" maxlength="40" placeholder="Karışıma bir ad ver" aria-label="Karışım adı">
+    <div class="row">
+      <button class="btn small" id="btnSave">Kaydet</button>
+      <button class="btn small secondary" id="btnCopy">Bağlantıyı kopyala</button>
+      <button class="btn small secondary hidden" id="btnNativeShare">Paylaş…</button>
+    </div>
+    <p class="note">Bağlantıyı açan kişi aynı ekibi ve aynı sesleri duyar. Kayıtlar yalnızca bu tarayıcıda saklanır.</p>
+    <button class="btn secondary small" id="btnSheetClose">Kapat</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------------- Veriler ---------------- */
+const GROUPS = [
+  { name: 'Ritim', c: '#ff8a3d', d: '#b4541c' },
+  { name: 'Bas / Efekt', c: '#a78bfa', d: '#6d4fd1' },
+  { name: 'Melodi', c: '#34d399', d: '#13906a' },
+  { name: 'Vokal', c: '#60a5fa', d: '#2c6fc9' },
+];
+const SCALES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11] };
+const PITCHED = new Set(['bass', 'sub', 'wobble', 'lead', 'pluck', 'bell', 'voice', 'shout', 'croak']);
+const BONUS_NEED = [[0, 5, 10, 15], [4, 9, 13, 17], [2, 7, 12, 19]];
+
+const THEMES = [
+  {
+    id: 'sokak', name: 'Sokak', bpm: 96, root: 110, scale: 'minor', prog: [0, 5, 2, 6], swing: 0.12,
+    sky: ['#2a1f4a', '#4a2a5e', '#a1466b'], chip: 'linear-gradient(160deg,#5b2c6f,#c2410c)',
+    sounds: [
+      { n: 'Bum', v: 'kick', p: 'x.........x.....x......x..x.....' },
+      { n: 'Pış', v: 'snare', p: '....x.......x...', o: { f: 2200, dec: 0.2 } },
+      { n: 'Tıss', v: 'hat', p: 'x.o.x.o.x.o.x.oo' },
+      { n: 'Tık Tık', v: 'click', p: '..x..x....x..x.o', o: { f: 1300 } },
+      { n: 'Bum Çak', v: 'kit', p: 'k..hs..hk.k.s.hh' },
+      { n: 'Vub Vub', v: 'bass', p: '0--..0.0--..4.2.', o: { oct: 0, c0: 150, c1: 1400, c2: 250, q: 9 } },
+      { n: 'Derin Bas', v: 'sub', p: '0-------0-----.4', o: { oct: 0 } },
+      { n: 'Vikka', v: 'scratch', p: '....x.x.....x.xx' },
+      { n: 'Vuuuu', v: 'sweep', p: '................x---------------' },
+      { n: 'Brrr', v: 'bass', p: '0.0.00.00.0.0.40', o: { oct: 1, w: 'square', c0: 300, c1: 900, c2: 300, q: 4, st: true, v: 0.7 } },
+      { n: 'Islık', v: 'lead', p: '7---4--.2-4-----', o: { oct: 2, w: 'sine', vib: 25, noise: 0.15, a: 0.03, rev: 0.3 } },
+      { n: 'Mırıltı', v: 'lead', p: '0-------2-----.-', o: { oct: 1, w: 'triangle', cut: 700, a: 0.08, vib: 8, v: 0.45 } },
+      { n: 'Ağız Borusu', v: 'lead', p: '....4-4.5-4.2---', o: { oct: 1, w: 'sawtooth', cut: 1600, q: 3, a: 0.02, vib: 15, bend: -2, v: 0.3 } },
+      { n: 'Tıngır', v: 'pluck', p: '0.2.4.2.7.4.2.4.', o: { oct: 2, w: 'triangle', dec: 0.25, dly: 0.35 } },
+      { n: 'Çan', v: 'bell', p: '4.......2...7...', o: { oct: 3, dec: 1.2, ratio: 3.01, rev: 0.5 } },
+      { n: 'Ooo', v: 'voice', p: '0---------------', o: { oct: 1, ch: [0, 2, 4], vw: 'o', a: 0.25, rev: 0.45 } },
+      { n: 'Aaa', v: 'voice', p: '4-------2-------', o: { oct: 2, vw: 'a', a: 0.12, vib: 20, rev: 0.4 } },
+      { n: 'Ba Da', v: 'voice', p: '..4.4...2.4.4...', o: { oct: 1, syl: ['ba', 'da', 'ba', 'dam'], a: 0.01, dur: 0.13 } },
+      { n: 'Hey!', v: 'shout', p: '............................x...', o: { oct: 2 } },
+      { n: 'Uu Uu', v: 'voice', p: '2-.-2-.-4---2---', o: { oct: 1, ch: [0, 2], vw: 'u', a: 0.05, rev: 0.35 } },
+    ],
+    bonuses: [
+      { n: 'Gece Lambaları', col: ['#ffd166', '#ff8a3d', '#f472b6'], layer: [
+        { v: 'lead', p: '4-2-0-2-4-4-4---', o: { oct: 2, w: 'square', cut: 2200, vib: 15, a: 0.02, dly: 0.3, v: 0.22 } },
+        { v: 'voice', p: '0---------------', o: { oct: 2, ch: [0, 2, 4], vw: 'a', a: 0.3, rev: 0.6, v: 0.18 } }] },
+      { n: 'Çatı Partisi', col: ['#f472b6', '#a78bfa', '#60a5fa'], layer: [
+        { v: 'lead', p: '0.2.4.7-4.2.0---', o: { oct: 2, w: 'sawtooth', cut: 1800, q: 3, vib: 10, v: 0.2 } },
+        { v: 'kit', p: '....s.......s.ss' }] },
+      { n: 'Yağmurlu Cadde', col: ['#60a5fa', '#34d399', '#e0f2fe'], layer: [
+        { v: 'bell', p: '7.4.2.4.7.4.2.4.', o: { oct: 3, dec: 0.6, ratio: 3.5, v: 0.18, dly: 0.3 } },
+        { v: 'voice', p: '0-------2-------', o: { oct: 1, ch: [0, 4], vw: 'u', a: 0.3, rev: 0.6, v: 0.2 } }] },
+    ],
+  },
+  {
+    id: 'uzay', name: 'Uzay', bpm: 108, root: 73.42, scale: 'minor', prog: [0, 3, 5, 4], swing: 0,
+    sky: ['#05061a', '#151a4a', '#3b1d6e'], chip: 'linear-gradient(160deg,#0b1240,#6d28d9)',
+    sounds: [
+      { n: 'Kara Delik', v: 'kick', p: 'x.......x.......x.......x..x....', o: { f0: 120, f1: 38, dec: 0.6 } },
+      { n: 'Lazer Çat', v: 'snare', p: '....x.......x..o', o: { f: 3000, dec: 0.14, zap: true } },
+      { n: 'Yıldız Tozu', v: 'hat', p: 'xxoxxxoxxxoxxxox', o: { dec: 0.025, f: 9000 } },
+      { n: 'Bip', v: 'click', p: 'x..x..x...x..x..', o: { f: 2400, tone: true } },
+      { n: 'Roket Ritmi', v: 'kit', p: 'k.h.s.hkh.k.s.hc' },
+      { n: 'Vob Vob', v: 'wobble', p: '0-------0---4---', o: { oct: 0, rate: 2 } },
+      { n: 'Gezegen', v: 'sub', p: '0---------------', o: { oct: 0 } },
+      { n: 'Pıyuv', v: 'zap', p: '..x.....x.x.....' },
+      { n: 'Kalkış', v: 'sweep', p: 'x-------........................', o: { down: true } },
+      { n: 'Robot Bas', v: 'bass', p: '0.00.0.00.0.0.4.', o: { oct: 1, w: 'square', c0: 200, c1: 1200, c2: 200, q: 12, st: true, v: 0.6 } },
+      { n: 'Teremin', v: 'lead', p: '4-------7---5-4-', o: { oct: 2, w: 'sine', vib: 40, bend: -5, bt: 0.15, a: 0.1, rev: 0.5 } },
+      { n: 'Arpej', v: 'pluck', p: '0247024702470247', o: { oct: 2, w: 'square', dec: 0.12, cut: 2500, dly: 0.4, v: 0.18 } },
+      { n: 'Sinyal', v: 'lead', p: '7...7...........', o: { oct: 3, w: 'square', cut: 3000, a: 0.005, dur: 0.08, dly: 0.5, v: 0.16 } },
+      { n: 'Kristal', v: 'bell', p: '0...4...2...4.7.', o: { oct: 3, dec: 0.9, ratio: 2.76, dly: 0.3 } },
+      { n: 'Uydu', v: 'lead', p: '2---------------0---------------', o: { oct: 2, w: 'triangle', cut: 1200, a: 0.4, vib: 12, rev: 0.6, v: 0.3 } },
+      { n: 'Ahh', v: 'voice', p: '0---------------', o: { oct: 1, ch: [0, 2, 4], vw: 'a', a: 0.3, rev: 0.6 } },
+      { n: 'Bi Bop', v: 'voice', p: '4.4...4.7.4.....', o: { oct: 2, syl: ['bi', 'bop', 'bi', 'bop'], dur: 0.1, robot: true, v: 0.16 } },
+      { n: 'İii', v: 'voice', p: '4-------5---4---', o: { oct: 2, vw: 'i', a: 0.15, vib: 15, rev: 0.5 } },
+      { n: 'Vuhuu', v: 'shout', p: '................x...............', o: { oct: 2, vw: 'u', bend: -7, dur: 0.6, cons: 'v' } },
+      { n: 'Ee Oo', v: 'voice', p: '0-.-2-.-0-.-4---', o: { oct: 1, ch: [0, 2], syl: ['e', 'o', 'e', 'o'], a: 0.05, rev: 0.4 } },
+    ],
+    bonuses: [
+      { n: 'Nebula Yolculuğu', col: ['#a78bfa', '#22d3ee', '#f0abfc'], layer: [
+        { v: 'lead', p: '7-----4-5-----2-', o: { oct: 2, w: 'sine', vib: 30, a: 0.05, dly: 0.45, v: 0.25 } },
+        { v: 'voice', p: '0---------------', o: { oct: 2, ch: [0, 2, 4], vw: 'o', a: 0.4, rev: 0.7, v: 0.18 } }] },
+      { n: 'Robot Dansı', col: ['#22d3ee', '#4ade80', '#facc15'], layer: [
+        { v: 'pluck', p: '0.0.4.0.7.0.4.2.', o: { oct: 1, w: 'sawtooth', dec: 0.15, cut: 1800, v: 0.22 } },
+        { v: 'zap', p: 'x...x...x...x.x.' }] },
+      { n: 'Süpernova', col: ['#f97316', '#facc15', '#f472b6'], layer: [
+        { v: 'lead', p: '4-5-4-2-0-------', o: { oct: 3, w: 'square', cut: 2600, vib: 18, dly: 0.4, v: 0.14 } },
+        { v: 'bell', p: '0.......4.......', o: { oct: 2, dec: 1.6, ratio: 2.76, v: 0.25, rev: 0.7 } }] },
+    ],
+  },
+  {
+    id: 'orman', name: 'Orman', bpm: 88, root: 98, scale: 'major', prog: [0, 4, 5, 3], swing: 0.14,
+    sky: ['#0b2a22', '#16463a', '#2f6d4d'], chip: 'linear-gradient(160deg,#064e3b,#65a30d)',
+    sounds: [
+      { n: 'Tok', v: 'kick', p: 'x.......x.x.....', o: { f0: 180, f1: 60, dec: 0.25 } },
+      { n: 'Şıp', v: 'clap', p: '....x.......x...' },
+      { n: 'Hışır', v: 'shaker', p: 'xoxoxoxoxoxoxoxo' },
+      { n: 'Tak Tak', v: 'click', p: 'x..x..x.x.x.....', o: { f: 800, wood: true } },
+      { n: 'Davul', v: 'kit', p: 't..t..T.t.t.T.TT' },
+      { n: 'Vırak', v: 'croak', p: '0...0.0.....4...', o: { oct: 0 } },
+      { n: 'Dum Dum', v: 'pluck', p: '0..0..0.4..4..2.', o: { oct: 0, w: 'triangle', dec: 0.35, cut: 700, v: 0.55 } },
+      { n: 'Puhu', v: 'lead', p: '4---....0---....', o: { oct: 1, w: 'sine', a: 0.05, bend: 3, bt: 0.1, v: 0.4 } },
+      { n: 'Rüzgâr', v: 'sweep', p: 'x-------------------------------', o: { soft: true } },
+      { n: 'Cırcır', v: 'cricket', p: 'x.x.....x.x.....' },
+      { n: 'Kuş', v: 'lead', p: '7.7.........9...', o: { oct: 2, w: 'sine', a: 0.005, dur: 0.07, bend: 5, bt: 0.05, rev: 0.4, v: 0.25 } },
+      { n: 'Marimba', v: 'bell', p: '0.2.4...2.4.7...', o: { oct: 2, dec: 0.4, ratio: 4, v: 0.35 } },
+      { n: 'Kaval', v: 'lead', p: '4---2-0-2---....', o: { oct: 2, w: 'triangle', noise: 0.25, vib: 18, a: 0.06, rev: 0.45 } },
+      { n: 'Kalimba', v: 'bell', p: '7...4.2.....0.2.', o: { oct: 3, dec: 0.7, ratio: 5.4 } },
+      { n: 'Hımm', v: 'lead', p: '0---------------2---------------', o: { oct: 1, w: 'triangle', cut: 600, a: 0.3, vib: 6, v: 0.45 } },
+      { n: 'Ooo', v: 'voice', p: '0---------------', o: { oct: 1, ch: [0, 2, 4], vw: 'o', a: 0.25, rev: 0.5 } },
+      { n: 'La La', v: 'voice', p: '4.4.2...4.4.7...', o: { oct: 2, syl: ['la', 'la', 'li', 'la'], dur: 0.15 } },
+      { n: 'Aaa', v: 'voice', p: '2-------4-------', o: { oct: 2, ch: [0, 2], vw: 'a', a: 0.15, vib: 15, rev: 0.45 } },
+      { n: 'Yoo-hu', v: 'shout', p: '........................x.......', o: { oct: 2, vw: 'o', bend: 5, dur: 0.45, cons: 'y' } },
+      { n: 'Mm Mm', v: 'voice', p: '0..-0..-2..-0...', o: { oct: 1, ch: [0, 4], vw: 'u', a: 0.04 } },
+    ],
+    bonuses: [
+      { n: 'Ateş Böcekleri', col: ['#fde047', '#a3e635', '#fef9c3'], layer: [
+        { v: 'bell', p: '7.4.7.9.7.4.2...', o: { oct: 2, dec: 0.5, ratio: 4, v: 0.25 } },
+        { v: 'voice', p: '0---------------', o: { oct: 2, ch: [0, 2, 4], vw: 'u', a: 0.4, rev: 0.7, v: 0.16 } }] },
+      { n: 'Şelale', col: ['#38bdf8', '#a7f3d0', '#e0f2fe'], layer: [
+        { v: 'pluck', p: '0247024702470247', o: { oct: 2, w: 'triangle', dec: 0.3, dly: 0.35, v: 0.22 } },
+        { v: 'sweep', p: 'x---------------', o: { soft: true } }] },
+      { n: 'Dolunay', col: ['#f8fafc', '#c4b5fd', '#fde68a'], layer: [
+        { v: 'lead', p: '4-------2---0---', o: { oct: 2, w: 'triangle', noise: 0.2, vib: 20, a: 0.08, rev: 0.6, v: 0.3 } },
+        { v: 'voice', p: '0-------4-------', o: { oct: 1, ch: [0, 2], vw: 'o', a: 0.3, rev: 0.6, v: 0.18 } }] },
+    ],
+  },
+];
+
+const GLYPH = [
+  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+  '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M8 2.5l3 4M16 2.5l-3 4"/>',
+  '<ellipse cx="12" cy="9" rx="9" ry="2.5"/><path d="M12 6.5V4M12 11.5V21M8 21h8"/>',
+  '<circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+  '<ellipse cx="8" cy="14" rx="5" ry="2"/><path d="M3 14v4c0 1.1 2.2 2 5 2s5-.9 5-2v-4"/><ellipse cx="17" cy="8" rx="4" ry="1.6"/><path d="M13 8v3.5c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6V8"/>',
+  '<path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-3"/>',
+  '<path d="M2 10c3-5 7-5 10 0s7 5 10 0M2 16c3-5 7-5 10 0s7 5 10 0"/>',
+  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M14.5 7.5l4.5-4"/>',
+  '<path d="M3 19C9 19 14 14 18 6"/><path d="M13 6h5v5"/>',
+  '<path d="M2 16h4V8h5v8h5V8h5v8"/>',
+  '<circle cx="8" cy="17" r="3" fill="currentColor"/><path d="M11 17V4l6 3"/>',
+  '<circle cx="6.5" cy="17" r="2.6" fill="currentColor"/><circle cx="17" cy="15" r="2.6" fill="currentColor"/><path d="M9 17V6l10.5-2.5V15"/>',
+  '<path d="M2 11h10M2 14h10"/><path d="M12 8.5l9-4.5v15l-9-4.5z"/><path d="M5.5 11V8M8.5 11V8"/>',
+  '<rect x="3" y="15" width="4" height="4" rx="1" fill="currentColor"/><rect x="10" y="10" width="4" height="4" rx="1" fill="currentColor"/><rect x="17" y="5" width="4" height="4" rx="1" fill="currentColor"/>',
+  '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="13" rx="3" ry="4" fill="currentColor"/>',
+  '<path d="M4 9h16c-1.2 6-4.5 9-8 9S5.2 15 4 9z" fill="currentColor"/>',
+  '<path d="M4 5h16v10H10l-5 4v-4H4z"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="10" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/>',
+  '<path d="M12 2l2.4 5.6 6-1.4-3.6 5 4 4.3-6 .4L13 22l-2-5.6-5.6 2.1 2-5.7L3 9.9l5.6-.9z"/>',
+  '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+];
+
+const PEOPLE = [
+  { skin: '#f2c9a0', hair: '#3b2416', st: 0 },
+  { skin: '#8d5a3b', hair: '#1b1210', st: 1 },
+  { skin: '#e0ac7e', hair: '#d97706', st: 2 },
+  { skin: '#f5d6c1', hair: '#6b3a1f', st: 3 },
+  { skin: '#6b4430', hair: '#2a1a12', st: 4 },
+  { skin: '#d9a27a', hair: '#111827', st: 5 },
+  { skin: '#c98b5e', hair: '#7c2d12', st: 6 },
+];
+function hairSVG(p) {
+  const h = p.hair;
+  switch (p.st) {
+    case 0: return { back: '', front: `<path d="M27 42Q26 17 50 17Q74 17 73 42Q67 29 50 28Q35 28 27 42Z" fill="${h}"/>` };
+    case 1: return { back: `<circle cx="50" cy="34" r="28" fill="${h}"/><circle cx="30" cy="44" r="10" fill="${h}"/><circle cx="70" cy="44" r="10" fill="${h}"/>`, front: `<path d="M30 36Q36 26 50 27Q64 26 70 36Q62 31 50 32Q38 31 30 36Z" fill="${h}"/>` };
+    case 2: return { back: '', front: `<path d="M27 40L28 22L35 28L38 14L45 25L50 11L55 25L62 14L65 28L72 22L73 40Q64 30 50 30Q36 30 27 40Z" fill="${h}"/>` };
+    case 3: return { back: `<circle cx="50" cy="15" r="9" fill="${h}"/>`, front: `<path d="M27 42Q26 19 50 19Q74 19 73 42Q70 30 58 27Q50 34 38 29Q30 33 27 42Z" fill="${h}"/>` };
+    case 4: return { back: '', front: `<path d="M28 47Q29 71 50 72Q71 71 72 47Q68 64 50 64Q32 64 28 47Z" fill="${h}"/><path d="M40 60Q50 56 60 60Q50 58 40 60Z" fill="${h}"/>` };
+    case 5: return { back: '', front: `<path d="M27 43Q25 18 49 17Q74 17 74 40Q68 26 44 27Q40 34 27 43Z" fill="${h}"/>` };
+    default: return { back: `<path d="M26 40Q24 16 50 16Q76 16 74 40L76 84Q66 90 62 84L62 50H38L38 84Q34 90 24 84Z" fill="${h}"/>`, front: `<path d="M27 40Q27 18 50 18Q73 18 73 40Q70 28 60 26Q52 34 34 32Q29 35 27 40Z" fill="${h}"/>` };
+  }
+}
+// Aksesuarlar (ses başına bir tane). c: grup rengi, d: koyu tonu
+const ACC = [
+  (c, d) => ({ head: `<path d="M27 34Q28 15 50 15Q72 15 73 34Z" fill="${c}"/><rect x="62" y="29" width="22" height="6" rx="3" fill="${d}"/><circle cx="50" cy="16" r="2.5" fill="${d}"/>` }),
+  (c, d) => ({ head: `<rect x="26" y="27" width="48" height="7" rx="3.5" fill="${c}"/><path d="M73 30l9-5v11z" fill="${d}"/>` }),
+  (c, d) => ({ head: `<path d="M25 44Q25 15 50 15Q75 15 75 44" fill="none" stroke="${d}" stroke-width="4"/><rect x="19" y="36" width="10" height="17" rx="4" fill="${c}"/><rect x="71" y="36" width="10" height="17" rx="4" fill="${c}"/>` }),
+  (c, d) => ({ head: `<rect x="34" y="39" width="14" height="9" rx="3" fill="#111"/><rect x="52" y="39" width="14" height="9" rx="3" fill="#111"/><path d="M48 42h4M34 41l-7-2M66 41l7-2" stroke="#111" stroke-width="2"/><path d="M37 41l4 0" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`, noEyes: true }),
+  (c, d) => ({ head: `<path d="M27 36Q27 13 50 13Q73 13 73 36Z" fill="${c}"/><rect x="25" y="31" width="50" height="8" rx="4" fill="${d}"/><circle cx="50" cy="12" r="5" fill="#fff"/>` }),
+  (c, d) => ({ body: `<path d="M38 72Q50 94 62 72" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="50" cy="89" r="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>` }),
+  (c, d) => ({ head: `<rect x="26" y="28" width="48" height="6" rx="3" fill="${c}"/><path d="M44 30h34l-5 7H44z" fill="${d}"/>` }),
+  (c, d) => ({ back: `<path d="M21 52Q20 12 50 12Q80 12 79 52L76 76H24Z" fill="${d}"/>`, head: `<path d="M25 50Q24 18 50 18Q76 18 75 50Q74 26 50 24Q26 26 25 50Z" fill="${c}"/>` }),
+  (c, d) => ({ head: `<rect x="33" y="38" width="34" height="11" rx="3" fill="${c}"/><path d="M34 41.5h32M34 45.5h32" stroke="${d}" stroke-width="1.6"/><path d="M33 41l-6-2M67 41l6-2" stroke="${c}" stroke-width="2"/>`, noEyes: true }),
+  (c, d) => ({ head: `<path d="M31 31Q32 13 50 13Q68 13 69 31Z" fill="${c}"/><ellipse cx="50" cy="31" rx="28" ry="5" fill="${d}"/>` }),
+  (c, d) => ({ body: `<path d="M50 74l-11-6v12zM50 74l11-6v12z" fill="${c}" stroke="${d}" stroke-width="1.5"/><circle cx="50" cy="74" r="3" fill="${d}"/>` }),
+  (c, d) => ({ head: `<ellipse cx="46" cy="21" rx="25" ry="8" fill="${c}" transform="rotate(-10 46 21)"/><circle cx="46" cy="13" r="2.5" fill="${d}"/>` }),
+  (c, d) => ({ body: `<rect x="34" y="66" width="32" height="10" rx="5" fill="${c}"/><path d="M58 72l6 24-8 1-4-22z" fill="${c}"/><path d="M37 71h26" stroke="${d}" stroke-width="2" stroke-dasharray="4 3"/>` }),
+  (c, d) => ({ head: `<g transform="translate(68 24)"><circle r="4" cx="0" cy="-6" fill="#f9a8d4"/><circle r="4" cx="6" cy="-1" fill="#f9a8d4"/><circle r="4" cx="4" cy="6" fill="#f9a8d4"/><circle r="4" cx="-4" cy="6" fill="#f9a8d4"/><circle r="4" cx="-6" cy="-1" fill="#f9a8d4"/><circle r="3" fill="#facc15"/></g>` }),
+  (c, d) => ({ head: `<rect x="34" y="-6" width="32" height="28" rx="2" fill="#1f2937"/><rect x="34" y="13" width="32" height="5" fill="${c}"/><rect x="25" y="20" width="50" height="5" rx="2.5" fill="#1f2937"/>` }),
+  (c, d) => ({ hand: `<rect x="73" y="102" width="6" height="16" rx="3" fill="#374151" transform="rotate(-20 76 110)"/><circle cx="73" cy="101" r="6" fill="#9ca3af" stroke="${d}" stroke-width="1.5"/>` }),
+  (c, d) => ({ head: `<path d="M32 24L34 8L42 17L50 5L58 17L66 8L68 24Z" fill="#facc15" stroke="#b45309" stroke-width="1.5"/><circle cx="50" cy="16" r="2.4" fill="${c}"/>` }),
+  (c, d) => ({ head: `<path d="M42 35l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="${c}" stroke="#fff" stroke-width="1"/><path d="M58 35l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="${c}" stroke="#fff" stroke-width="1"/>`, noEyes: true }),
+  (c, d) => ({ head: `<path d="M25 44Q25 16 50 16Q75 16 75 44" fill="none" stroke="#374151" stroke-width="2.5"/><rect x="21" y="38" width="8" height="13" rx="3" fill="${c}"/><path d="M25 50Q27 60 40 58" fill="none" stroke="#374151" stroke-width="2"/><circle cx="41" cy="58" r="2.5" fill="${d}"/>` }),
+  (c, d) => ({ head: `<path d="M64 20l-10-8v16zM64 20l10-8v16z" fill="${c}" stroke="${d}" stroke-width="1.5"/><circle cx="64" cy="20" r="3" fill="${d}"/>` }),
+];
+
+/* ---------------- Ses motoru ---------------- */
+let ctx = null, master = null, comp = null, revIn = null, dlyIn = null, dlyNode = null, recDest = null, NOISE = null;
+let muted = store.get('ritim.mute', false);
+function ensureAudio() {
+  if (ctx) { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ctx = new AC();
+  comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+  master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8;
+  master.connect(comp); comp.connect(ctx.destination);
+  NOISE = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  // yankı
+  const conv = ctx.createConvolver();
+  const len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  conv.buffer = ir; revIn = ctx.createGain(); const revOut = ctx.createGain(); revOut.gain.value = 0.32;
+  revIn.connect(conv); conv.connect(revOut); revOut.connect(master);
+  // eko
+  dlyIn = ctx.createGain(); dlyNode = ctx.createDelay(2); const fb = ctx.createGain(); fb.gain.value = 0.35; const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2600; const dOut = ctx.createGain(); dOut.gain.value = 0.35;
+  dlyIn.connect(dlyNode); dlyNode.connect(dlp); dlp.connect(fb); fb.connect(dlyNode); dlp.connect(dOut); dOut.connect(master);
+  setDelayTime();
+  for (const s of slots) buildChannel(s);
+  buildChannel(bonusCh, 0);
+  bonusCh.rev.gain.value = 0.4; bonusCh.dly.gain.value = 0.2;
+}
+function setDelayTime() { if (dlyNode) dlyNode.delayTime.value = 3 * 60 / theme().bpm / 4; }
+function buildChannel(s, pan) {
+  s.in = ctx.createGain();
+  s.pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  s.ch = ctx.createGain(); s.ch.gain.value = 0;
+  s.rev = ctx.createGain(); s.rev.gain.value = 0;
+  s.dly = ctx.createGain(); s.dly.gain.value = 0;
+  if (s.pan) { s.pan.pan.value = pan != null ? pan : (s.i - 3) / 3 * 0.45; s.in.connect(s.pan); s.pan.connect(s.ch); } else s.in.connect(s.ch);
+  s.ch.connect(master); s.ch.connect(s.rev); s.ch.connect(s.dly); s.rev.connect(revIn); s.dly.connect(dlyIn);
+  if (s === bonusCh) s.ch.gain.value = 1;
+}
+const G = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
+const O = (type, f) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; return o; };
+const F = (type, f, q) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q; return b; };
+function perc(g, t, peak, dec, att = 0.002) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.max(0.0002, peak), t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+}
+function noise(dst, t, { type = 'bandpass', f = 1000, q = 1, dec = 0.1, v = 0.5, att = 0.002 } = {}) {
+  const s = ctx.createBufferSource(); s.buffer = NOISE; const fl = F(type, f, q); const g = G(0);
+  s.connect(fl); fl.connect(g); g.connect(dst); perc(g, t, v, dec, att);
+  s.start(t, Math.random() * 1.5); s.stop(t + att + dec + 0.05); return fl;
+}
+function hold(g, t, a, pk, d, r) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pk, t + a);
+  g.gain.setValueAtTime(pk, t + Math.max(a, d)); g.gain.linearRampToValueAtTime(0.0001, t + Math.max(a, d) + r);
+}
+const VOW = { a: [800, 1150, 2900], e: [450, 1900, 2600], i: [300, 2300, 3000], o: [450, 800, 2830], u: [330, 700, 2500] };
+const V = {
+  kick(dst, t, vel, o) {
+    const dec = o.dec || 0.32, f0 = o.f0 || 150, s = O('sine', f0), g = G(0);
+    s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(o.f1 || 48, t + (o.sw || 0.1));
+    s.connect(g); g.connect(dst); perc(g, t, 0.95 * vel, dec, 0.003); s.start(t); s.stop(t + dec + 0.05);
+    noise(dst, t, { type: 'lowpass', f: 1400, dec: 0.02, v: 0.35 * vel });
+  },
+  snare(dst, t, vel, o) {
+    const dec = o.dec || 0.16;
+    noise(dst, t, { type: 'bandpass', f: o.f || 2000, q: 0.7, dec, v: 0.6 * vel, att: 0.004 });
+    noise(dst, t, { type: 'highpass', f: 5000, dec: dec * 0.7, v: 0.25 * vel });
+    const s = O(o.zap ? 'square' : 'triangle', o.zap ? 2400 : 260), g = G(0);
+    s.frequency.exponentialRampToValueAtTime(o.zap ? 300 : 160, t + (o.zap ? 0.08 : 0.06));
+    s.connect(g); g.connect(dst); perc(g, t, (o.zap ? 0.1 : 0.3) * vel, 0.08); s.start(t); s.stop(t + 0.15);
+  },
+  hat(dst, t, vel, o, f, dur, ch) {
+    const open = ch === 'H';
+    noise(dst, t, { type: 'highpass', f: o.f || 7500, dec: open ? 0.22 : (o.dec || 0.04), v: 0.32 * vel });
+  },
+  click(dst, t, vel, o) {
+    const f0 = o.f || 1300;
+    if (o.wood) { const s = O('triangle', f0), g = G(0), fl = F('bandpass', f0 * 1.5, 3); s.connect(fl); fl.connect(g); g.connect(dst); perc(g, t, 0.7 * vel, 0.07); s.start(t); s.stop(t + 0.12); return; }
+    if (o.tone) { const s = O('square', f0), g = G(0); s.connect(g); g.connect(dst); perc(g, t, 0.09 * vel, 0.05); s.start(t); s.stop(t + 0.08); return; }
+    const s = O('sine', f0), g = G(0); s.frequency.exponentialRampToValueAtTime(f0 * 0.4, t + 0.02);
+    s.connect(g); g.connect(dst); perc(g, t, 0.5 * vel, 0.03); s.start(t); s.stop(t + 0.06);
+    noise(dst, t, { type: 'bandpass', f: 3500, dec: 0.012, v: 0.2 * vel });
+  },
+  clap(dst, t, vel) {
+    for (let k = 0; k < 3; k++) noise(dst, t + k * 0.011, { type: 'bandpass', f: 1400, q: 1.2, dec: 0.02, v: 0.45 * vel });
+    noise(dst, t + 0.033, { type: 'bandpass', f: 1400, q: 1.2, dec: 0.14, v: 0.45 * vel });
+  },
+  shaker(dst, t, vel) { noise(dst, t, { type: 'bandpass', f: 7000, q: 1.5, dec: 0.05, att: 0.02, v: 0.32 * vel }); },
+  tom(dst, t, vel, o) {
+    const f0 = o.f0 || 160, s = O('sine', f0), g = G(0); s.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.15);
+    s.connect(g); g.connect(dst); perc(g, t, 0.8 * vel, 0.3); s.start(t); s.stop(t + 0.35);
+    noise(dst, t, { type: 'lowpass', f: 900, dec: 0.03, v: 0.3 * vel });
+  },
+  kit(dst, t, vel, o, f, dur, ch) {
+    if (ch === 'k') V.kick(dst, t, vel, {});
+    else if (ch === 's') V.snare(dst, t, vel, {});
+    else if (ch === 'h' || ch === 'H') V.hat(dst, t, vel * 0.85, {}, f, dur, ch);
+    else if (ch === 'c') V.click(dst, t, vel, { f: 1800 });
+    else if (ch === 't') V.tom(dst, t, vel, { f0: 130 });
+    else if (ch === 'T') V.tom(dst, t, vel, { f0: 210 });
+  },
+  cricket(dst, t, vel) {
+    const s = O('sine', 4300), am = G(0.5), lfo = O('square', 55), lg = G(0.5), g = G(0);
+    lfo.connect(lg); lg.connect(am.gain); s.connect(am); am.connect(g); g.connect(dst);
+    perc(g, t, 0.1 * vel, 0.14, 0.01); s.start(t); lfo.start(t); s.stop(t + 0.2); lfo.stop(t + 0.2);
+  },
+  croak(dst, t, vel, o, f) {
+    const s = O('square', f), fl = F('lowpass', 800, 3), am = G(0.5), lfo = O('square', 22), lg = G(0.5), g = G(0);
+    lfo.connect(lg); lg.connect(am.gain); s.connect(fl); fl.connect(am); am.connect(g); g.connect(dst);
+    s.frequency.setValueAtTime(f * 1.06, t); s.frequency.exponentialRampToValueAtTime(f, t + 0.1);
+    perc(g, t, 0.4 * vel, 0.32, 0.01); s.start(t); lfo.start(t); s.stop(t + 0.4); lfo.stop(t + 0.4);
+  },
+  bass(dst, t, vel, o, f, dur) {
+    const w = o.w || 'sawtooth', a = O(w, f), b = O(w, f * 1.006), fl = F('lowpass', o.c0 || 150, o.q || 8), g = G(0);
+    const d = o.st ? Math.min(dur, 0.12) : dur, pk = (o.v || 0.42) * vel;
+    a.connect(fl); b.connect(fl); fl.connect(g); g.connect(dst);
+    fl.frequency.setValueAtTime(o.c0 || 150, t); fl.frequency.exponentialRampToValueAtTime(o.c1 || 1200, t + 0.05);
+    fl.frequency.exponentialRampToValueAtTime(o.c2 || 260, t + Math.max(0.08, d * 0.9));
+    hold(g, t, 0.01, pk, d, 0.07); a.start(t); b.start(t); a.stop(t + d + 0.12); b.stop(t + d + 0.12);
+  },
+  sub(dst, t, vel, o, f, dur) {
+    const a = O('sine', f), b = O('triangle', f * 2), gb = G(0.18), g = G(0);
+    a.connect(g); b.connect(gb); gb.connect(g); g.connect(dst);
+    hold(g, t, 0.015, 0.55 * vel, dur, 0.1); a.start(t); b.start(t); a.stop(t + dur + 0.15); b.stop(t + dur + 0.15);
+  },
+  wobble(dst, t, vel, o, f, dur) {
+    const a = O('sawtooth', f), b = O('sawtooth', f * 1.01), fl = F('lowpass', 320, 10), lfo = O('sine', (o.rate || 2) * theme().bpm / 60), lg = G(650), g = G(0);
+    a.connect(fl); b.connect(fl); fl.connect(g); g.connect(dst); lfo.connect(lg); lg.connect(fl.frequency);
+    hold(g, t, 0.01, 0.36 * vel, dur, 0.06);
+    for (const n of [a, b, lfo]) { n.start(t); n.stop(t + dur + 0.1); }
+  },
+  scratch(dst, t, vel) {
+    const s = O('sawtooth', 400), fl = F('bandpass', 1200, 2), g = G(0), d = 0.17;
+    s.frequency.setValueCurveAtTime(new Float32Array([300, 900, 250, 1100, 350]), t, d);
+    g.gain.setValueCurveAtTime(new Float32Array([0, 0.35 * vel, 0.06, 0.4 * vel, 0.04, 0.3 * vel, 0]), t, d);
+    s.connect(fl); fl.connect(g); g.connect(dst); s.start(t); s.stop(t + d + 0.02);
+    noise(dst, t, { type: 'bandpass', f: 2200, dec: 0.14, v: 0.12 * vel });
+  },
+  sweep(dst, t, vel, o, f, dur) {
+    const s = ctx.createBufferSource(); s.buffer = NOISE; s.loop = true;
+    const fl = F('bandpass', 400, o.soft ? 1 : 5), g = G(0);
+    s.connect(fl); fl.connect(g); g.connect(dst);
+    if (o.soft) {
+      fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(1300, t + dur * 0.5); fl.frequency.exponentialRampToValueAtTime(500, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22 * vel, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    } else if (o.down) {
+      fl.frequency.setValueAtTime(4000, t); fl.frequency.exponentialRampToValueAtTime(200, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.4 * vel, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    } else {
+      fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(4000, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35 * vel, t + dur * 0.92); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    }
+    s.start(t); s.stop(t + dur + 0.05);
+  },
+  zap(dst, t, vel) {
+    const s = O('sawtooth', 1600), fl = F('lowpass', 3000), g = G(0);
+    s.frequency.exponentialRampToValueAtTime(90, t + 0.18);
+    s.connect(fl); fl.connect(g); g.connect(dst); perc(g, t, 0.2 * vel, 0.2); s.start(t); s.stop(t + 0.25);
+  },
+  lead(dst, t, vel, o, f, dur) {
+    const d = o.dur ? Math.min(o.dur, dur) : dur, s = O(o.w || 'sine', f), g = G(0);
+    if (o.bend) { s.frequency.setValueAtTime(f * Math.pow(2, o.bend / 12), t); s.frequency.exponentialRampToValueAtTime(f, t + (o.bt || 0.06)); }
+    let node = s; if (o.cut) { const fl = F('lowpass', o.cut, o.q || 1); s.connect(fl); node = fl; }
+    node.connect(g); g.connect(dst);
+    if (o.vib) {
+      const l = O('sine', 5.5), lg = G(0); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * (Math.pow(2, o.vib / 1200) - 1), t + Math.min(0.35, d * 0.6) + 0.01);
+      l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + d + 0.3);
+    }
+    const a = o.a || 0.02, r = o.r || 0.08, pk = (o.v || 0.35) * vel;
+    hold(g, t, a, pk, d, r); s.start(t); s.stop(t + Math.max(a, d) + r + 0.05);
+    if (o.noise) noise(dst, t, { type: 'highpass', f: 3000, dec: Math.max(0.05, d), att: a, v: o.noise * pk });
+  },
+  pluck(dst, t, vel, o, f) {
+    const dec = o.dec || 0.25, s = O(o.w || 'triangle', f), fl = F('lowpass', o.cut || 3000, 1), g = G(0);
+    fl.frequency.setValueAtTime(o.cut || 3000, t); fl.frequency.exponentialRampToValueAtTime(300, t + dec);
+    s.connect(fl); fl.connect(g); g.connect(dst); perc(g, t, (o.v || 0.35) * vel, dec, 0.003); s.start(t); s.stop(t + dec + 0.05);
+  },
+  bell(dst, t, vel, o, f) {
+    const dec = o.dec || 1, a = O('sine', f), b = O('sine', f * (o.ratio || 3.01)), g = G(0), gb = G(0);
+    a.connect(g); b.connect(gb); g.connect(dst); gb.connect(dst);
+    perc(g, t, (o.v || 0.3) * vel, dec, 0.003); perc(gb, t, (o.v || 0.3) * vel * 0.4, dec * 0.3, 0.002);
+    a.start(t); b.start(t); a.stop(t + dec + 0.05); b.stop(t + dec + 0.05);
+  },
+  voice(dst, t, vel, o, f, dur, ch, meta) {
+    let vw = o.vw || 'a', cons = o.cons || null;
+    if (o.syl) { const sy = o.syl[meta.n % o.syl.length]; vw = (sy.match(/[aeiou]/) || ['a'])[0]; cons = /^[aeiou]/.test(sy) ? null : sy[0]; }
+    const d = o.dur ? Math.min(o.dur, dur) : dur, offs = o.ch || [0], g = G(0);
+    const fr = VOW[vw];
+    const filts = fr.map((ff, k) => { const b = F('bandpass', ff, k ? 11 : 7), bg = G([4, 2.6, 1.6][k]); b.connect(bg); bg.connect(g); return b; });
+    for (const off of offs) {
+      const fq = meta.freq(off), s = O(o.robot ? 'square' : 'sawtooth', fq);
+      if (o.bend) { s.frequency.setValueAtTime(fq * Math.pow(2, o.bend / 12), t); s.frequency.exponentialRampToValueAtTime(fq, t + 0.18); }
+      if (o.vib) { const l = O('sine', 5 + Math.random()), lg = G(0); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(fq * (Math.pow(2, o.vib / 1200) - 1), t + Math.min(0.4, d * 0.6) + 0.01); l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(t + d + 0.4); }
+      else s.detune.value = (Math.random() - 0.5) * 12;
+      for (const b of filts) s.connect(b);
+      s.start(t); s.stop(t + d + (o.r || 0.15) + 0.1);
+    }
+    g.connect(dst);
+    hold(g, t, o.a || 0.04, (o.v || 0.24) * vel / Math.sqrt(offs.length), d, o.r || 0.15);
+    if (cons) {
+      if ('tsh'.includes(cons)) noise(dst, t, { type: 'highpass', f: 2500, dec: cons === 'h' ? 0.07 : 0.03, v: 0.18 * vel });
+      else noise(dst, t, { type: 'lowpass', f: 700, dec: 0.02, v: 0.22 * vel });
+    }
+  },
+  shout(dst, t, vel, o, f, dur, ch, meta) {
+    V.voice(dst, t, vel, Object.assign({ vw: 'e', cons: 'h', bend: 3, dur: 0.35, v: 0.34, a: 0.02, r: 0.12 }, o), f, Math.max(dur, 0.5), ch, meta);
+  },
+};
+
+/* ---------------- Durum ---------------- */
+let themeIdx = clamp(store.get('ritim.theme', 0) | 0, 0, THEMES.length - 1);
+const theme = () => THEMES[themeIdx];
+const slots = Array.from({ length: 7 }, (_, i) => ({ i, sid: -1, parsed: null, o: null, pending: null, start: 0, muted: false, n: 0, vt: -9, vd: 0, el: null, parts: null }));
+const bonusCh = { i: 3 };
+let solo = -1;
+const parseCache = new Map();
+function parse(snd) {
+  if (parseCache.has(snd)) return parseCache.get(snd);
+  const p = snd.p, L = p.length, ev = new Array(L).fill(null), pitched = PITCHED.has(snd.v);
+  for (let i = 0; i < L; i++) {
+    const c = p[i]; if (c === '.' || c === '-') continue;
+    let len = 1; while (i + len < L && p[i + len] === '-') len++;
+    if (pitched) { const dg = c >= '0' && c <= '9' ? +c : (c === 'a' ? -1 : c === 'b' ? -2 : c === 'c' ? -3 : 0); ev[i] = { off: dg, len, vel: 1 }; }
+    else ev[i] = { ch: c, len, vel: c === 'o' ? 0.55 : 1 };
+  }
+  const r = { L, ev }; parseCache.set(snd, r); return r;
+}
+function degFreq(deg, oct) {
+  const sc = SCALES[theme().scale], o = Math.floor(deg / 7), s = sc[((deg % 7) + 7) % 7] + 12 * o;
+  return theme().root * Math.pow(2, (s + 12 * (oct || 0)) / 12);
+}
+const GROUP_REV = [0.04, 0.08, 0.25, 0.35];
+
+/* ---------------- Zamanlayıcı ---------------- */
+let playing = false, timer = 0, gStep = 0, nextTime = 0, clockStart = 0;
+const vq = [];
+let bonus = null; // {b, start, end}
+const comboCnt = [0, 0, 0];
+const stepDur = () => 60 / theme().bpm / 4;
+function startClock() {
+  if (!ctx || playing) return;
+  playing = true; gStep = 0; nextTime = ctx.currentTime + 0.08; clockStart = nextTime; comboCnt.fill(0); bonus = null;
+  tick(); timer = setInterval(tick, 25);
+}
+function stopClock() { playing = false; clearInterval(timer); bonus = null; comboCnt.fill(0); updateHud(); }
+function tick() {
+  if (!playing || !ctx) return;
+  while (nextTime < ctx.currentTime + 0.12) {
+    const sd = stepDur(), t = nextTime + (gStep % 2 ? theme().swing * sd : 0);
+    scheduleStep(gStep, t, sd);
+    nextTime += sd; gStep++;
+  }
+}
+function audible(s) { return s.sid >= 0 && !s.muted && (solo < 0 || solo === s.i); }
+function scheduleStep(g, t, sd) {
+  const th = theme(), ls = g % 64, bar = ls >> 4, cd = th.prog[bar];
+  if (ls === 0) loopBoundary(g, t);
+  for (const s of slots) {
+    if (s.pending && g >= s.pending.start) {
+      s.sid = s.pending.sid; s.pending = null; s.n = 0;
+      const snd = th.sounds[s.sid]; s.parsed = parse(snd); s.o = snd.o || {};
+      s.rev.gain.setValueAtTime(s.o.rev != null ? s.o.rev : GROUP_REV[s.sid / 5 | 0], t);
+      s.dly.gain.setValueAtTime(s.o.dly || 0, t);
+      s.ch.gain.setTargetAtTime(audible(s) ? 1 : 0, t, 0.005);
+      setTimeout(() => renderChar(s.i), Math.max(0, (t - ctx.currentTime) * 1000));
+    }
+    if (s.sid < 0 || !s.parsed) continue;
+    const e = s.parsed.ev[ls % s.parsed.L]; if (!e) continue;
+    const snd = th.sounds[s.sid], dur = e.len * sd - 0.01, deg = cd + (e.off || 0), oct = s.o.oct;
+    const meta = { n: s.n++, freq: (off) => degFreq(deg + off, oct) };
+    V[snd.v](s.in, t, e.vel, s.o, degFreq(deg, oct), dur, e.ch, meta);
+    if (audible(s)) vq.push({ i: s.i, t, d: Math.max(dur, 0.1), v: e.vel });
+  }
+  if (bonus && g >= bonus.start && g < bonus.end) {
+    const layers = th.bonuses[bonus.b].layer;
+    for (const snd of layers) {
+      const P = parse(snd), e = P.ev[ls % P.L]; if (!e) continue;
+      const o = snd.o || {}, dur = e.len * sd - 0.01, deg = cd + (e.off || 0);
+      V[snd.v](bonusCh.in, t, e.vel, o, degFreq(deg, o.oct), dur, e.ch, { n: g, freq: (off) => degFreq(deg + off, o.oct) });
+    }
+  }
+}
+function comboOk(b) {
+  const need = BONUS_NEED[b];
+  return need.every((sid) => slots.some((s) => s.sid === sid && !s.pending && audible(s)));
+}
+function loopBoundary(g, t) {
+  const at = Math.max(0, (t - ctx.currentTime) * 1000);
+  if (bonus && g >= bonus.end) {
+    const b = bonus.b; bonus = null;
+    setTimeout(() => finishBonus(b), at);
+  }
+  for (let b = 0; b < 3; b++) comboCnt[b] = comboOk(b) ? comboCnt[b] + 1 : 0;
+  if (!bonus) {
+    let pick = -1; for (let b = 0; b < 3; b++) if (comboCnt[b] >= 2) { pick = b; break; }
+    if (pick >= 0) { bonus = { b: pick, start: g, end: g + 64, t0: t }; comboCnt[pick] = 0; setTimeout(() => startBonusFx(pick, t), at); }
+  }
+  setTimeout(updateHud, at);
+}
+function finishBonus(b) {
+  const th = theme(), got = store.get('ritim.bonus', {}), list = got[th.id] || [];
+  fxBonus = null;
+  if (!list.includes(b)) { list.push(b); got[th.id] = list; store.set('ritim.bonus', got); toast('✨ Bonus açıldı: ' + th.bonuses[b].n); }
+  updateHud();
+}
+
+/* ---------------- Karakterler ---------------- */
+function charSVG(i, sid) {
+  const P = PEOPLE[i], hair = hairSVG(P), g = sid >= 0 ? sid / 5 | 0 : -1;
+  const col = g >= 0 ? GROUPS[g].c : '#5d5a73', dark = g >= 0 ? GROUPS[g].d : '#3c3a4d', pants = g >= 0 ? '#2b2840' : '#34324a';
+  const acc = sid >= 0 ? ACC[sid](col, dark) : {};
+  const eyesOpen = acc.noEyes ? '' : `<ellipse cx="42" cy="44" rx="4.6" ry="5.2" fill="#fff"/><ellipse cx="58" cy="44" rx="4.6" ry="5.2" fill="#fff"/><circle class="pu" cx="43" cy="45" r="2.5" fill="#1f1b2e"/><circle class="pu" cx="59" cy="45" r="2.5" fill="#1f1b2e"/>`;
+  const emblem = g >= 0 ? `<circle cx="50" cy="102" r="10" fill="rgba(255,255,255,.22)"/><g transform="translate(43 95) scale(.58)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${GLYPH[sid]}</g>` : '';
+  return `<svg viewBox="0 0 100 205" aria-hidden="true">
+    <g class="spk"><rect x="10" y="170" width="80" height="34" rx="6" fill="#1c1a26" stroke="${g >= 0 ? col : '#3a3850'}" stroke-width="2"/>
+      <circle cx="31" cy="187" r="11" fill="#0d0c13"/><circle cx="69" cy="187" r="11" fill="#0d0c13"/>
+      <circle class="cone" cx="31" cy="187" r="6" fill="${g >= 0 ? col : '#46445a'}"/><circle class="cone" cx="69" cy="187" r="6" fill="${g >= 0 ? col : '#46445a'}"/></g>
+    <g class="fig">
+      <ellipse cx="50" cy="169" rx="27" ry="4" fill="rgba(0,0,0,.35)"/>
+      <rect x="35" y="120" width="12" height="44" rx="6" fill="${pants}"/><rect x="53" y="120" width="12" height="44" rx="6" fill="${pants}"/>
+      <rect x="29" y="160" width="19" height="9" rx="4.5" fill="#f1f1f4"/><rect x="52" y="160" width="19" height="9" rx="4.5" fill="#f1f1f4"/>
+      <g class="armL"><path d="M33 82L22 116" stroke="${col}" stroke-width="11" stroke-linecap="round"/><circle cx="22" cy="118" r="6" fill="${P.skin}"/></g>
+      <g class="armR"><path d="M67 82L78 116" stroke="${col}" stroke-width="11" stroke-linecap="round"/><circle cx="78" cy="118" r="6" fill="${P.skin}"/>${acc.hand || ''}</g>
+      <rect x="28" y="70" width="44" height="58" rx="15" fill="${col}"/>
+      <rect x="28" y="110" width="44" height="8" fill="${dark}" opacity=".35"/>
+      ${emblem}${acc.body || ''}
+      <g class="head">
+        ${acc.back || ''}${hair.back}
+        <rect x="44" y="60" width="12" height="14" rx="4" fill="${P.skin}"/>
+        <circle cx="27.5" cy="46" r="5" fill="${P.skin}"/><circle cx="72.5" cy="46" r="5" fill="${P.skin}"/>
+        <circle cx="50" cy="44" r="23" fill="${P.skin}"/>
+        ${hair.front}
+        <ellipse cx="37" cy="53" rx="4" ry="2.4" fill="#f87171" opacity=".3"/><ellipse cx="63" cy="53" rx="4" ry="2.4" fill="#f87171" opacity=".3"/>
+        <g class="eo" ${sid >= 0 ? '' : 'display="none"'}>${eyesOpen}</g>
+        <g class="ec" ${sid >= 0 ? 'display="none"' : ''}><path d="M37.5 45Q42 48.5 46.5 45M53.5 45Q58 48.5 62.5 45" fill="none" stroke="#1f1b2e" stroke-width="2" stroke-linecap="round"/></g>
+        <ellipse class="mouth" cx="50" cy="57" rx="5.5" ry="1.4" fill="#5b1d2a"/>
+        ${acc.head || ''}
+      </g>
+    </g>
+    ${sid >= 0 ? '' : '<text class="zz" x="74" y="18" font-size="14" font-weight="800" fill="rgba(255,255,255,.55)" font-family="system-ui,sans-serif">z</text>'}
+    <g class="mb" display="none"><circle cx="82" cy="20" r="11" fill="#111827" stroke="#fff" stroke-width="1.5"/><path d="M76 17h3l4-3v12l-4-3h-3z" fill="#fff"/><path d="M85 16l5 7M90 16l-5 7" stroke="#f87171" stroke-width="2" stroke-linecap="round"/></g>
+  </svg>`;
+}
+const crew = $('crew');
+function buildCrew() {
+  crew.innerHTML = '';
+  for (const s of slots) {
+    const el = document.createElement('div'); el.className = 'char'; el.dataset.i = s.i;
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.innerHTML = `<div class="svgw"></div><div class="lbl"></div><button class="x" aria-label="Çıkar" title="Çıkar">×</button>`;
+    crew.appendChild(el); s.el = el; renderChar(s.i);
+  }
+  layout();
+}
+function shownSid(s) { return s.pending ? s.pending.sid : s.sid; }
+function renderChar(i) {
+  const s = slots[i], sid = shownSid(s), el = s.el; if (!el) return;
+  el.querySelector('.svgw').innerHTML = charSVG(i, sid);
+  const svg = el.querySelector('svg');
+  s.parts = { fig: svg.querySelector('.fig'), head: svg.querySelector('.head'), mouth: svg.querySelector('.mouth'), armL: svg.querySelector('.armL'), armR: svg.querySelector('.armR'), cones: svg.querySelectorAll('.cone'), mb: svg.querySelector('.mb'), zz: svg.querySelector('.zz') };
+  const lbl = el.querySelector('.lbl');
+  if (sid >= 0) { lbl.textContent = theme().sounds[sid].n + (s.pending ? ' …' : ''); lbl.className = 'lbl'; lbl.style.background = GROUPS[sid / 5 | 0].d; }
+  else { lbl.textContent = 'boş'; lbl.className = 'lbl empty'; lbl.style.background = ''; }
+  el.classList.toggle('has', sid >= 0);
+  el.setAttribute('aria-label', `Karakter ${i + 1}: ${sid >= 0 ? theme().sounds[sid].n : 'boş'}${s.muted ? ', susturuldu' : ''}`);
+  refreshStates();
+}
+function refreshStates() {
+  for (const s of slots) {
+    if (!s.el) continue;
+    s.el.classList.toggle('muted', s.muted && shownSid(s) >= 0);
+    s.el.classList.toggle('solo', solo === s.i);
+    s.el.classList.toggle('dim', solo >= 0 && solo !== s.i && shownSid(s) >= 0 && !s.muted);
+    if (s.parts && s.parts.mb) s.parts.mb.setAttribute('display', s.muted && shownSid(s) >= 0 ? 'inline' : 'none');
+  }
+}
+let layoutRows = 1;
+function layout() {
+  const W = crew.clientWidth, H = crew.clientHeight; if (!W || !H) return;
+  const lblH = H < 330 ? 20 : 24, AR = 205 / 100;
+  let best = null;
+  for (const rows of [1, 2]) {
+    const per = rows === 1 ? 7 : 4;
+    const w = Math.min(W / per * 0.94, ((H - 10) / rows - lblH) / AR, 170);
+    if (!best || w > best.w * (W > H ? 1.25 : 1.05)) best = { rows, per, w };
+  }
+  layoutRows = best.rows;
+  const { w, rows, per } = best, ch = w * AR + lblH;
+  const gapY = rows === 2 ? Math.max(0, (H - ch * 2) / 3) : 0;
+  slots.forEach((s, i) => {
+    const r = rows === 1 ? 0 : (i < 4 ? 0 : 1), idx = rows === 1 ? i : (i < 4 ? i : i - 4), n = rows === 1 ? 7 : (r === 0 ? 4 : 3);
+    const cellW = W / (rows === 1 ? 7 : 4), x0 = (W - cellW * n) / 2 + cellW * idx + (cellW - w) / 2;
+    const y = rows === 1 ? H - ch - Math.max(6, H * 0.04) : gapY + r * (ch + gapY);
+    Object.assign(s.el.style, { left: x0 + 'px', top: y + 'px', width: w + 'px' });
+  });
+  fxCanvas.width = W * DPR; fxCanvas.height = H * DPR;
+  void per;
+}
+
+/* ---------------- Simge tepsisi ---------------- */
+const tray = $('tray');
+let selSid = -1;
+function buildTray() {
+  tray.innerHTML = '';
+  for (let g = 0; g < 4; g++) {
+    const box = document.createElement('div'); box.className = 'grp'; box.setAttribute('aria-label', GROUPS[g].name);
+    for (let k = 0; k < 5; k++) {
+      const sid = g * 5 + k, b = document.createElement('button');
+      b.className = 'ic'; b.dataset.sid = sid; b.style.setProperty('--c', GROUPS[g].c);
+      b.title = `${GROUPS[g].name}: ${theme().sounds[sid].n}`; b.setAttribute('aria-label', b.title);
+      b.innerHTML = `<svg viewBox="0 0 24 24">${GLYPH[sid]}</svg>`;
+      box.appendChild(b);
+    }
+    tray.appendChild(box);
+  }
+  refreshTray();
+}
+function usedSids() { const u = new Set(); for (const s of slots) { const x = shownSid(s); if (x >= 0) u.add(x); } return u; }
+function refreshTray() {
+  const u = usedSids();
+  for (const b of tray.querySelectorAll('.ic')) { const sid = +b.dataset.sid; b.classList.toggle('used', u.has(sid)); b.classList.toggle('sel', sid === selSid); }
+  for (const s of slots) s.el && s.el.classList.toggle('pick', selSid >= 0);
+  $('btnClear').disabled = !slots.some((s) => shownSid(s) >= 0);
+}
+
+/* ---------------- Atama ---------------- */
+function assign(i, sid) {
+  ensureAudio(); if (!ctx) { toast('Tarayıcın ses motorunu desteklemiyor'); return; }
+  const s = slots[i];
+  for (const o of slots) if (o !== s && shownSid(o) === sid) clearSlot(o.i, true);
+  const start = playing ? Math.ceil(gStep / 16) * 16 : 0;
+  s.pending = { sid, start }; s.muted = false;
+  if (!playing) startClock();
+  renderChar(i); refreshTray(); applyGains(); updateHud(); clearHash();
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+}
+function clearSlot(i, quiet) {
+  const s = slots[i];
+  s.sid = -1; s.pending = null; s.parsed = null; s.muted = false; s.vt = -9;
+  if (solo === i) solo = -1;
+  if (s.ch && ctx) s.ch.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+  renderChar(i);
+  if (!quiet) { refreshTray(); applyGains(); }
+  if (!slots.some((x) => shownSid(x) >= 0)) stopClock();
+  updateHud(); clearHash();
+}
+function clearAll() { for (const s of slots) clearSlot(s.i, true); refreshTray(); applyGains(); }
+function applyGains() {
+  if (!ctx) return;
+  for (const s of slots) if (s.ch && s.sid >= 0) s.ch.gain.setTargetAtTime(audible(s) ? 1 : 0, ctx.currentTime, 0.02);
+  refreshStates();
+}
+function toggleMute(i) { const s = slots[i]; if (shownSid(s) < 0) return; s.muted = !s.muted; if (s.muted && solo === i) solo = -1; applyGains(); renderChar(i); clearHash(); }
+function toggleSolo(i) { const s = slots[i]; if (shownSid(s) < 0) return; solo = solo === i ? -1 : i; s.muted = false; applyGains(); toast(solo >= 0 ? `Solo: ${theme().sounds[shownSid(s)].n}` : 'Solo kapandı'); }
+function muteAll() {
+  const act = slots.filter((s) => shownSid(s) >= 0); if (!act.length) return;
+  const any = act.some((s) => !s.muted); for (const s of act) s.muted = any; solo = -1; applyGains(); slots.forEach((s) => renderChar(s.i));
+  toast(any ? 'Herkes sustu' : 'Herkes yeniden çalıyor');
+}
+function randomCrew() {
+  ensureAudio(); if (!ctx) return;
+  clearAll();
+  const pick = [0, 1, 2, 3].map((g) => g * 5 + (Math.random() * 5 | 0));
+  const rest = []; for (let sid = 0; sid < 20; sid++) if (!pick.includes(sid)) rest.push(sid);
+  rest.sort(() => Math.random() - 0.5); pick.push(...rest.slice(0, 3)); pick.sort(() => Math.random() - 0.5);
+  pick.forEach((sid, i) => assign(i, sid));
+  toast('🎲 Rastgele ekip hazır');
+}
+
+/* ---------------- Girdi: sürükle / dokun ---------------- */
+let drag = null;
+tray.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.ic'); if (!b) return;
+  e.preventDefault(); ensureAudio();
+  const sid = +b.dataset.sid;
+  drag = { sid, x: e.clientX, y: e.clientY, moved: false, ghost: null, used: b.classList.contains('used'), id: e.pointerId };
+  try { b.setPointerCapture(e.pointerId); } catch {}
+});
+tray.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8 && !drag.used) {
+    drag.moved = true; const gh = document.createElement('div'); gh.className = 'ghost';
+    gh.style.background = GROUPS[drag.sid / 5 | 0].c; gh.innerHTML = `<svg viewBox="0 0 24 24">${GLYPH[drag.sid]}</svg>`; document.body.appendChild(gh); drag.ghost = gh;
+  }
+  if (drag.moved) {
+    drag.ghost.style.transform = `translate(${e.clientX - 27}px, ${e.clientY - 40}px)`;
+    const c = charAt(e.clientX, e.clientY); for (const s of slots) s.el.classList.toggle('target', s.el === c);
+  }
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  for (const s of slots) s.el.classList.remove('target');
+  if (d.ghost) d.ghost.remove();
+  if (e.type === 'pointercancel') return;
+  if (d.moved) { const c = charAt(e.clientX, e.clientY); if (c) { selSid = -1; assign(+c.dataset.i, d.sid); } return; }
+  if (d.used) { const s = slots.find((x) => shownSid(x) === d.sid); if (s) flash(s.el); toast(theme().sounds[d.sid].n + ' zaten sahnede'); return; }
+  selSid = selSid === d.sid ? -1 : d.sid; refreshTray();
+  if (selSid >= 0) toast(`${theme().sounds[selSid].n}: şimdi bir karaktere dokun`);
+}
+tray.addEventListener('pointerup', endDrag);
+tray.addEventListener('pointercancel', endDrag);
+function charAt(x, y) { const el = document.elementFromPoint(x, y); return el ? el.closest('.char') : null; }
+function flash(el) { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 300 }); }
+
+let cp = null;
+crew.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.char'); if (!el) return;
+  if (e.target.closest('.x')) return;
+  e.preventDefault(); ensureAudio();
+  const i = +el.dataset.i;
+  cp = { i, el, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, long: false };
+  cp.timer = setTimeout(() => { if (cp && !cp.moved) { cp.long = true; toggleSolo(i); } }, 480);
+  try { el.setPointerCapture(e.pointerId); } catch {}
+});
+crew.addEventListener('pointermove', (e) => {
+  if (!cp || e.pointerId !== cp.id) return;
+  const dx = e.clientX - cp.x, dy = e.clientY - cp.y;
+  if (!cp.moved && Math.hypot(dx, dy) > 12 && shownSid(slots[cp.i]) >= 0) { cp.moved = true; clearTimeout(cp.timer); }
+  if (cp.moved) { cp.el.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 12}deg)`; cp.el.style.opacity = Math.hypot(dx, dy) > 70 ? 0.5 : 1; }
+});
+function endChar(e) {
+  if (!cp || e.pointerId !== cp.id) return;
+  const c = cp; cp = null; clearTimeout(c.timer);
+  c.el.style.transform = ''; c.el.style.opacity = '';
+  if (e.type === 'pointercancel' || c.long) return;
+  if (c.moved) { if (Math.hypot(e.clientX - c.x, e.clientY - c.y) > 70) clearSlot(c.i); return; }
+  if (selSid >= 0) { const sid = selSid; selSid = -1; assign(c.i, sid); return; }
+  if (shownSid(slots[c.i]) >= 0) toggleMute(c.i);
+  else { flash(c.el); toast('Bir ses simgesini bu karaktere sürükle'); }
+}
+crew.addEventListener('pointerup', endChar);
+crew.addEventListener('pointercancel', endChar);
+crew.addEventListener('click', (e) => { const x = e.target.closest('.x'); if (x) { e.stopPropagation(); clearSlot(+x.closest('.char').dataset.i); } });
+crew.addEventListener('keydown', (e) => {
+  const el = e.target.closest('.char'); if (!el) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const i = +el.dataset.i; if (selSid >= 0) { const sid = selSid; selSid = -1; assign(i, sid); } else toggleMute(i); }
+  if (e.key === 'Delete' || e.key === 'Backspace') clearSlot(+el.dataset.i);
+});
+tray.addEventListener('keydown', (e) => {
+  const b = e.target.closest('.ic'); if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); ensureAudio(); const sid = +b.dataset.sid;
+  if (b.classList.contains('used')) return;
+  const empty = slots.find((s) => shownSid(s) < 0);
+  if (empty) assign(empty.i, sid); else { selSid = sid; refreshTray(); toast('Bir karakter seç'); }
+});
+
+/* ---------------- Sahne çizimi ---------------- */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function skySVG() {
+  const th = theme(), r = rng(7 + themeIdx * 99);
+  let s = `<svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.sky[0]}"/><stop offset=".65" stop-color="${th.sky[1]}"/><stop offset="1" stop-color="${th.sky[2]}"/></linearGradient></defs><rect width="1000" height="500" fill="url(#sg)"/>`;
+  if (th.id === 'sokak') {
+    s += `<circle cx="820" cy="90" r="38" fill="#fde68a" opacity=".85"/><circle cx="836" cy="80" r="34" fill="${th.sky[0]}" opacity=".5"/>`;
+    for (let k = 0; k < 40; k++) s += `<circle cx="${r() * 1000}" cy="${r() * 200}" r="${r() * 1.4 + .4}" fill="#fff" opacity="${r() * .5 + .2}"/>`;
+    let x = -20; while (x < 1020) {
+      const w = 60 + r() * 90, h = 120 + r() * 220, y = 420 - h, c = ['#1c1530', '#231a3b', '#2b1f45'][r() * 3 | 0];
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${h + 80}" fill="${c}"/>`;
+      for (let wy = y + 14; wy < 400; wy += 22) for (let wx = x + 10; wx < x + w - 14; wx += 18) if (r() < .35) s += `<rect x="${wx}" y="${wy}" width="9" height="11" fill="#fcd34d" opacity="${.5 + r() * .5}"/>`;
+      x += w + 4;
+    }
+    s += `<rect y="420" width="1000" height="80" fill="#161020"/><path d="M0 455h1000" stroke="#facc15" stroke-width="4" stroke-dasharray="40 30" opacity=".5"/>`;
+    s += `<path d="M120 420V250q0-14 16-14h28" stroke="#444056" stroke-width="7" fill="none"/><ellipse cx="166" cy="240" rx="14" ry="6" fill="#fde68a"/><path d="M152 244l-40 176h108z" fill="#fde68a" opacity=".08"/>`;
+  } else if (th.id === 'uzay') {
+    for (let k = 0; k < 110; k++) s += `<circle ${r() < .25 ? 'class="twinkle" style="animation-delay:' + (r() * 2.4).toFixed(2) + 's"' : ''} cx="${r() * 1000}" cy="${r() * 420}" r="${r() * 1.6 + .3}" fill="#fff" opacity="${r() * .6 + .3}"/>`;
+    s += `<circle cx="780" cy="140" r="70" fill="#7c3aed"/><circle cx="760" cy="120" r="70" fill="#a78bfa" opacity=".35"/><ellipse cx="780" cy="140" rx="120" ry="20" fill="none" stroke="#f0abfc" stroke-width="5" opacity=".7" transform="rotate(-15 780 140)"/>`;
+    s += `<circle cx="180" cy="90" r="22" fill="#22d3ee" opacity=".7"/><circle cx="174" cy="84" r="6" fill="#0e7490" opacity=".5"/>`;
+    s += `<rect y="410" width="1000" height="90" fill="#0f1029"/>`;
+    for (let gx = -400; gx <= 1400; gx += 80) s += `<path d="M500 410L${gx} 500" stroke="#3b82f6" stroke-width="1.2" opacity=".35"/>`;
+    for (const gy of [420, 436, 458, 490]) s += `<path d="M0 ${gy}H1000" stroke="#3b82f6" stroke-width="1.2" opacity=".3"/>`;
+  } else {
+    s += `<circle cx="760" cy="100" r="44" fill="#fefce8" opacity=".9"/>`;
+    for (let k = 0; k < 25; k++) s += `<circle cx="${r() * 1000}" cy="${r() * 180}" r="${r() + .4}" fill="#fff" opacity=".4"/>`;
+    for (let layer = 0; layer < 2; layer++) {
+      let x = -40; const base = layer ? 430 : 400, col = layer ? '#0a2019' : '#123a2c';
+      while (x < 1040) {
+        const h = (layer ? 160 : 220) + r() * 120, w = 70 + r() * 50;
+        if (r() < .6) { for (let k = 0; k < 3; k++) { const ty = base - h + k * h * .28; s += `<path d="M${x + w / 2} ${ty}L${x + w / 2 + w * (.4 + k * .1)} ${ty + h * .42}H${x + w / 2 - w * (.4 + k * .1)}z" fill="${col}"/>`; } s += `<rect x="${x + w / 2 - 6}" y="${base - 20}" width="12" height="40" fill="${col}"/>`; }
+        else s += `<circle cx="${x + w / 2}" cy="${base - h * .6}" r="${w * .55}" fill="${col}"/><rect x="${x + w / 2 - 7}" y="${base - h * .6}" width="14" height="${h * .6 + 20}" fill="${col}"/>`;
+        x += w * (layer ? .8 : .9);
+      }
+    }
+    s += `<rect y="430" width="1000" height="70" fill="#0a1d14"/>`;
+    for (let k = 0; k < 18; k++) s += `<circle class="fly" style="animation-delay:-${(r() * 6).toFixed(2)}s" cx="${r() * 1000}" cy="${180 + r() * 240}" r="2.5" fill="#fde047" opacity=".85"/>`;
+  }
+  return s + '</svg>';
+}
+function applyTheme() {
+  $('sky').innerHTML = skySVG();
+  document.querySelector('meta[name=theme-color]').content = theme().sky[0];
+  setDelayTime(); buildTray(); slots.forEach((s) => renderChar(s.i)); updateHud();
+}
+function setTheme(i) {
+  if (i === themeIdx) return;
+  clearAll(); themeIdx = i; store.set('ritim.theme', i); parseCache.clear(); applyTheme(); renderMenu();
+}
+
+/* ---------------- Işık şovu (bonus) ---------------- */
+const fxCanvas = $('fx'), fx = fxCanvas.getContext('2d'), DPR = Math.min(2, window.devicePixelRatio || 1);
+let fxBonus = null;
+function startBonusFx(b, t) { fxBonus = { b, t0: t, sp: [] }; toast('✨ Bonus: ' + theme().bonuses[b].n); updateHud(); }
+function drawFx(at) {
+  const W = fxCanvas.width, H = fxCanvas.height;
+  fx.clearRect(0, 0, W, H);
+  if (!fxBonus) return;
+  const cols = theme().bonuses[fxBonus.b].col, tt = at - fxBonus.t0, beat = 60 / theme().bpm;
+  const fade = clamp(tt / 0.6, 0, 1) * clamp((beat * 16 - tt) / 0.8, 0, 1);
+  fx.globalAlpha = 0.55 * fade;
+  for (let k = 0; k < 3; k++) {
+    const ang = Math.sin(tt * 0.9 + k * 2.1) * 0.6, x0 = W * (0.2 + k * 0.3), len = H * 1.3;
+    const g = fx.createLinearGradient(x0, 0, x0, len); g.addColorStop(0, cols[k]); g.addColorStop(1, 'rgba(0,0,0,0)');
+    fx.fillStyle = g; fx.save(); fx.translate(x0, -10); fx.rotate(ang);
+    fx.beginPath(); fx.moveTo(-8 * DPR, 0); fx.lineTo(8 * DPR, 0); fx.lineTo(W * 0.14, len); fx.lineTo(-W * 0.14, len); fx.closePath(); fx.fill(); fx.restore();
+  }
+  const pulse = Math.pow(1 - ((tt / beat) % 1), 3);
+  fx.globalAlpha = 0.18 * pulse * fade; fx.fillStyle = cols[0]; fx.fillRect(0, 0, W, H);
+  if (fxBonus.sp.length < 60 && Math.random() < 0.6) fxBonus.sp.push({ x: Math.random() * W, y: H * (0.1 + Math.random() * 0.5), vy: (Math.random() * 0.5 + 0.3) * DPR, c: cols[Math.random() * 3 | 0], life: 1 });
+  for (const p of fxBonus.sp) { p.y += p.vy; p.life -= 0.012; fx.globalAlpha = Math.max(0, p.life) * fade; fx.fillStyle = p.c; fx.beginPath(); fx.arc(p.x, p.y, 2.5 * DPR, 0, 7); fx.fill(); }
+  fxBonus.sp = fxBonus.sp.filter((p) => p.life > 0);
+  fx.globalAlpha = 1;
+}
+
+/* ---------------- Animasyon ---------------- */
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame() {
+  const at = ctx ? ctx.currentTime : 0;
+  while (vq.length && vq[0].t <= at) { const e = vq.shift(); const s = slots[e.i]; s.vt = e.t; s.vd = e.d; }
+  if (vq.length > 400) vq.splice(0, vq.length - 400);
+  const beat = playing ? (at - clockStart) / (60 / theme().bpm) : 0;
+  for (const s of slots) {
+    const P = s.parts; if (!P || !P.fig) continue;
+    const on = s.sid >= 0 && playing && audible(s);
+    let lv = 0;
+    if (on) { const dt = at - s.vt; lv = dt < 0 ? 0 : dt < s.vd ? 1 - 0.35 * (dt / s.vd) : Math.max(0, 1 - (dt - s.vd) / 0.09); }
+    const b = on && !reduce ? Math.pow(Math.abs(Math.sin(Math.PI * beat)), 2) : 0;
+    const g = s.sid >= 0 ? s.sid / 5 | 0 : -1, k = reduce ? 0.4 : 1;
+    let sy = 1, head = 0, aL = 0, aR = 0;
+    if (g === 0) head = lv * 7 * k;
+    if (g === 1) sy = 1 - lv * 0.05 * k;
+    if (g === 2) head = Math.sin(beat * Math.PI / 2) * 6 * (on ? 1 : 0) * k;
+    if (g === 3) { aL = lv * 35 * k; aR = -lv * 35 * k; }
+    if (g === 2 || g === 1) { aR = -lv * 14 * k; }
+    P.fig.setAttribute('transform', `translate(0 ${(-b * 3 - lv * 1.5).toFixed(2)}) translate(50 168) scale(1 ${sy.toFixed(3)}) translate(-50 -168)`);
+    P.head.setAttribute('transform', `rotate(${head.toFixed(2)} 50 66)`);
+    P.armL.setAttribute('transform', `rotate(${aL.toFixed(1)} 33 82)`);
+    P.armR.setAttribute('transform', `rotate(${aR.toFixed(1)} 67 82)`);
+    P.mouth.setAttribute('ry', (1.4 + lv * 5.8).toFixed(2));
+    P.mouth.setAttribute('rx', (5.5 - lv * 1.2).toFixed(2));
+    const cr = (6 + (on ? b * 1.5 + lv * 2 : 0)).toFixed(2); for (const c of P.cones) c.setAttribute('r', cr);
+    if (P.zz) { const zt = (performance.now() / 1000 + s.i * 0.37) % 2.2; P.zz.setAttribute('transform', `translate(${zt * 4} ${-zt * 7})`); P.zz.setAttribute('opacity', (1 - zt / 2.2).toFixed(2)); }
+  }
+  drawFx(at);
+  if (recState) updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- HUD / toast ---------------- */
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+function updateHud() {
+  const th = theme(), el = $('hudMid');
+  if (recState) { const s = Math.floor((performance.now() - recState.t0) / 1000); el.innerHTML = `<span class="recd">● Kayıt ${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}</span>`; return; }
+  if (bonus || fxBonus) { el.innerHTML = `<span class="bon">✨ ${th.bonuses[(bonus || fxBonus).b].n}</span>`; return; }
+  const near = comboCnt.findIndex((c, b) => c > 0 && comboOk(b));
+  if (near >= 0 && playing) { el.innerHTML = `<span class="bon">✨ Bonus yaklaşıyor…</span>`; return; }
+  const n = slots.filter((s) => shownSid(s) >= 0).length;
+  el.innerHTML = `<b>${th.name}</b> · ${n}/7`;
+}
+
+/* ---------------- Paylaşım ve kayıt ---------------- */
+function mixCode() {
+  return themeIdx + '-' + slots.map((s) => { const x = shownSid(s); return x < 0 ? '_' : x.toString(36) + (s.muted ? 'm' : ''); }).join('');
+}
+function loadCode(code) {
+  const m = /^(\d)-((?:_|[0-9a-j]m?){7})$/.exec(code || ''); if (!m) return false;
+  const ti = +m[1]; if (ti >= THEMES.length) return false;
+  if (ti !== themeIdx) { clearAll(); themeIdx = ti; store.set('ritim.theme', ti); parseCache.clear(); applyTheme(); } else clearAll();
+  ensureAudio();
+  const toks = m[2].match(/_|[0-9a-j]m?/g);
+  toks.forEach((tk, i) => { if (tk === '_') return; assign(i, parseInt(tk[0], 36)); if (tk[1] === 'm') { slots[i].muted = true; } });
+  applyGains(); slots.forEach((s) => renderChar(s.i)); renderMenu();
+  return true;
+}
+function mixUrl() { return location.href.split('#')[0] + '#k=' + mixCode(); }
+let hashLock = false;
+function clearHash() { if (hashLock || !location.hash) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
+function openSheet() {
+  if (!slots.some((s) => shownSid(s) >= 0)) { toast('Önce birkaç karakter ekle'); return; }
+  const saves = store.get('ritim.saves', []);
+  $('mixName').value = `${theme().name} karışımı ${saves.length + 1}`;
+  $('btnNativeShare').classList.toggle('hidden', !navigator.share);
+  $('sheet').classList.remove('hidden');
+}
+$('btnShare').onclick = openSheet;
+$('btnSheetClose').onclick = () => $('sheet').classList.add('hidden');
+$('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') $('sheet').classList.add('hidden'); });
+$('btnSave').onclick = () => {
+  const saves = store.get('ritim.saves', []);
+  const n = ($('mixName').value || '').trim().slice(0, 40) || `Karışım ${saves.length + 1}`;
+  saves.unshift({ n, k: mixCode(), d: Date.now() }); store.set('ritim.saves', saves.slice(0, 30));
+  $('sheet').classList.add('hidden'); toast('💾 Kaydedildi: ' + n); renderMenu();
+};
+$('btnCopy').onclick = async () => {
+  const url = mixUrl();
+  try { await navigator.clipboard.writeText(url); toast('🔗 Bağlantı kopyalandı'); }
+  catch { prompt('Bağlantıyı kopyala:', url); }
+  hashLock = true; try { history.replaceState(null, '', url); } catch {} hashLock = false;
+};
+$('btnNativeShare').onclick = async () => { try { await navigator.share({ title: 'Ritim Ekibi karışımım', url: mixUrl() }); } catch {} };
+
+let recState = null;
+function recMime() { if (!window.MediaRecorder) return null; for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {} } return ''; }
+$('btnRec').onclick = () => {
+  ensureAudio(); if (!ctx) return;
+  if (recState) { recState.rec.stop(); return; }
+  const mime = recMime(); if (mime === null || !ctx.createMediaStreamDestination) { toast('Bu tarayıcı ses kaydını desteklemiyor'); return; }
+  if (!slots.some((s) => shownSid(s) >= 0)) { toast('Önce birkaç karakter ekle'); return; }
+  if (!recDest) { recDest = ctx.createMediaStreamDestination(); comp.connect(recDest); }
+  const chunks = [], rec = mime ? new MediaRecorder(recDest.stream, { mimeType: mime }) : new MediaRecorder(recDest.stream);
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const type = rec.mimeType || mime || 'audio/webm', ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+    const blob = new Blob(chunks, { type }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `ritim-ekibi-${theme().id}.${ext}`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+    recState = null; $('btnRec').classList.remove('rec'); $('btnRec').setAttribute('aria-label', 'Ses kaydını başlat'); updateHud(); toast('⬇ Kayıt indirildi');
+  };
+  rec.start(); recState = { rec, t0: performance.now() };
+  $('btnRec').classList.add('rec'); $('btnRec').setAttribute('aria-label', 'Kaydı durdur ve indir'); toast('● Kayıt başladı. Durdurmak için yeniden bas.');
+};
+
+/* ---------------- Menü ---------------- */
+function renderMenu() {
+  $('themes').innerHTML = '';
+  const got = store.get('ritim.bonus', {});
+  THEMES.forEach((th, i) => {
+    const b = document.createElement('button'); b.className = 'th'; b.style.background = th.chip;
+    b.setAttribute('aria-pressed', i === themeIdx);
+    b.innerHTML = `<b>${th.name}</b><small>${th.bpm} BPM · ✨ ${(got[th.id] || []).length}/3</small>`;
+    b.onclick = () => setTheme(i);
+    $('themes').appendChild(b);
+  });
+  const th = theme(), mine = got[th.id] || [];
+  $('bonusList').innerHTML = th.bonuses.map((bn, b) => {
+    const open = mine.includes(b);
+    const need = BONUS_NEED[b].map((sid, k) => {
+      const show = open || k === 0;
+      return `<i style="background:${GROUPS[sid / 5 | 0].c}" title="${show ? th.sounds[sid].n : '?'}">${show ? `<svg viewBox="0 0 24 24">${GLYPH[sid]}</svg>` : '?'}</i>`;
+    }).join('');
+    return `<div class="bonus ${open ? '' : 'lock'}"><span>${open ? '✨' : '🔒'}</span><span class="nm">${open ? bn.n : 'Gizli bonus ' + (b + 1)}</span><span class="need">${need}</span></div>`;
+  }).join('');
+  const saves = store.get('ritim.saves', []);
+  $('saveList').innerHTML = saves.length ? '' : '<p class="note">Henüz kayıt yok. Paylaş düğmesinden karışımını kaydedebilirsin.</p>';
+  saves.forEach((sv, idx) => {
+    const row = document.createElement('div'); row.className = 'save';
+    const tn = THEMES[+sv.k[0]] ? THEMES[+sv.k[0]].name : '';
+    row.innerHTML = `<span class="nm"></span><small>${tn}</small><button class="chip" data-a="load">Çal</button><button class="chip" data-a="del" aria-label="Sil">✕</button>`;
+    row.querySelector('.nm').textContent = sv.n;
+    row.querySelector('[data-a=load]').onclick = () => { if (loadCode(sv.k)) { closeMenu(); toast('▶ ' + sv.n); } };
+    row.querySelector('[data-a=del]').onclick = () => { const s2 = store.get('ritim.saves', []); s2.splice(idx, 1); store.set('ritim.saves', s2); renderMenu(); };
+    $('saveList').appendChild(row);
+  });
+  $('btnStart').textContent = pendingShared ? 'Karışımı dinle' : (slots.some((s) => shownSid(s) >= 0) ? 'Devam' : 'Başla');
+}
+let pendingShared = null;
+function openMenu() { renderMenu(); $('menu').classList.remove('hidden'); }
+function closeMenu() { $('menu').classList.add('hidden'); $('sharedBanner').classList.add('hidden'); }
+$('btnMenu').onclick = openMenu;
+$('btnStart').onclick = () => {
+  ensureAudio();
+  if (pendingShared) { const k = pendingShared; pendingShared = null; hashLock = true; const ok = loadCode(k); hashLock = false; if (!ok) toast('Bağlantı okunamadı'); }
+  closeMenu();
+};
+$('btnMuteAll').onclick = () => { muteAll(); };
+$('btnRand').onclick = randomCrew;
+$('btnClear').onclick = () => { clearAll(); toast('Sahne boşaltıldı'); };
+function setMuted(m) {
+  muted = m; store.set('ritim.mute', m);
+  if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, ctx.currentTime, 0.02);
+  $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none';
+  $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat');
+}
+$('btnMute').onclick = () => { ensureAudio(); setMuted(!muted); };
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape') { if (!$('sheet').classList.contains('hidden')) $('sheet').classList.add('hidden'); else if ($('menu').classList.contains('hidden')) openMenu(); else closeMenu(); return; }
+  if (!$('menu').classList.contains('hidden')) return;
+  const code = e.code || '';
+  const d = /^Digit([1-7])$/.exec(code);
+  if (d) { const i = +d[1] - 1; if (e.shiftKey) toggleSolo(i); else toggleMute(i); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'm') { ensureAudio(); setMuted(!muted); }
+  else if (k === 'r') randomCrew();
+  else if (k === 's') muteAll();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend(); else ctx.resume();
+});
+window.addEventListener('resize', layout);
+if (window.visualViewport) visualViewport.addEventListener('resize', layout);
+new ResizeObserver(layout).observe(crew);
+
+/* ---------------- Başlangıç ---------------- */
+function logo() {
+  const pick = [[1, 0], [3, 10], [5, 15]];
+  $('logo').innerHTML = `<div style="display:flex;justify-content:center;gap:4px">${pick.map(([i, sid]) => `<div style="width:31%">${charSVG(i, sid)}</div>`).join('')}</div>`;
+}
+const hm = /#k=([0-9a-z_-]+)/.exec(location.hash);
+if (hm) { pendingShared = hm[1]; $('sharedBanner').classList.remove('hidden'); }
+setMuted(muted);
+buildCrew(); applyTheme(); logo(); renderMenu();
+requestAnimationFrame(frame);
+window.__rk = { assign, slots, clearAll, mixCode, loadCode, setTheme, comboCnt, get bonus() { return bonus; }, get ctx() { return ctx; } };
+})();
+</script>
+</body>
+</html>

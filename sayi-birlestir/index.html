@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14112b">
+  <title>Sayı Birleştir</title>
+  <meta name="description" content="Sayıları boş karelere yerleştir; aynı sayıdan üçü yan yana gelince birleşip büyür. Zincirleme birleşmeler, joker ve çekiç.">
+  <link rel="canonical" href="https://abarow.com/noadgames/sayi-birlestir/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Sayı Birleştir · Mini Oyunlar">
+  <meta property="og:description" content="Sayıları boş karelere yerleştir; aynı sayıdan üçü yan yana gelince birleşip büyür. Zincirleme birleşmeler, joker ve çekiç.">
+  <meta property="og:url" content="https://abarow.com/noadgames/sayi-birlestir/">
+  <style>
+    :root { --bg:#14112b; --panel:rgba(255,255,255,.08); --panel-hover:rgba(255,255,255,.15); --text:#f4f2ff; --muted:#a9a3c9; --accent:#facc15; --cell:#221d45; --cell2:#2a2454; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#2c2560 0%,var(--bg) 65%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    #app { position:fixed; inset:0; display:flex; flex-direction:column; gap:10px; padding:max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+    .hud { flex:none; width:100%; max-width:900px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; height:42px; }
+    .stats { display:flex; gap:14px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:19px; font-variant-numeric:tabular-nums; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    #main { flex:1; min-height:0; width:100%; max-width:900px; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+    #boardWrap { flex:1 1 0; min-height:0; width:100%; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+    #board { position:relative; display:grid; grid-template-columns:repeat(5,1fr); gap:var(--gap); padding:var(--gap); background:#1a1638; border-radius:18px; box-shadow:0 12px 40px rgba(0,0,0,.45); --gap:7px; }
+    .cell { position:relative; aspect-ratio:1; border:0; border-radius:12px; background:var(--cell); padding:0; cursor:pointer; font:inherit; color:#fff; }
+    .cell:hover:not(.full) { background:var(--cell2); }
+    .cell.hint::after { content:""; position:absolute; inset:-3px; border-radius:14px; border:3px solid rgba(250,204,21,.85); pointer-events:none; }
+    .cell.ghost .tile { opacity:.35; }
+    .tile { position:absolute; inset:0; border-radius:12px; display:grid; place-items:center; font-weight:900; font-size:calc(var(--cs) * .46); line-height:1; text-shadow:0 2px 0 rgba(0,0,0,.25); box-shadow:inset 0 -5px 0 rgba(0,0,0,.22), inset 0 3px 0 rgba(255,255,255,.25); transition:transform .18s ease-in, opacity .18s; }
+    .tile.small { font-size:calc(var(--cs) * .36); }
+    .tile.fly { transform:translate(var(--dx), var(--dy)) scale(.6); opacity:.2; }
+    .tile.pop { animation:pop .28s ease-out; }
+    .tile.drop { animation:drop .2s ease-out; }
+    @keyframes pop { 0% { transform:scale(.6); } 60% { transform:scale(1.18); } 100% { transform:scale(1); } }
+    @keyframes drop { 0% { transform:scale(.5); opacity:.4; } 100% { transform:scale(1); opacity:1; } }
+    .cell.hammer-mode.full { animation:wobble .5s infinite alternate; }
+    @keyframes wobble { from { transform:rotate(-2deg); } to { transform:rotate(2deg); } }
+    #panel { flex:none; display:flex; gap:10px; align-items:stretch; justify-content:center; width:100%; max-width:520px; }
+    .slot { flex:1 1 0; min-width:0; background:var(--panel); border:0; border-radius:16px; padding:8px 6px; color:var(--text); font:inherit; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; }
+    .slot:hover:not(:disabled) { background:var(--panel-hover); }
+    .slot:disabled { opacity:.4; cursor:default; }
+    .slot.on { box-shadow:inset 0 0 0 2px var(--accent); }
+    .slot .lbl { font-size:12.5px; color:var(--muted); font-weight:700; }
+    .slot .mini { position:relative; width:52px; height:52px; --cs:52px; border-radius:12px; background:var(--cell); }
+    .slot.next { cursor:default; }
+    .slot .cnt { font-size:24px; line-height:52px; height:52px; }
+    .float { position:fixed; pointer-events:none; font-weight:900; color:var(--accent); font-size:22px; text-shadow:0 2px 6px rgba(0,0,0,.6); animation:floatUp .9s ease-out forwards; z-index:4; }
+    @keyframes floatUp { from { transform:translate(-50%,-50%); opacity:1; } to { transform:translate(-50%,-140%); opacity:0; } }
+    .toast { position:fixed; left:50%; top:62px; transform:translateX(-50%); background:rgba(250,204,21,.95); color:#2a1d00; font-weight:800; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:5; white-space:nowrap; }
+    .toast.show { opacity:1; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(10,8,25,.82); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:460px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:36px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14.5px; text-align:left; }
+    .help b { color:var(--text); }
+    .demo { display:flex; gap:6px; align-items:center; justify-content:center; font-size:22px; color:var(--muted); }
+    .demo .mini { position:relative; width:40px; height:40px; --cs:40px; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#2a1d00; background:var(--accent); cursor:pointer; }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .big { font-size:46px; font-weight:800; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums; }
+    @media (min-aspect-ratio: 5/4) {
+      #main { flex-direction:row; }
+      #panel { flex-direction:column; width:130px; max-width:none; }
+      .slot { flex:none; }
+    }
+    @media (max-height:520px) { .help { font-size:13px; gap:4px; } .title { font-size:28px; } .card { gap:8px; } }
+    @media (prefers-reduced-motion: reduce) { .tile, .overlay, .float { animation:none !important; transition:none !important; } .cell.hammer-mode.full { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Puan <b id="hudScore">0</b></span>
+      <span>Rekor <b id="hudBest">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnHelp" title="Nasıl oynanır" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+      <button class="icon-btn" id="btnRestart" title="Yeniden başla" aria-label="Yeniden başla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="boardWrap"><div id="board" role="grid" aria-label="Oyun tahtası"></div></div>
+    <div id="panel">
+      <div class="slot next" aria-live="polite"><span class="lbl">Sıradaki</span><div class="mini" id="nextTile"></div></div>
+      <button class="slot" id="btnHold" title="Sıradakini sakla / değiştir (S)"><span class="lbl">Sakla</span><div class="mini" id="holdTile"></div></button>
+      <button class="slot" id="btnHammer" title="Çekiç: bir kareyi kır (Ç)"><span class="lbl">Çekiç</span><span class="cnt" id="hammerCnt">🔨 1</span></button>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <h1 class="title">Sayı <span class="accent">Birleştir</span></h1>
+    <div class="demo" aria-hidden="true"><div class="mini" id="d1"></div><div class="mini" id="d2"></div><div class="mini" id="d3"></div><span>→</span><div class="mini" id="d4"></div></div>
+    <ul class="help">
+      <li>👆 <b>Sıradaki sayıyı</b> boş bir kareye koy.</li>
+      <li>✨ <b>Aynı sayıdan 3 ya da daha fazlası</b> yan yana (yukarı, aşağı, sağ, sol) gelince, son koyduğun karede <b>bir büyük sayıya</b> dönüşür. Zincirleme birleşmeler daha çok puan getirir!</li>
+      <li>📦 <b>Sakla</b>: işine yaramayan sayıyı kenara koy, sonra geri al.</li>
+      <li>⭐ <b>Joker</b> hangi sayıya yararsa ona dönüşür. 🔨 <b>Çekiç</b> bir kareyi kırar; 5 ve üstü sayı yaptıkça kazanırsın.</li>
+      <li>Tahta dolunca oyun biter. En büyük sayıya ulaşmaya çalış!</li>
+    </ul>
+    <div class="row"><button class="btn" id="btnPlay">Başla</button><button class="btn secondary hidden" id="btnNew">Yeni Oyun</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overScreen">
+  <div class="card">
+    <h2 class="title">Tahta doldu!</h2>
+    <div class="big" id="finalScore">0</div>
+    <p class="hint" id="finalText"></p>
+    <div class="row"><button class="btn" id="btnAgain">Tekrar Oyna</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const N = 5, JOKER = -1, MAX_HAMMER = 3;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const COLORS = ["", "#3b82f6", "#10b981", "#eab308", "#f97316", "#ef4444", "#a855f7", "#06b6d4", "#84cc16", "#ec4899", "#f59e0b", "#6366f1", "#14b8a6"];
+  const colorOf = (v) => v === JOKER ? "linear-gradient(135deg,#f472b6,#facc15,#22d3ee)" : v >= COLORS.length ? "linear-gradient(135deg,#facc15,#f97316,#ef4444)" : COLORS[v];
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("sayi.muted") === "1";
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
+  function tone(f, d, type = "triangle", v = 0.05, delay = 0, f2 = null) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfx = {
+    place: () => tone(330, 0.07, "sine", 0.05),
+    merge: (v, chain) => [0, 4, 7].forEach((n, i) => tone(262 * Math.pow(2, (n + v * 2 + chain * 3) / 12), 0.13, "triangle", 0.055, i * 0.05)),
+    hold: () => tone(520, 0.06, "sine", 0.04, 0, 700),
+    hammer: () => { tone(140, 0.12, "square", 0.05, 0, 70); tone(900, 0.05, "square", 0.02, 0.02); },
+    deny: () => tone(150, 0.12, "square", 0.035),
+    over: () => [0, -3, -7, -12].forEach((n, i) => tone(392 * Math.pow(2, n / 12), 0.22, "triangle", 0.045, i * 0.13)),
+    gift: () => [0, 7, 12].forEach((n, i) => tone(660 * Math.pow(2, n / 12), 0.12, "sine", 0.05, i * 0.07)),
+  };
+  function setMute(m) { muted = m; store("sayi.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Durum ----------
+  let S, best = parseInt(load("sayi.best"), 10) || 0, bestTile = parseInt(load("sayi.bestTile"), 10) || 0;
+  let busy = false, hammerMode = false;
+  function fresh() {
+    const s = { grid: Array(N * N).fill(0), score: 0, next: 1, hold: 0, hammers: 1, maxTile: 1, moves: 0, gifts: 0, over: false };
+    // birkaç başlangıç sayısı (birleşmeyecek şekilde)
+    const start = [1, 1, 2, 3];
+    for (const v of start) {
+      for (let tries = 0; tries < 50; tries++) {
+        const i = Math.floor(Math.random() * N * N);
+        if (s.grid[i]) continue;
+        s.grid[i] = v;
+        if (groupOf(s.grid, i).length >= 3) { s.grid[i] = 0; continue; }
+        break;
+      }
+    }
+    s.next = rollNext(s);
+    return s;
+  }
+  function valid(s) { return s && Array.isArray(s.grid) && s.grid.length === N * N && typeof s.score === "number" && !s.over; }
+  try { const s = JSON.parse(load("sayi.state")); if (valid(s)) S = s; } catch { /* yoksay */ }
+  const hadSave = !!S;
+  if (!S) S = fresh();
+  const save = () => store("sayi.state", JSON.stringify(S));
+
+  // Sıradaki sayı: çoğunlukla küçük; en büyük sayı arttıkça biraz daha büyükleri de gelir
+  function rollNext(s) {
+    if (s.moves > 12 && Math.random() < 0.045) return JOKER;
+    const cap = Math.max(3, Math.min(6, s.maxTile - 2));
+    let total = 0; const w = [];
+    for (let v = 1; v <= cap; v++) { const x = Math.pow(2.1, cap - v); w.push(x); total += x; }
+    let r = Math.random() * total;
+    for (let v = 1; v <= cap; v++) { r -= w[v - 1]; if (r <= 0) return v; }
+    return 1;
+  }
+
+  // ---------- Kurallar ----------
+  function nbrs(i) { const x = i % N, y = (i / N) | 0, o = []; if (x > 0) o.push(i - 1); if (x < N - 1) o.push(i + 1); if (y > 0) o.push(i - N); if (y < N - 1) o.push(i + N); return o; }
+  function groupOf(grid, i) {
+    const v = grid[i]; if (v <= 0) return [i];
+    const seen = new Set([i]), st = [i];
+    while (st.length) { const c = st.pop(); for (const n of nbrs(c)) if (!seen.has(n) && grid[n] === v) { seen.add(n); st.push(n); } }
+    return [...seen];
+  }
+  // bir hamlenin sonucunu (zincirlerle) hesapla; tahtayı değiştirmeden
+  function simulate(grid, i, v) {
+    const g = grid.slice(); g[i] = v; const steps = []; let gain = 0, chain = 0;
+    for (;;) {
+      const grp = groupOf(g, i);
+      if (grp.length < 3) break;
+      chain++;
+      const nv = g[i] + 1;
+      gain += 10 * nv * grp.length * chain;
+      steps.push({ group: grp, from: g[i], to: nv });
+      for (const c of grp) g[c] = 0;
+      g[i] = nv;
+    }
+    return { grid: g, steps, gain, final: g[i] };
+  }
+  // Joker: en büyük sonucu veren sayıya dönüşür
+  function jokerValue(grid, i) {
+    const cands = new Set(nbrs(i).map((n) => grid[n]).filter((v) => v > 0));
+    let bestV = 0, bestR = null;
+    for (const v of cands) { const r = simulate(grid, i, v); if (r.steps.length && (!bestR || r.final > bestR.final || (r.final === bestR.final && r.gain > bestR.gain))) { bestV = v; bestR = r; } }
+    if (bestV) return bestV;
+    return cands.size ? Math.max(...cands) : 1;
+  }
+
+  // ---------- Çizim ----------
+  const board = $("board"), cells = [];
+  function tileHTML(v) {
+    if (!v) return "";
+    const txt = v === JOKER ? "★" : v;
+    return `<div class="tile${String(txt).length > 1 ? " small" : ""}" style="background:${colorOf(v)}">${txt}</div>`;
+  }
+  for (let i = 0; i < N * N; i++) {
+    const b = document.createElement("button");
+    b.className = "cell"; b.setAttribute("role", "gridcell");
+    b.addEventListener("click", () => onCell(i));
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showHint(i); });
+    b.addEventListener("pointerleave", () => clearHint());
+    board.appendChild(b); cells.push(b);
+  }
+  function renderCell(i) {
+    const v = S.grid[i], b = cells[i];
+    b.innerHTML = tileHTML(v);
+    b.classList.toggle("full", !!v);
+    b.setAttribute("aria-label", v ? `Sayı ${v === JOKER ? "joker" : v}` : `Boş kare ${(i % N) + 1}, ${((i / N) | 0) + 1}`);
+  }
+  function render() {
+    for (let i = 0; i < N * N; i++) renderCell(i);
+    $("nextTile").innerHTML = tileHTML(S.next);
+    $("holdTile").innerHTML = tileHTML(S.hold);
+    $("hammerCnt").textContent = "🔨 " + S.hammers;
+    $("btnHammer").disabled = S.hammers <= 0 && !hammerMode;
+    $("btnHammer").classList.toggle("on", hammerMode);
+    $("hudScore").textContent = S.score;
+    $("hudBest").textContent = Math.max(best, S.score);
+    for (const c of cells) c.classList.toggle("hammer-mode", hammerMode);
+  }
+  function hintTargets(i) {
+    if (S.grid[i] || busy || hammerMode) return [];
+    const v = S.next === JOKER ? jokerValue(S.grid, i) : S.next;
+    const r = simulate(S.grid, i, v);
+    return r.steps.length ? [...new Set(r.steps.flatMap((s) => s.group))] : [];
+  }
+  function showHint(i) { clearHint(); for (const c of hintTargets(i)) cells[c].classList.add("hint"); }
+  function clearHint() { for (const c of cells) c.classList.remove("hint"); }
+
+  function floatText(i, txt) {
+    if (reducedMotion) return;
+    const r = cells[i].getBoundingClientRect(), d = document.createElement("div");
+    d.className = "float"; d.textContent = txt; d.style.left = r.left + r.width / 2 + "px"; d.style.top = r.top + r.height / 2 + "px";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 950);
+  }
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
+  const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
+
+  // ---------- Hamleler ----------
+  async function onCell(i) {
+    if (busy || S.over) return;
+    ac();
+    if (hammerMode) {
+      if (!S.grid[i]) { sfx.deny(); return; }
+      S.grid[i] = 0; S.hammers--; hammerMode = false; sfx.hammer(); renderCell(i); render(); save(); return;
+    }
+    if (S.grid[i]) { sfx.deny(); return; }
+    busy = true; clearHint();
+    const v = S.next === JOKER ? jokerValue(S.grid, i) : S.next;
+    S.grid[i] = v; S.moves++; renderCell(i);
+    const t = cells[i].querySelector(".tile"); if (t) t.classList.add("drop");
+    sfx.place();
+    S.next = rollNext(S); $("nextTile").innerHTML = tileHTML(S.next);
+    await resolve(i);
+    busy = false;
+    render(); save();
+    if (!S.grid.includes(0) && S.hammers <= 0) gameOver();
+    else if (!S.grid.includes(0)) toast("Tahta dolu! Çekiçle bir kare kır 🔨");
+  }
+
+  async function resolve(i) {
+    let chain = 0;
+    for (;;) {
+      const grp = groupOf(S.grid, i);
+      if (grp.length < 3) break;
+      chain++;
+      await wait(chain === 1 ? 120 : 60);
+      const from = S.grid[i], to = from + 1, rt = cells[i].getBoundingClientRect();
+      for (const c of grp) if (c !== i) {
+        const tile = cells[c].querySelector(".tile"); if (!tile) continue;
+        const rc = cells[c].getBoundingClientRect();
+        tile.style.setProperty("--dx", rt.left - rc.left + "px"); tile.style.setProperty("--dy", rt.top - rc.top + "px");
+        tile.classList.add("fly");
+      }
+      await wait(180);
+      const gain = 10 * to * grp.length * chain;
+      for (const c of grp) S.grid[c] = 0;
+      S.grid[i] = to; S.score += gain;
+      for (const c of grp) renderCell(c);
+      const t = cells[i].querySelector(".tile"); if (t) t.classList.add("pop");
+      sfx.merge(to, chain - 1);
+      floatText(i, chain > 1 ? `+${gain} ×${chain}` : `+${gain}`);
+      $("hudScore").textContent = S.score;
+      if (to > S.maxTile) { S.maxTile = to; if (to >= 5) toast(`Yeni sayı: ${to}! 🎉`); }
+      if (to >= 5 && S.hammers < MAX_HAMMER) { S.hammers++; S.gifts++; sfx.gift(); $("hammerCnt").textContent = "🔨 " + S.hammers; }
+    }
+  }
+
+  function gameOver() {
+    S.over = true;
+    const rec = S.score > best;
+    if (rec) { best = S.score; store("sayi.best", best); }
+    if (S.maxTile > bestTile) { bestTile = S.maxTile; store("sayi.bestTile", bestTile); }
+    store("sayi.state", "");
+    sfx.over();
+    $("finalScore").textContent = S.score;
+    $("finalText").innerHTML = (rec ? "🏆 <b>Yeni rekor!</b><br>" : `Rekor: <b>${best}</b><br>`) + `Ulaştığın en büyük sayı: <b>${S.maxTile}</b> · ${S.moves} hamle` + (bestTile ? `<br>Şimdiye kadarki en büyük sayın: <b>${bestTile}</b>` : "");
+    setTimeout(() => show("over"), 500);
+  }
+
+  $("btnHold").addEventListener("click", () => {
+    if (busy || S.over) return; ac();
+    const a = S.next, b = S.hold;
+    if (b) { S.next = b; S.hold = a; } else { S.hold = a; S.next = rollNext(S); }
+    sfx.hold(); render(); save();
+  });
+  $("btnHammer").addEventListener("click", () => {
+    if (busy || S.over) return; ac();
+    if (!hammerMode && S.hammers <= 0) { sfx.deny(); return; }
+    hammerMode = !hammerMode; clearHint();
+    if (hammerMode) toast("Kırmak istediğin kareye dokun");
+    render();
+  });
+
+  // ---------- Ekranlar ----------
+  const screens = { menu: $("menuScreen"), over: $("overScreen") };
+  function show(name) { for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  let newArm = 0;
+  function newGame() { S = fresh(); hammerMode = false; save(); render(); show(null); }
+  $("btnPlay").addEventListener("click", () => { ac(); show(null); });
+  $("btnNew").addEventListener("click", newGame);
+  $("btnAgain").addEventListener("click", () => { ac(); newGame(); });
+  $("btnHelp").addEventListener("click", () => { $("btnPlay").textContent = "Devam Et"; $("btnNew").classList.add("hidden"); show("menu"); });
+  $("btnRestart").addEventListener("click", () => {
+    if (busy) return;
+    if (S.moves > 0 && Date.now() - newArm > 2500) { newArm = Date.now(); toast("Yeniden başlamak için bir daha dokun"); return; }
+    newGame();
+  });
+  $("btnMute").addEventListener("click", () => setMute(!muted));
+  setMute(muted);
+  if (hadSave && S.moves > 0) { $("btnPlay").textContent = "Devam Et"; $("btnNew").classList.remove("hidden"); }
+  $("d1").innerHTML = tileHTML(2); $("d2").innerHTML = tileHTML(2); $("d3").innerHTML = tileHTML(2); $("d4").innerHTML = tileHTML(3);
+
+  // klavye: oklarla gez, Enter/boşluk ile koy
+  let kc = 12;
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === "m") { setMute(!muted); return; }
+    if (!screens.menu.classList.contains("hidden") || !screens.over.classList.contains("hidden")) { if (k === "enter") { (screens.menu.classList.contains("hidden") ? $("btnAgain") : $("btnPlay")).click(); e.preventDefault(); } return; }
+    if (k === "s") { $("btnHold").click(); return; }
+    if (k === "ç" || k === "c") { $("btnHammer").click(); return; }
+    const mv = { arrowleft: -1, arrowright: 1, arrowup: -N, arrowdown: N }[k];
+    if (mv !== undefined) {
+      const x = kc % N;
+      if ((mv === -1 && x === 0) || (mv === 1 && x === N - 1)) return;
+      const n = kc + mv; if (n < 0 || n >= N * N) return;
+      kc = n; cells[kc].focus(); showHint(kc); e.preventDefault();
+    }
+  });
+  board.addEventListener("focusin", (e) => { const i = cells.indexOf(e.target); if (i >= 0) { kc = i; if (!e.target.matches(":hover")) showHint(i); } });
+  board.addEventListener("focusout", clearHint);
+
+  // ---------- Boyut ----------
+  function resize() {
+    const w = $("boardWrap"), side = Math.floor(Math.max(200, Math.min(w.clientWidth, w.clientHeight, 560)));
+    board.style.width = side + "px"; board.style.height = side + "px";
+    const gap = side < 320 ? 5 : 7;
+    board.style.setProperty("--gap", gap + "px");
+    board.style.setProperty("--cs", ((side - gap * (N + 1)) / N) + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe($("boardWrap"));
+  window.addEventListener("resize", resize);
+  resize(); render();
+
+  if (location.hash === "#dbg") window.__dbg = { get S() { return S; }, set S(v) { S = v; }, simulate, jokerValue, groupOf, rollNext, fresh, onCell, render, get busy() { return busy; }, N, JOKER };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fde7f3">
+  <title>Prenses Kombini</title>
+  <meta name="description" content="8 hazır prenses kombininden birini seç ya da kendin yap: korsaj, kabarık etek, pelerin, taç ve takılar. Kombinini kaydet.">
+  <link rel="canonical" href="https://abarow.com/noadgames/prenses-kombini/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Prenses Kombini · Mini Oyunlar">
+  <meta property="og:description" content="8 hazır prenses kombininden birini seç ya da kendin yap: korsaj, kabarık etek, pelerin, taç ve takılar. Kombinini kaydet.">
+  <meta property="og:url" content="https://abarow.com/noadgames/prenses-kombini/">
+  <style>
+    :root {
+      --bg1: #fde7f3; --bg2: #ece4ff;
+      --card: #ffffff; --text: #3b2a4a; --muted: #8a7a99;
+      --accent: #d946a8; --accent-soft: #fbe3f3; --gold: #e3a92b; --line: #f1e6f5;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; color: var(--text);
+      background: linear-gradient(160deg, var(--bg1), var(--bg2));
+      background-color: var(--bg1);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: clamp(22px, 5vw, 32px); font-weight: 800; }
+    h1 span { color: var(--accent); }
+    .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; box-shadow: 0 2px 8px rgba(120, 60, 140, .1); }
+    .icon-btn svg { width: 22px; height: 22px; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button { touch-action: manipulation; }
+    .layout { display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 16px; align-items: start; }
+    .stage {
+      position: sticky; top: 12px; overflow: hidden;
+      background: var(--card); border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(120, 60, 140, .15);
+      aspect-ratio: 300 / 520;
+      width: min(100%, calc((100dvh - 90px) * 300 / 520)); justify-self: center;
+    }
+    .stage svg { width: 100%; height: 100%; display: block; }
+    .stage .doll { transform-origin: 50% 88%; }
+    .stage.twirl .doll { animation: twirl .6s ease-in-out; }
+    @keyframes twirl { 0% { transform: scaleX(1); } 25% { transform: scaleX(-1); } 50% { transform: scaleX(1); } 75% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+    .combo-name { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(255,255,255,.88); color: var(--text); font-weight: 800; font-size: 14px; padding: 5px 14px; border-radius: 999px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s; box-shadow: 0 2px 10px rgba(80,30,90,.2); }
+    .combo-name.show { opacity: 1; }
+    .sparkle { position: absolute; pointer-events: none; font-size: 22px; animation: sparkle .8s ease-out forwards; }
+    @keyframes sparkle { from { opacity: 1; transform: translate(0, 0) scale(.4); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); } }
+    .panel { background: var(--card); border-radius: 24px; padding: 14px; box-shadow: 0 8px 30px rgba(120, 60, 140, .12); min-width: 0; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 14px; }
+    .tab {
+      border: 0; border-radius: 14px; padding: 6px 2px; cursor: pointer;
+      background: #faf5fc; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0;
+      transition: background .15s, transform .1s;
+    }
+    .tab .em { font-size: 23px; line-height: 1.15; }
+    .tab:hover { background: var(--accent-soft); }
+    .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+    .tab:active { transform: scale(.95); }
+    .section-title { margin: 4px 2px 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .items.combos { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .item {
+      position: relative; border: 3px solid transparent; border-radius: 18px; padding: 4px; cursor: pointer;
+      background: #faf5fc; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font: inherit; font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.2; text-align: center;
+      transition: border-color .15s, transform .1s;
+    }
+    .item svg { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; }
+    .items.combos .item svg { aspect-ratio: 240 / 400; }
+    .item:hover { border-color: #f5b8de; }
+    .item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .item:active { transform: scale(.95); }
+    .item .del { position: absolute; top: 4px; right: 4px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; border: 0; background: rgba(59,42,74,.75); color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .item .del.armed { background: #e11d48; }
+    .add-combo { border: 3px dashed #e9c6e0; background: #fff; color: var(--accent); font-size: 13px; font-weight: 800; justify-content: center; min-height: 120px; }
+    .palette { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
+    .swatch { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); cursor: pointer; transition: transform .1s; padding: 0; }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
+    .swatch:active { transform: scale(.92); }
+    .swatch svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+    .hidden { display: none !important; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .btn {
+      flex: 1 1 120px; border: 0; border-radius: 999px; padding: 12px 16px; cursor: pointer;
+      font: inherit; font-weight: 700; font-size: 16px; color: var(--text); background: #faf5fc;
+      transition: background .15s, transform .1s;
+    }
+    .btn:hover { background: var(--accent-soft); }
+    .btn:active { transform: scale(.96); }
+    .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(217, 70, 168, .35); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 5; max-width: 90vw; text-align: center; }
+    .toast.show { opacity: 1; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .stage { position: relative; top: 0; aspect-ratio: 300 / 520; height: 48vh; height: 48dvh; width: auto; max-width: 100%; }
+      .items { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+      .items.combos { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+      .tab { font-size: 11px; } .tab .em { font-size: 21px; }
+    }
+    @media (max-width: 760px) and (orientation: landscape) {
+      .layout { grid-template-columns: minmax(0, 38%) 1fr; }
+      .stage { position: sticky; height: calc(100dvh - 80px); width: 100%; aspect-ratio: auto; }
+    }
+    @media (max-height: 500px) and (min-width: 761px) {
+      .wrap { padding-top: 8px; } header { margin-bottom: 6px; } h1 { font-size: 22px; }
+      .icon-btn { width: 36px; height: 36px; }
+      .stage { top: 6px; width: min(100%, calc((100dvh - 62px) * 300 / 520)); }
+      .layout { grid-template-columns: minmax(180px, 260px) 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .sparkle { display: none; } .stage.twirl .doll { animation: none; } .tab, .item, .btn, .swatch, .combo-name { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Prenses <span>Kombini</span></h1>
+    <div style="display:flex; gap:8px">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn" id="btnMute" title="Ses" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="stage" id="stage" aria-label="Prenses"><div id="doll" style="height:100%"></div><div class="combo-name" id="comboName"></div></div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="section-title" id="itemsTitle"></div>
+      <div class="items" id="items"></div>
+      <div id="extra"></div>
+      <div id="paletteWrap">
+        <div class="section-title" style="margin-top:14px" id="paletteTitle">Renk seç</div>
+        <div class="palette" id="palette"></div>
+      </div>
+      <div id="patternWrap" class="hidden">
+        <div class="section-title" style="margin-top:14px">Desen seç</div>
+        <div class="palette" id="patterns"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnRandom">🎲 Sürpriz</button>
+        <button class="btn" id="btnTwirl">💃 Dön</button>
+        <button class="btn primary" id="btnSave">📷 Fotoğraf</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } }
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let uid = 0;
+
+  // ---------- Renkler ----------
+  const SKINS = ["#ffe0c7", "#f6c9a8", "#e0a57e", "#b9784f", "#8a5536"];
+  const COLORS = ["#ff8fc8", "#f472b6", "#e11d48", "#9f1239", "#fb923c", "#facc15", "#6ee7b7", "#16a34a", "#2dd4bf", "#7dd3fc", "#3b5bdb", "#c4b5fd", "#8b5cf6", "#fafafa", "#cbd5e1", "#1e293b"];
+  const HAIR_COLORS = ["#2b1d16", "#6b4226", "#a0652e", "#e7c46a", "#efe6d2", "#c2502a", "#1f2a44", "#ff8fc8", "#a07cff"];
+  const GOLD = "#fcd34d", GOLD_D = "#d4a017";
+
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+    r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) > 200; };
+  const P = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" ${extra}/>`;
+  const C = (cx, cy, r, fill, extra = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+  const E = (cx, cy, rx, ry, fill, extra = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+  const S = (d, stroke, w, extra = "") => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const R = (x, y, w, h, fill, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+  function star(cx, cy, Ro, ri, fill, extra = "") {
+    let d = "";
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : Ro; d += (i ? "L" : "M") + (cx + Math.cos(a) * rr).toFixed(1) + " " + (cy + Math.sin(a) * rr).toFixed(1); }
+    return P(d + "Z", fill, extra);
+  }
+  const flower = (x, y, r, c, mid = "#fde68a") => [0, 1, 2, 3, 4].map((i) => { const a = i * 1.2566 - 1.57; return C((x + Math.cos(a) * r).toFixed(1), (y + Math.sin(a) * r).toFixed(1), r * 0.75, c); }).join("") + C(x, y, r * 0.55, mid);
+  const heart = (x, y, s, c) => P(`M${x} ${y + s} C${x - s * 1.6} ${y - s * 0.2} ${x - s * 0.7} ${y - s * 1.3} ${x} ${y - s * 0.4} C${x + s * 0.7} ${y - s * 1.3} ${x + s * 1.6} ${y - s * 0.2} ${x} ${y + s} Z`, c);
+  // sahte rastgele (desenler her çizimde aynı yerde dursun)
+  const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+
+  // ---------- Saçlar ----------
+  const BANGS = (c) => P("M94 112 Q92 50 150 48 Q208 50 206 112 Q198 86 178 76 Q168 90 150 84 Q132 92 120 78 Q102 88 94 112 Z", c);
+  const SIDE_BANGS = (c) => P("M94 114 Q90 46 150 46 Q210 46 206 114 Q204 80 176 70 Q140 70 112 92 Q100 100 94 114 Z", c);
+  const SHORT_BACK = (c) => P("M90 112 Q86 42 150 42 Q214 42 210 112 Q211 138 196 146 L104 146 Q89 138 90 112 Z", c);
+  const SHINE = S("M118 64 Q140 54 162 58", "rgba(255,255,255,.35)", 4);
+  const braid = (pts, c) => pts.map(([x, y], k) => E(x, y, 11, 9, k % 2 ? shade(c, -0.14) : c, `transform="rotate(${((Math.atan2((pts[k + 1] || pts[k])[1] - (pts[k - 1] || pts[k])[1], (pts[k + 1] || pts[k])[0] - (pts[k - 1] || pts[k])[0])) * 180 / Math.PI).toFixed(0)} ${x} ${y})"`)).join("");
+  const HAIR = {
+    waves: {
+      name: "Dalgalı",
+      back: (c) => P("M88 112 Q84 40 150 40 Q216 40 212 112 Q224 160 212 200 Q228 244 214 292 Q198 308 182 296 Q166 312 150 300 Q134 312 118 296 Q102 308 86 292 Q72 244 88 200 Q76 160 88 112 Z", c)
+        + S("M98 210 Q90 240 102 270 M202 210 Q210 240 198 270", shade(c, -0.15), 3),
+      front: (c) => SIDE_BANGS(c) + SHINE,
+    },
+    halfup: {
+      name: "Yarım topuz",
+      back: (c) => C(150, 40, 18, shade(c, -0.08)) + P("M88 112 Q84 40 150 40 Q216 40 212 112 L218 322 Q150 336 82 322 Z", c),
+      front: (c) => SIDE_BANGS(c) + SHINE,
+    },
+    bun: {
+      name: "Topuz",
+      back: (c) => SHORT_BACK(c) + C(150, 34, 26, c) + S("M130 30 Q150 18 170 30", shade(c, -0.15), 3),
+      front: (c) => BANGS(c) + SHINE,
+    },
+    braidcrown: {
+      name: "Taç örgü",
+      back: (c) => SHORT_BACK(c) + P("M92 120 Q86 170 100 196 L200 196 Q214 170 208 120 Z", c),
+      front: (c) => SIDE_BANGS(c) + braid([[98, 98], [104, 80], [114, 64], [128, 54], [143, 49], [158, 49], [173, 54], [187, 64], [197, 80], [203, 98]], shade(c, 0.06)),
+    },
+    sidebraid: {
+      name: "Yan örgü",
+      back: (c) => SHORT_BACK(c),
+      front: (c) => SIDE_BANGS(c) + SHINE + braid([[196, 128], [198, 148], [196, 168], [192, 188], [188, 208], [186, 228], [186, 248]], c)
+        + R(179, 254, 14, 6, "#fff", 'rx="3"') + P("M180 260 L186 280 L192 260 Z", c),
+    },
+    curls: {
+      name: "Bukleli",
+      back: (c) => P("M88 112 Q84 40 150 40 Q216 40 212 112 L214 200 L86 200 Z", c)
+        + [86, 214].map((x) => [150, 178, 206, 234, 262, 290].map((y, k) => C(x + (k % 2 ? (x < 150 ? -5 : 5) : 0), y, 15, k % 2 ? shade(c, -0.1) : c)).join("")).join("")
+        + [102, 198].map((x) => [170, 200, 230, 258].map((y, k) => C(x, y + 8, 13, k % 2 ? c : shade(c, -0.1))).join("")).join(""),
+      front: (c) => BANGS(c) + C(96, 118, 12, c) + C(204, 118, 12, c) + SHINE,
+    },
+  };
+
+  // ---------- Saten kumaş (parlak yansıma) ----------
+  function satin(c) {
+    const id = "g" + (uid++);
+    return { f: `url(#${id})`, def: `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c, -0.26)}"/><stop offset=".26" stop-color="${c}"/><stop offset=".4" stop-color="${shade(c, 0.42)}"/><stop offset=".54" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.3)}"/></linearGradient></defs>` };
+  }
+  const satinP = (d, c, extra = "") => { const s = satin(c); return s.def + P(d, s.f, extra); };
+  const jewel = (x, y, c, r = 5) => P(`M${x} ${y - r} L${x + r * 0.8} ${y} L${x} ${y + r} L${x - r * 0.8} ${y} Z`, c, `stroke="${GOLD_D}" stroke-width="1.2"`) + C(x - r * 0.25, y - r * 0.3, r * 0.22, "#fff", 'opacity=".8"');
+
+  // ---------- Korsajlar (üst kısım, belde sivri uç) ----------
+  const ARM_L = "M120 190 Q100 230 98 285", ARM_R = "M180 190 Q200 230 202 285";
+  const WAIST_END = "L177 262 Q162 266 150 282 Q138 266 123 262 Z";
+  const WAIST_TRIM = S("M123 262 Q138 266 150 282 Q162 266 177 262", GOLD, 2.2);
+  const SWEET = "M122 202 Q136 188 150 204 Q164 188 178 202 " + WAIST_END;
+  const SQUARE = "M120 184 L134 184 Q150 202 166 184 L180 184 " + WAIST_END;
+  const BODICES = {
+    sweetheart: {
+      name: "Kalp yaka",
+      draw: (c) => satinP(SWEET, c) + S("M122 202 Q136 188 150 204 Q164 188 178 202", GOLD, 2.2) + WAIST_TRIM
+        + S("M150 214 Q144 240 150 268 M150 214 Q156 240 150 268", shade(c, 0.35), 1.2, 'opacity=".7"') + jewel(150, 212, shade(c, -0.15)),
+    },
+    offshoulder: {
+      name: "Omuz açık",
+      draw: (c) => satinP("M122 206 Q150 214 178 206 " + WAIST_END, c) + WAIST_TRIM
+        + satinP("M98 194 Q150 212 202 194 L204 214 Q150 232 96 214 Z", shade(c, 0.2))
+        + S("M97 213 Q150 231 203 213", GOLD, 2) + [100, 200].map((x) => flower(x, 204, 4.5, shade(c, -0.15), GOLD)).join("") + jewel(150, 226, GOLD, 4),
+    },
+    puff: {
+      name: "Puf kollu",
+      draw: (c) => satinP(SQUARE, c) + WAIST_TRIM + S("M120 184 L134 184 Q150 202 166 184 L180 184", GOLD, 2)
+        + [115, 185].map((x) => satinP(`M${x - 19} 196 a19 15 0 1 0 38 0 a19 15 0 1 0 -38 0`, shade(c, 0.15)) + S(`M${x - 18} 207 Q${x} 214 ${x + 18} 207`, GOLD, 1.8)).join("")
+        + S("M106 186 Q112 198 108 208 M124 184 Q126 197 124 210 M194 186 Q188 198 192 208 M176 184 Q174 197 176 210", shade(c, -0.12), 1.3)
+        + jewel(150, 216, shade(c, -0.2)),
+    },
+    tulle: {
+      name: "Tül kollu",
+      draw: (c) => S(ARM_L, shade(c, 0.55), 22, 'opacity=".6"') + S(ARM_R, shade(c, 0.55), 22, 'opacity=".6"')
+        + S("M90 276 L106 280 M194 280 L210 276", GOLD, 4) + satinP(SQUARE, c) + WAIST_TRIM + S("M120 184 L134 184 Q150 202 166 184 L180 184", GOLD, 2)
+        + [[108, 220], [104, 248], [192, 220], [196, 248], [102, 266], [198, 266]].map(([x, y]) => star(x, y, 3.5, 1.5, "#fff")).join("") + jewel(150, 216, GOLD, 4.5),
+    },
+    lace: {
+      name: "Yüksek yaka",
+      draw: (c) => satinP("M120 184 Q150 176 180 184 " + WAIST_END, c) + WAIST_TRIM
+        + satinP("M98 192 a18 12 0 1 0 36 0 a18 12 0 1 0 -36 0", shade(c, 0.12)) + satinP("M166 192 a18 12 0 1 0 36 0 a18 12 0 1 0 -36 0", shade(c, 0.12))
+        + [134, 141, 148, 152, 159, 166].map((x, i) => C(x, 176 + (i === 0 || i === 5 ? 4 : i === 2 || i === 3 ? 1 : 2), 5, "#fff", 'stroke="#e5e7eb" stroke-width=".8"')).join("")
+        + [200, 214, 228, 242].map((y) => C(150, y, 2.6, "#fff")).join("") + S("M128 196 Q150 204 172 196", GOLD, 1.8),
+    },
+    corset: {
+      name: "Korse",
+      draw: (c) => S("M130 200 L128 182", GOLD, 3) + S("M170 200 L172 182", GOLD, 3)
+        + satinP(SWEET, c) + S("M122 202 Q136 188 150 204 Q164 188 178 202", GOLD, 2.2) + WAIST_TRIM
+        + S("M143 214 L157 224 M157 214 L143 224 M143 228 L157 238 M157 228 L143 238 M143 242 L157 252 M157 242 L143 252", GOLD, 1.6)
+        + S("M139 210 L137 262 M161 210 L163 262", shade(c, -0.22), 2),
+    },
+  };
+
+  // ---------- Etekler ----------
+  function tier(y0, y1, h0, h1, n) {
+    const L0 = 150 - h0, R0 = 150 + h0, L = 150 - h1, Rr = 150 + h1;
+    let d = `M${L0} ${y0} L${R0} ${y0} L${Rr} ${y1}`;
+    for (let i = n; i > 0; i--) { const x0 = L + (Rr - L) * (i / n), x1 = L + (Rr - L) * ((i - 1) / n); d += ` Q${((x0 + x1) / 2).toFixed(1)} ${y1 + 12} ${x1.toFixed(1)} ${y1}`; }
+    return d + " Z";
+  }
+  const BALL = "M124 256 L176 256 Q246 338 254 440 Q150 460 46 440 Q54 338 124 256 Z";
+  const OVER = "M124 256 L176 256 Q226 316 242 394 Q216 380 194 400 Q172 378 150 404 Q128 378 106 400 Q84 380 58 394 Q74 316 124 256 Z";
+  const SWAG = "M58 394 Q84 380 106 400 Q128 378 150 404 Q172 378 194 400 Q216 380 242 394";
+  const T1 = tier(256, 330, 26, 66, 6), T2 = tier(314, 392, 58, 92, 7), T3 = tier(374, 440, 86, 106, 8);
+  const MERMAID = "M124 256 L176 256 Q184 330 172 378 Q198 416 220 446 Q150 460 80 446 Q102 416 128 378 Q116 330 124 256 Z";
+  const TRAIN = "M126 256 L174 256 Q218 340 228 436 Q262 440 292 468 Q214 478 150 454 Q88 454 72 436 Q84 340 126 256 Z";
+  const HEM_BALL = "M48 440 Q150 460 252 440";
+  const petticoat = (c, y = 444, x0 = 54, x1 = 246) => { let o = ""; for (let x = x0; x <= x1; x += 12) { const t = (x - 150) / 104; o += C(x, (y + 8 * (1 - t * t)).toFixed(1), 6.5, shade(c, 0.7)); } return o; };
+  const folds = (c, d) => S(d, shade(c, -0.18), 3, 'opacity=".45"');
+  const SKIRTS = {
+    ball: {
+      name: "Balo", shape: [BALL],
+      draw: (c) => petticoat(c) + satinP(BALL, c) + folds(c, "M150 272 Q146 360 150 450 M134 268 Q106 350 92 444 M166 268 Q194 350 208 444 M126 262 Q76 340 66 436 M174 262 Q224 340 234 436") + S(HEM_BALL, GOLD, 3),
+    },
+    draped: {
+      name: "Drapeli", shape: [OVER],
+      draw: (c) => { const u = shade(c, 0.55); return petticoat(c) + satinP(BALL, u) + S("M56 416 Q150 434 244 416 M50 432 Q150 450 250 432", shade(u, -0.12), 2) + S(HEM_BALL, GOLD, 2.5)
+        + satinP(OVER, c) + folds(c, "M150 272 Q146 340 150 400 M136 268 Q118 330 108 396 M164 268 Q182 330 192 396") + S(SWAG, GOLD, 2.5)
+        + [[106, 400], [150, 404], [194, 400]].map(([x, y]) => flower(x, y, 6, shade(c, -0.15), GOLD) + S(`M${x - 3} ${y + 6} Q${x - 6} ${y + 18} ${x - 3} ${y + 26} M${x + 3} ${y + 6} Q${x + 6} ${y + 18} ${x + 3} ${y + 26}`, GOLD, 1.6)).join(""); },
+    },
+    tiered: {
+      name: "Katlı fırfır", shape: [T1, T2, T3],
+      draw: (c) => petticoat(c, 442, 50, 250) + satinP(T3, shade(c, -0.08)) + satinP(T2, c) + satinP(T1, shade(c, 0.12))
+        + S("M64 376 Q150 384 236 376 M92 316 Q150 322 208 316", GOLD, 2.2),
+    },
+    tulle: {
+      name: "Tül katlı", shape: [BALL],
+      draw: (c) => satinP(BALL, shade(c, -0.05))
+        + P("M126 256 L174 256 Q232 338 240 432 Q200 448 150 440 Q100 448 60 432 Q68 338 126 256 Z", shade(c, 0.4), 'opacity=".5"')
+        + P("M128 256 L172 256 Q216 330 224 410 Q186 426 150 420 Q114 426 76 410 Q84 330 128 256 Z", shade(c, 0.6), 'opacity=".4"') + S(HEM_BALL, GOLD, 2),
+    },
+    mermaid: {
+      name: "Deniz kızı", shape: [MERMAID],
+      draw: (c) => satinP(MERMAID, c) + P("M128 378 Q104 414 82 446 Q150 460 218 446 Q196 414 172 378 Q150 388 128 378 Z", shade(c, 0.5), 'opacity=".55"')
+        + S("M128 378 Q150 388 172 378", GOLD, 2.5) + S("M82 446 Q150 460 218 446", GOLD, 2),
+    },
+    train: {
+      name: "Kuyruklu", shape: [TRAIN],
+      draw: (c) => satinP(TRAIN, c) + folds(c, "M150 270 Q150 360 150 452 M166 270 Q198 360 214 440 Q244 450 274 466 M134 270 Q110 360 96 440") + S("M74 436 Q150 456 226 436 Q260 444 290 468", GOLD, 2.5),
+    },
+  };
+  // yalnızca ayakkabı önizlemesi için (listede yok)
+  const HIDDEN_SKIRTS = { short: { shape: ["M126 256 L174 256 Q212 318 218 352 Q150 366 82 352 Q88 318 126 256 Z"], draw: (c) => satinP("M126 256 L174 256 Q212 318 218 352 Q150 366 82 352 Q88 318 126 256 Z", c) } };
+  const PATTERNS = {
+    plain: { name: "Düz" },
+    gold: { name: "Altın işleme", m: (x, y) => S(`M${x - 6} ${y + 2} Q${x - 3} ${y - 5} ${x} ${y + 1} Q${x + 3} ${y + 7} ${x + 6} ${y}`, GOLD, 1.4) + C(x, y - 5, 1.4, GOLD) },
+    glitter: { name: "Parıltı", m: (x, y, c, i) => C((x + hash(i) * 20 - 10).toFixed(1), (y + hash(i + 50) * 14 - 7).toFixed(1), (0.7 + hash(i + 9) * 1.3).toFixed(1), hash(i + 4) < 0.5 ? "#fff" : GOLD, `opacity="${(0.55 + hash(i + 3) * 0.45).toFixed(2)}"`) },
+    stars: { name: "Yıldız", m: (x, y) => star(x, y, 4, 1.7, GOLD) },
+    pearls: { name: "İnci", m: (x, y) => C(x, y, 2.3, "#fffdf5", 'stroke="rgba(0,0,0,.15)" stroke-width=".6"') },
+    roses: { name: "Gül nakışı", m: (x, y, c) => C(x, y, 3.6, shade(c, 0.3), 'opacity=".85"') + S(`M${x - 1.8} ${y} a1.8 1.8 0 1 1 3.6 0`, shade(c, -0.2), 1) },
+  };
+  function skirtSVG(sk) {
+    const def = SKIRTS[sk.id] || HIDDEN_SKIRTS[sk.id], pat = PATTERNS[sk.p] || PATTERNS.plain;
+    let o = def.draw(sk.c);
+    if (pat.m) {
+      const id = "clip" + (uid++);
+      o += `<defs><clipPath id="${id}">${def.shape.map((d) => `<path d="${d}"/>`).join("")}</clipPath></defs><g clip-path="url(#${id})">`;
+      let i = 0;
+      for (let y = 280, row = 0; y < 470; y += 26, row++) for (let x = 36 + (row % 2) * 16; x < 296; x += 32) o += pat.m(x, y, sk.c, i++);
+      o += "</g>";
+      if (sk.id === "draped") o += S(SWAG, GOLD, 2.5) + [[106, 400], [150, 404], [194, 400]].map(([x, y]) => flower(x, y, 6, shade(sk.c, -0.15), GOLD)).join("");
+    }
+    return o;
+  }
+
+  // ---------- Pelerinler ----------
+  const CAPE_LONG = "M116 184 Q150 172 184 184 Q238 300 256 474 Q150 490 44 474 Q62 300 116 184 Z";
+  const CLASP = C(150, 186, 5.5, GOLD, `stroke="${GOLD_D}" stroke-width="1.5"`);
+  const COLLAR = (c) => P("M118 182 L138 198 L134 176 Z", c) + P("M182 182 L162 198 L166 176 Z", c);
+  const CAPES = {
+    none: { name: "Yok" },
+    shoulder: { name: "Omuz pelerini", back: (c) => P("M116 184 Q150 172 184 184 Q216 242 224 334 Q150 348 76 334 Q84 242 116 184 Z", c) + S("M80 330 Q150 344 220 330", shade(c, -0.2), 4), front: (c) => COLLAR(shade(c, -0.1)) + CLASP },
+    long: { name: "Uzun pelerin", back: (c) => P(CAPE_LONG, c) + P("M118 200 Q86 320 74 466 Q100 474 120 470 Q112 330 130 210 Z", shade(c, -0.18)) + P("M182 200 Q214 320 226 466 Q200 474 180 470 Q188 330 170 210 Z", shade(c, -0.18)), front: (c) => COLLAR(shade(c, -0.1)) + CLASP },
+    fur: {
+      name: "Kürklü", back: (c) => P(CAPE_LONG, c) + S("M48 470 Q150 488 252 470", "#fff", 10),
+      front: () => [[116, 186], [124, 180], [133, 177], [167, 177], [176, 180], [184, 186], [110, 194], [190, 194]].map(([x, y]) => C(x, y, 8, "#fff", 'stroke="#e5e7eb" stroke-width="1"')).join("") + CLASP,
+    },
+    royal: {
+      name: "Kraliyet", back: (c) => P(CAPE_LONG, c) + S("M48 470 Q150 488 252 470", "#fafafa", 12) + [70, 110, 150, 190, 230].map((x) => R(x - 1.5, 474 + (x === 150 ? 6 : 3), 3, 7, "#1f2937")).join(""),
+      front: () => P("M108 190 Q130 172 150 186 Q170 172 192 190 L188 204 Q170 194 150 202 Q130 194 112 204 Z", "#fafafa") + [122, 140, 160, 178].map((x) => R(x - 1.5, 191, 3, 6, "#1f2937")).join("") + CLASP,
+    },
+    tulle: {
+      name: "Yıldızlı tül", back: (c) => P(CAPE_LONG, shade(c, 0.3), 'opacity=".6"') + [[70, 420], [90, 330], [212, 330], [236, 420], [64, 460], [240, 460], [104, 260], [198, 262], [56, 380], [246, 384]].map(([x, y]) => star(x, y, 5, 2.2, "#fff")).join(""),
+      front: (c) => CLASP + S("M120 184 L136 196 M180 184 L164 196", shade(c, 0.3), 3),
+    },
+  };
+
+  // ---------- Taçlar ----------
+  const HEADS = {
+    none: { name: "Yok", draw: () => "" },
+    tiara: { name: "Tiara", draw: (c) => P("M114 66 L122 55 L131 59 L140 46 L150 34 L160 46 L169 59 L178 55 L186 66 Q150 54 114 66 Z", GOLD, `stroke="${GOLD_D}" stroke-width="1.5"`) + C(150, 48, 4.5, c) + C(131, 60, 2.8, c) + C(169, 60, 2.8, c) },
+    crown: { name: "Taç", draw: (c) => P("M116 64 L122 30 L136 50 L150 22 L164 50 L178 30 L184 64 Z", GOLD, `stroke="${GOLD_D}" stroke-width="2"`) + R(115, 58, 70, 9, GOLD_D, 'rx="3"') + C(150, 46, 5, c) + C(128, 52, 3.5, c) + C(172, 52, 3.5, c) + C(122, 29, 3, "#fff") + C(150, 21, 3, "#fff") + C(178, 29, 3, "#fff") },
+    flowers: {
+      name: "Çiçek tacı",
+      draw: (c) => S("M94 98 Q100 54 150 50 Q200 54 206 98", "#16a34a", 3) + [[96, 92], [106, 70], [126, 56], [150, 51], [174, 56], [194, 70], [204, 92]].map(([x, y], i) => (i % 2 ? E(x + 6, y + 4, 5, 3, "#22c55e") : "") + flower(x, y, 6, i % 2 ? "#fff" : c)).join(""),
+    },
+    star: { name: "Yıldız tacı", draw: (c) => S("M98 92 Q104 56 150 52 Q196 56 202 92", GOLD, 4) + star(150, 42, 16, 7, c, `stroke="${GOLD_D}" stroke-width="2"`) + star(118, 60, 6, 2.6, GOLD) + star(182, 60, 6, 2.6, GOLD) },
+    pearls: { name: "İnci bandı", draw: (c) => Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (1.08 + i * 0.07); return C((150 + Math.cos(a) * 56).toFixed(1), (104 + Math.sin(a) * 52).toFixed(1), 4, i === 6 ? c : "#fbfaf5", 'stroke="rgba(0,0,0,.15)" stroke-width=".8"'); }).join("") },
+  };
+
+  // ---------- Takılar ----------
+  const ACC = {
+    necklace: { name: "Kolye", crop: "100 150 100 100", draw: (c) => S("M134 186 Q150 208 166 186", GOLD, 2.5) + [138, 144, 150, 156, 162].map((x) => C(x, 186 + (x === 150 ? 16 : x === 144 || x === 156 ? 13 : 8), 2, "#fff")).join("") + P("M150 214 L144 206 L150 198 L156 206 Z", c, `stroke="${GOLD_D}" stroke-width="1.2"`) },
+    earrings: { name: "Küpe", crop: "70 80 160 90", draw: (c) => [95, 205].map((x) => S(`M${x} 128 L${x} 134`, GOLD, 1.5) + P(`M${x} 134 L${x - 4} 140 L${x} 147 L${x + 4} 140 Z`, c, `stroke="${GOLD_D}" stroke-width="1"`)).join("") },
+    gloves: { name: "Eldiven", crop: "70 200 160 110", under: true, draw: (c) => S("M106 240 Q100 262 98 285", "#fdfdfd", 17) + S("M194 240 Q200 262 202 285", "#fdfdfd", 17) + C(98, 290, 10, "#fdfdfd") + C(202, 290, 10, "#fdfdfd") + S("M98 244 L114 238 M186 238 L202 244", c, 4) },
+    wand: { name: "Sihirli asa", crop: "160 200 100 120", draw: (c) => S("M204 298 L226 236", GOLD_D, 4) + C(228, 228, 15, c, 'opacity=".25"') + star(228, 228, 12, 5, c, `stroke="${GOLD_D}" stroke-width="1.5"`) + C(202, 292, 9, "rgba(0,0,0,0)") },
+    fan: { name: "Yelpaze", crop: "40 220 100 100", draw: (c) => P("M96 292 L56 268 A46 46 0 0 1 100 244 Z", c, `stroke="${shade(c, -0.25)}" stroke-width="1.5"`) + S("M96 292 L64 256 M96 292 L76 248 M96 292 L88 244", "#fff", 1.2, 'opacity=".8"') + C(96, 292, 4, GOLD) },
+    bouquet: { name: "Buket", crop: "50 250 100 100", draw: (c) => E(84, 300, 6, 11, "#22c55e", 'transform="rotate(-30 84 300)"') + E(110, 300, 6, 11, "#22c55e", 'transform="rotate(30 110 300)"') + flower(90, 288, 6, c) + flower(104, 292, 5.5, "#fff") + flower(96, 302, 6, c) + flower(84, 298, 5, "#fde68a", "#fb923c") + S("M98 306 L98 322", "#16a34a", 3) },
+    butterflies: { name: "Kelebek", crop: "20 100 260 140", draw: (c) => [[64, 176, -15], [238, 140, 15], [226, 222, -10]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})">${E(x - 6, y - 4, 7, 9, c, 'opacity=".9"')}${E(x + 6, y - 4, 7, 9, c, 'opacity=".9"')}${E(x - 5, y + 6, 5, 6, shade(c, 0.3))}${E(x + 5, y + 6, 5, 6, shade(c, 0.3))}${R(x - 1.2, y - 9, 2.4, 18, "#3b2a4a", 'rx="1.2"')}</g>`).join("") },
+    aura: { name: "Parıltı", crop: "0 0 300 520", draw: (c) => [[50, 120], [250, 100], [40, 300], [262, 280], [70, 420], [234, 410], [150, 20], [30, 210], [272, 196]].map(([x, y], i) => star(x, y, i % 2 ? 7 : 10, i % 2 ? 2.5 : 3.5, i % 3 ? "#fff" : c, 'opacity=".9"')).join("") },
+  };
+
+  // ---------- Ayakkabılar ----------
+  const FEET = [134, 166];
+  const SHOES = {
+    heels: { name: "Topuklu", draw: (c) => FEET.map((x) => R(x + (x < 150 ? -12 : 8), 450, 4, 9, shade(c, -0.25)) + P(`M${x - 14} 444 Q${x} 435 ${x + 14} 444 L${x + 15} 452 Q${x} 456 ${x - 15} 452 Z`, c) + C(x, 441, 2.5, "#fff")).join("") },
+    ballet: { name: "Babet", draw: (c) => FEET.map((x) => E(x, 447, 15, 8, c) + C(x, 441, 3.5, shade(c, -0.25))).join("") },
+    ribbon: { name: "Kurdeleli", draw: (c) => FEET.map((x) => E(x, 447, 15, 8, c) + S(`M${x - 8} 444 L${x + 7} 424 M${x + 8} 444 L${x - 7} 424`, c, 2.5)).join("") },
+    boots: { name: "Bot", draw: (c) => FEET.map((x) => P(`M${x - 12} 400 L${x + 12} 400 L${x + 13} 444 Q${x + 17} 456 ${x} 457 L${x - 15} 457 Q${x - 17} 446 ${x - 13} 444 Z`, c) + E(x, 400, 15, 6, "#fff")).join("") },
+    sparkly: { name: "Parıltılı", draw: (c) => FEET.map((x) => P(`M${x - 14} 444 Q${x} 435 ${x + 14} 444 L${x + 15} 452 Q${x} 456 ${x - 15} 452 Z`, c) + star(x - 5, 446, 3, 1.3, "#fff") + star(x + 6, 444, 2.5, 1.1, "#fff")).join("") },
+  };
+
+  // ---------- Mekânlar ----------
+  const BGS = {
+    castle: { name: "Şato", draw: () => `${R(0, 0, 300, 520, "#cfe8ff")}${E(70, 70, 40, 14, "#fff", 'opacity=".9"')}${E(230, 50, 30, 10, "#fff", 'opacity=".9"')}
+      ${R(196, 150, 70, 170, "#f9c6dc")}${R(176, 196, 26, 124, "#f4b2cf")}${R(260, 186, 26, 134, "#f4b2cf")}${P("M172 198 L189 160 L206 198 Z", "#8b5cf6")}${P("M256 188 L273 150 L290 188 Z", "#8b5cf6")}${P("M192 152 L231 92 L270 152 Z", "#a78bfa")}
+      ${S("M231 92 L231 72", "#6b4226", 2)}${P("M231 72 L246 77 L231 82 Z", "#e11d48")}${R(222, 270, 18, 50, "#c084fc", 'rx="9"')}${[210, 250].map((x) => R(x, 200, 10, 16, "#fff", 'rx="5"')).join("")}
+      ${R(14, 220, 34, 100, "#f4b2cf")}${P("M10 222 L31 180 L52 222 Z", "#8b5cf6")}
+      ${P("M0 330 Q80 300 150 320 Q230 300 300 324 L300 520 L0 520 Z", "#86d97b")}${P("M0 400 Q150 380 300 400 L300 520 L0 520 Z", "#6cc76a")}
+      ${[[40, 470], [90, 500], [230, 480], [270, 505], [56, 420], [250, 430]].map(([x, y]) => flower(x, y, 4, "#ff8fc8")).join("")}` },
+    ballroom: { name: "Balo salonu", draw: () => `${R(0, 0, 300, 520, "#5b2a6e")}${[30, 110, 190, 270].map((x) => R(x - 7, 0, 14, 400, "#7c3a8f")).join("")}
+      ${[70, 150, 230].map((x) => P(`M${x - 28} 330 L${x - 28} 200 Q${x} 160 ${x + 28} 200 L${x + 28} 330 Z`, "#3b1a4a")).join("")}
+      ${S("M150 0 L150 40", GOLD_D, 2)}${E(150, 70, 52, 14, GOLD)}${[110, 130, 150, 170, 190].map((x) => S(`M${x} 70 L${x} 58`, "#fff", 3) + C(x, 54, 3, "#fde68a")).join("")}${[118, 140, 160, 182].map((x) => P(`M${x} 80 L${x - 3} 92 L${x} 98 L${x + 3} 92 Z`, "#e0f2fe")).join("")}
+      ${R(0, 400, 300, 120, "#f3e3c3")}${Array.from({ length: 30 }, (_, i) => { const cx = i % 6, cy = Math.floor(i / 6); return (cx + cy) % 2 ? R(cx * 50, 400 + cy * 24, 50, 24, "#d9bf8e") : ""; }).join("")}
+      ${P("M0 0 L64 0 Q36 220 60 400 L0 400 Z", "#be185d")}${P("M300 0 L236 0 Q264 220 240 400 L300 400 Z", "#be185d")}${S("M10 0 Q30 200 14 400 M290 0 Q270 200 286 400", "#9d174d", 3)}` },
+    garden: { name: "Gül bahçesi", draw: () => `${R(0, 0, 300, 520, "#ffe6ef")}${C(250, 70, 28, "#fff3b0")}
+      ${S("M70 380 L70 170 Q150 70 230 170 L230 380", "#4d9b4a", 16)}${[[70, 200], [80, 150], [110, 116], [150, 104], [190, 116], [220, 150], [230, 200], [70, 260], [230, 260], [70, 320], [230, 320]].map(([x, y], i) => flower(x, y, 6, i % 2 ? "#f43f5e" : "#fb7185")).join("")}
+      ${R(0, 300, 300, 120, "#5aa957")}${[[20, 320], [44, 350], [262, 330], [286, 356], [16, 390], [282, 396]].map(([x, y], i) => flower(x, y, 5, i % 2 ? "#e11d48" : "#ffffff")).join("")}
+      ${P("M0 410 L300 410 L300 520 L0 520 Z", "#e8d7b5")}${P("M110 410 L190 410 L240 520 L60 520 Z", "#f3e6cc")}` },
+    crystal: { name: "Kristal saray", draw: () => `${R(0, 0, 300, 520, "#dff3ff")}${[[20, 60, 30], [70, 120, 22], [250, 70, 26], [276, 140, 20], [40, 240, 26], [262, 250, 24]].map(([x, y, h]) => P(`M${x} ${y - h} L${x + h * 0.5} ${y} L${x} ${y + h * 3} L${x - h * 0.5} ${y} Z`, "#b9e3fb", 'opacity=".85"')).join("")}
+      ${[60, 240].map((x) => R(x - 14, 120, 28, 300, "#c7ecff", 'opacity=".8"') + P(`M${x - 18} 120 L${x} 86 L${x + 18} 120 Z`, "#a5dcfa")).join("")}
+      ${P("M0 400 Q150 380 300 400 L300 520 L0 520 Z", "#f4fbff")}${[[40, 30], [120, 60], [200, 30], [150, 160], [100, 300], [210, 330], [30, 360], [280, 380]].map(([x, y]) => S(`M${x - 6} ${y} L${x + 6} ${y} M${x} ${y - 6} L${x} ${y + 6} M${x - 4} ${y - 4} L${x + 4} ${y + 4} M${x + 4} ${y - 4} L${x - 4} ${y + 4}`, "#fff", 1.6)).join("")}` },
+    night: { name: "Yıldızlı gece", draw: () => `${R(0, 0, 300, 520, "#1e1b4b")}${R(0, 260, 300, 160, "#272463")}${C(232, 74, 26, "#fef3c7")}${C(220, 66, 24, "#1e1b4b")}
+      ${[[30, 40], [80, 90], [140, 30], [180, 120], [40, 180], [270, 170], [110, 210], [250, 250], [20, 290], [190, 40]].map(([x, y], i) => star(x, y, i % 2 ? 3 : 4.5, 1.6, "#fff7c2")).join("")}
+      ${P("M0 380 L0 300 L20 300 L20 270 L36 250 L52 270 L52 320 L90 320 L90 290 L110 290 L110 340 L190 340 L190 300 L210 280 L230 300 L230 330 L260 330 L260 260 L278 240 L296 260 L300 380 Z", "#13113a")}
+      ${R(0, 380, 300, 140, "#2d2a5c")}${[[60, 420], [240, 440], [150, 490]].map(([x, y]) => C(x, y, 2, "#c4b5fd")).join("")}` },
+    sea: { name: "Deniz kıyısı", draw: () => `${R(0, 0, 300, 520, "#ffd5c2")}${R(0, 0, 300, 140, "#ffc2d4")}${C(150, 300, 50, "#ffe08a")}
+      ${R(0, 300, 300, 120, "#4fb3d9")}${S("M10 330 Q30 322 50 330 Q70 338 90 330 M180 356 Q200 348 220 356 Q240 364 260 356 M60 390 Q80 382 100 390", "#fff", 3, 'opacity=".7"')}
+      ${P("M0 410 Q150 396 300 410 L300 520 L0 520 Z", "#f6dca0")}${[[50, 470], [250, 480]].map(([x, y]) => P(`M${x - 10} ${y} Q${x} ${y - 16} ${x + 10} ${y} Z`, "#f9a8d4") + S(`M${x} ${y} L${x} ${y - 10} M${x - 5} ${y} L${x - 3} ${y - 9} M${x + 5} ${y} L${x + 3} ${y - 9}`, "#f472b6", 1)).join("")}${star(200, 500, 9, 4, "#fb923c")}` },
+  };
+
+  // ---------- Hazır kombinler ----------
+  const PRESETS = [
+    { name: "Gül Prensesi", s: { skin: 1, hair: "waves", hairColor: "#6b4226", bodice: { id: "sweetheart", c: "#e11d48" }, skirt: { id: "draped", c: "#e11d48", p: "gold" }, cape: { id: "none", c: "#9f1239" }, head: { id: "tiara", c: "#e11d48" }, acc: { necklace: true, earrings: true, gloves: true }, accColor: "#e11d48", shoes: { id: "heels", c: "#e11d48" }, bg: "castle" } },
+    { name: "Ay Işığı", s: { skin: 0, hair: "halfup", hairColor: "#efe6d2", bodice: { id: "tulle", c: "#3b5bdb" }, skirt: { id: "tulle", c: "#3b5bdb", p: "stars" }, cape: { id: "tulle", c: "#c4b5fd" }, head: { id: "star", c: "#facc15" }, acc: { earrings: true, wand: true }, accColor: "#facc15", shoes: { id: "sparkly", c: "#3b5bdb" }, bg: "night" } },
+    { name: "Deniz İncisi", s: { skin: 3, hair: "waves", hairColor: "#2b1d16", bodice: { id: "offshoulder", c: "#f472b6" }, skirt: { id: "mermaid", c: "#f472b6", p: "pearls" }, cape: { id: "none", c: "#f472b6" }, head: { id: "pearls", c: "#ff8fc8" }, acc: { necklace: true, earrings: true }, accColor: "#fafafa", shoes: { id: "ballet", c: "#f472b6" }, bg: "sea" } },
+    { name: "Güneş Balosu", s: { skin: 2, hair: "bun", hairColor: "#c2502a", bodice: { id: "puff", c: "#fb923c" }, skirt: { id: "tiered", c: "#fb923c", p: "glitter" }, cape: { id: "none", c: "#fb923c" }, head: { id: "tiara", c: "#e11d48" }, acc: { fan: true, necklace: true, gloves: true }, accColor: "#facc15", shoes: { id: "heels", c: "#fb923c" }, bg: "ballroom" } },
+    { name: "Kış Masalı", s: { skin: 1, hair: "braidcrown", hairColor: "#6b4226", bodice: { id: "lace", c: "#fafafa" }, skirt: { id: "train", c: "#cbd5e1", p: "glitter" }, cape: { id: "fur", c: "#9f1239" }, head: { id: "tiara", c: "#e11d48" }, acc: { earrings: true, gloves: true }, accColor: "#e11d48", shoes: { id: "boots", c: "#9f1239" }, bg: "crystal" } },
+    { name: "Zümrüt Prenses", s: { skin: 2, hair: "sidebraid", hairColor: "#a0652e", bodice: { id: "corset", c: "#16a34a" }, skirt: { id: "draped", c: "#16a34a", p: "gold" }, cape: { id: "none", c: "#16a34a" }, head: { id: "crown", c: "#16a34a" }, acc: { necklace: true, earrings: true }, accColor: "#16a34a", shoes: { id: "heels", c: "#facc15" }, bg: "garden" } },
+    { name: "Lavanta Rüyası", s: { skin: 4, hair: "waves", hairColor: "#2b1d16", bodice: { id: "puff", c: "#c4b5fd" }, skirt: { id: "ball", c: "#c4b5fd", p: "pearls" }, cape: { id: "none", c: "#8b5cf6" }, head: { id: "crown", c: "#8b5cf6" }, acc: { necklace: true, gloves: true }, accColor: "#8b5cf6", shoes: { id: "ballet", c: "#c4b5fd" }, bg: "castle" } },
+    { name: "Kraliyet Balosu", s: { skin: 1, hair: "halfup", hairColor: "#1f2a44", bodice: { id: "offshoulder", c: "#9f1239" }, skirt: { id: "train", c: "#9f1239", p: "gold" }, cape: { id: "royal", c: "#9f1239" }, head: { id: "crown", c: "#e11d48" }, acc: { necklace: true, earrings: true }, accColor: "#facc15", shoes: { id: "sparkly", c: "#facc15" }, bg: "ballroom" } },
+  ];
+
+  // ---------- Durum ----------
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const DEFAULT = clone(PRESETS[0].s);
+  function valid(s) {
+    return s && SKINS[s.skin] && HAIR[s.hair] && s.bodice && BODICES[s.bodice.id] && s.skirt && SKIRTS[s.skirt.id] && s.cape && CAPES[s.cape.id]
+      && s.head && HEADS[s.head.id] && s.shoes && SHOES[s.shoes.id] && BGS[s.bg] && s.acc && typeof s.acc === "object";
+  }
+  let state = clone(DEFAULT);
+  try { const s = JSON.parse(load("prenses.state")); if (valid(s)) state = s; } catch { /* yoksay */ }
+  let combos = [];
+  try { const c = JSON.parse(load("prenses.combos") || "[]"); if (Array.isArray(c)) combos = c.filter(valid).slice(0, 12); } catch { combos = []; }
+  const persist = () => save("prenses.state", JSON.stringify(state));
+  const persistCombos = () => save("prenses.combos", JSON.stringify(combos));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  // ---------- Prensesi çiz ----------
+  function dollSVG(s, viewBox = "0 0 300 520", { bgOnly = false, noBg = false } = {}) {
+    const skin = SKINS[s.skin], skinD = shade(skin, -0.12);
+    let o = noBg ? "" : BGS[s.bg].draw();
+    if (!bgOnly) {
+      const cape = CAPES[s.cape.id], a = s.acc, ac = s.accColor;
+      o += '<g class="doll">';
+      o += E(150, 460, 74, 10, "rgba(0,0,0,.13)");
+      if (cape.back) o += cape.back(s.cape.c);
+      o += HAIR[s.hair].back(s.hairColor);
+      // bacaklar, ayaklar, ayakkabı
+      o += S("M138 272 L136 440", skin, 20) + S("M162 272 L164 440", skin, 20);
+      o += E(134, 446, 13, 7, skin) + E(166, 446, 13, 7, skin);
+      o += SHOES[s.shoes.id].draw(s.shoes.c);
+      // boyun ve gövde
+      o += R(141, 158, 18, 26, skinD);
+      o += P("M118 182 Q150 172 182 182 L178 272 Q150 280 122 272 Z", skin);
+      o += skirtSVG(s.skirt);
+      // kollar
+      o += S(ARM_L, skin, 16) + S(ARM_R, skin, 16) + C(98, 290, 9, skin) + C(202, 290, 9, skin);
+      if (a.gloves) o += ACC.gloves.draw(ac);
+      o += BODICES[s.bodice.id].draw(s.bodice.c);
+      if (cape.front) o += cape.front(s.cape.c);
+      if (a.necklace) o += ACC.necklace.draw(ac);
+      // baş ve yüz
+      o += C(95, 120, 10, skin) + C(205, 120, 10, skin);
+      o += C(150, 110, 56, skin);
+      o += E(130, 120, 7, 9, "#2d2d3a") + E(170, 120, 7, 9, "#2d2d3a") + C(132.5, 116, 2.6, "#fff") + C(172.5, 116, 2.6, "#fff");
+      o += S("M121 107 L118 104 M124 105 L122 101", "#2d2d3a", 1.8) + S("M179 107 L182 104 M176 105 L178 101", "#2d2d3a", 1.8);
+      o += E(116, 138, 9, 5, "#ff9eb5", 'opacity=".6"') + E(184, 138, 9, 5, "#ff9eb5", 'opacity=".6"');
+      o += S("M140 142 Q150 152 160 142", "#c4506a", 3);
+      if (a.earrings) o += ACC.earrings.draw(ac);
+      o += HAIR[s.hair].front(s.hairColor);
+      o += HEADS[s.head.id].draw(s.head.c);
+      for (const k of ["wand", "fan", "bouquet", "butterflies", "aura"]) if (a[k]) o += ACC[k].draw(ac);
+      o += "</g>";
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${o}</svg>`;
+  }
+
+  // ---------- Kategoriler ----------
+  const COMBO_CROP = "30 0 240 400";
+  const CATS = [
+    { id: "combos", em: "⭐", name: "Kombinler" },
+    { id: "hair", em: "💇‍♀️", name: "Saç", crop: "50 0 200 240", items: HAIR, palette: HAIR_COLORS,
+      isOn: (k) => state.hair === k, apply: (k) => { state.hair = k; }, color: () => state.hairColor, setColor: (c) => { state.hairColor = c; },
+      tweak: (s) => { s.head.id = "none"; } },
+    { id: "bodice", em: "👚", name: "Korsaj", crop: "80 160 140 130", items: BODICES, palette: COLORS,
+      isOn: (k) => state.bodice.id === k, apply: (k) => { state.bodice.id = k; }, color: () => state.bodice.c, setColor: (c) => { state.bodice.c = c; } },
+    { id: "skirt", em: "👗", name: "Etek", crop: "30 236 240 236", items: SKIRTS, palette: COLORS, patterns: true,
+      isOn: (k) => state.skirt.id === k, apply: (k) => { state.skirt.id = k; }, color: () => state.skirt.c, setColor: (c) => { state.skirt.c = c; } },
+    { id: "cape", em: "🧣", name: "Pelerin", crop: "20 150 260 340", items: CAPES, palette: COLORS,
+      isOn: (k) => state.cape.id === k, apply: (k) => { state.cape.id = k; }, color: () => (state.cape.id === "none" ? null : state.cape.c), setColor: (c) => { state.cape.c = c; },
+      tweak: (s) => { s.skirt.id = "mermaid"; s.skirt.p = "plain"; s.hair = "bun"; if (s.cape.id !== "none" && s.cape.c === s.skirt.c) s.cape.c = shade(s.cape.c, -0.35); } },
+    { id: "head", em: "👑", name: "Taç", crop: "80 10 140 120", items: HEADS, palette: COLORS, paletteTitle: "Taş rengi seç",
+      isOn: (k) => state.head.id === k, apply: (k) => { state.head.id = k; }, color: () => (state.head.id === "none" ? null : state.head.c), setColor: (c) => { state.head.c = c; } },
+    { id: "acc", em: "💎", name: "Takı", items: ACC, palette: COLORS, multi: true, paletteTitle: "Takı rengi seç",
+      isOn: (k) => !!state.acc[k], apply: (k) => { state.acc[k] = !state.acc[k]; if (!state.acc[k]) delete state.acc[k]; }, color: () => state.accColor, setColor: (c) => { state.accColor = c; } },
+    { id: "shoes", em: "👠", name: "Ayakkabı", crop: "100 385 100 85", items: SHOES, palette: COLORS,
+      isOn: (k) => state.shoes.id === k, apply: (k) => { state.shoes.id = k; }, color: () => state.shoes.c, setColor: (c) => { state.shoes.c = c; },
+      tweak: (s) => { s.skirt.id = "short"; s.cape.id = "none"; } },
+    { id: "skin", em: "🙂", name: "Ten", crop: "80 40 140 150", items: Object.fromEntries(SKINS.map((c, i) => [i, { name: "" }])),
+      isOn: (k) => state.skin === Number(k), apply: (k) => { state.skin = Number(k); } },
+    { id: "bg", em: "🏰", name: "Mekân", items: BGS, bgOnly: true,
+      isOn: (k) => state.bg === k, apply: (k) => { state.bg = k; } },
+  ];
+  let cat = CATS[0];
+
+  // ---------- Ses ----------
+  let audioCtx = null, muted = load("prenses.muted") === "1";
+  function ensureAudio() { if (!audioCtx) { const A = window.AudioContext || window.webkitAudioContext; if (A) audioCtx = new A(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+  function tone(f, d, { vol = 0.05, delay = 0, type = "sine" } = {}) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime + delay, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfx = {
+    pick: () => tone(880 + Math.random() * 200, 0.08),
+    color: () => tone(1200, 0.06, { vol: 0.04 }),
+    magic: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, { delay: i * 0.07 })),
+    waltz: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, { delay: i * 0.11, type: "triangle", vol: 0.045 })),
+    camera: () => { tone(1500, 0.04, { type: "square", vol: 0.03 }); tone(900, 0.06, { type: "square", vol: 0.03, delay: 0.05 }); },
+    del: () => tone(300, 0.1, { type: "triangle", vol: 0.04 }),
+  };
+  function setMuted(m) { muted = m; save("prenses.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ---------- Arayüz ----------
+  function renderDoll() { $("doll").innerHTML = dollSVG(state); }
+  function showName(name) {
+    const n = $("comboName"); n.textContent = name; n.classList.add("show");
+    clearTimeout(showName.t); showName.t = setTimeout(() => n.classList.remove("show"), 2200);
+  }
+  function twirl() {
+    const st = $("stage"); st.classList.remove("twirl"); void st.offsetWidth; st.classList.add("twirl");
+    setTimeout(() => st.classList.remove("twirl"), 650);
+  }
+
+  function renderTabs() {
+    const tabs = $("tabs"); tabs.innerHTML = "";
+    for (const c of CATS) {
+      const b = document.createElement("button");
+      b.className = "tab"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", c === cat);
+      b.innerHTML = `<span class="em" aria-hidden="true">${c.em}</span>${c.name}`;
+      b.addEventListener("click", () => { cat = c; ensureAudio(); sfx.color(); renderTabs(); renderItems(); });
+      tabs.appendChild(b);
+    }
+  }
+
+  // Küçük resim için seçeneği bir kopyaya uygula
+  function previewState(k) {
+    const saved = state;
+    state = clone(saved);
+    if (cat.multi) state.acc[k] = true; else cat.apply(k);
+    if (cat.tweak) cat.tweak(state);
+    const preview = state;
+    state = saved;
+    return preview;
+  }
+
+  function wear(s, name) {
+    state = clone(s); persist(); renderDoll(); renderItems();
+    ensureAudio(); sfx.waltz(); if (!reducedMotion) twirl(); sparkle();
+    if (name) showName(name);
+  }
+
+  function renderCombos() {
+    $("itemsTitle").textContent = "Hazır prenses kombinleri: birine dokun, hemen giysin";
+    const box = $("items"); box.className = "items combos"; box.innerHTML = "";
+    for (const p of PRESETS) {
+      const b = document.createElement("button");
+      b.className = "item"; b.setAttribute("aria-pressed", same(p.s, state));
+      b.innerHTML = dollSVG(p.s, COMBO_CROP) + `<span>${p.name}</span>`;
+      b.addEventListener("click", () => wear(p.s, p.name));
+      box.appendChild(b);
+    }
+    // kendi kombinlerim
+    const ex = $("extra"); ex.innerHTML = "";
+    const t = document.createElement("div"); t.className = "section-title"; t.style.marginTop = "16px";
+    t.textContent = combos.length ? `Kombinlerim (${combos.length}/12)` : "Kombinlerim: kendi kombinini yap ve buraya kaydet";
+    ex.appendChild(t);
+    const g = document.createElement("div"); g.className = "items combos"; ex.appendChild(g);
+    combos.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "item"; b.setAttribute("aria-pressed", same(s, state));
+      b.innerHTML = dollSVG(s, COMBO_CROP) + `<span>Kombin ${i + 1}</span>`;
+      b.addEventListener("click", () => wear(s, `Kombin ${i + 1}`));
+      const del = document.createElement("span");
+      del.className = "del"; del.textContent = "✕"; del.setAttribute("role", "button"); del.setAttribute("aria-label", `Kombin ${i + 1} sil`);
+      del.addEventListener("click", (e) => {
+        e.stopPropagation(); ensureAudio();
+        if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Sil?"; setTimeout(() => { if (del.isConnected) { del.classList.remove("armed"); del.textContent = "✕"; } }, 2500); return; }
+        combos.splice(i, 1); persistCombos(); sfx.del(); toast("Kombin silindi"); renderItems();
+      });
+      b.appendChild(del);
+      g.appendChild(b);
+    });
+    if (combos.length < 12) {
+      const add = document.createElement("button");
+      add.className = "item add-combo"; add.innerHTML = "<span style='font-size:30px'>＋</span><span>Şu anki kombini kaydet</span>";
+      add.addEventListener("click", () => {
+        ensureAudio();
+        if (combos.some((c) => same(c, state)) || PRESETS.some((p) => same(p.s, state))) { toast("Bu kombin zaten listede"); return; }
+        combos.push(clone(state)); persistCombos(); sfx.magic(); sparkle(); toast("Kombin kaydedildi! ⭐"); renderItems();
+      });
+      g.appendChild(add);
+    }
+  }
+
+  function renderItems() {
+    $("extra").innerHTML = "";
+    if (cat.id === "combos") { renderCombos(); renderPalette(); return; }
+    $("itemsTitle").textContent = cat.multi ? "Dokunarak tak ya da çıkar (birden fazla seçebilirsin)" : `${cat.name} seç`;
+    const box = $("items"); box.className = "items"; box.innerHTML = "";
+    for (const k of Object.keys(cat.items)) {
+      const it = cat.items[k];
+      const b = document.createElement("button");
+      b.className = "item";
+      b.setAttribute("aria-pressed", cat.isOn(k));
+      const crop = it.crop || cat.crop || "0 0 300 520";
+      b.innerHTML = dollSVG(previewState(k), crop, { bgOnly: !!cat.bgOnly }) + (it.name ? `<span>${it.name}</span>` : "");
+      if (!it.name) b.setAttribute("aria-label", `Ten rengi ${Number(k) + 1}`);
+      b.addEventListener("click", () => {
+        ensureAudio(); cat.apply(k);
+        sfx.pick(); persist(); renderDoll(); renderItems(); sparkle();
+      });
+      box.appendChild(b);
+    }
+    renderPalette();
+  }
+
+  function renderPalette() {
+    const wrap = $("paletteWrap"), pal = $("palette");
+    const current = cat.color ? cat.color() : null;
+    if (!cat.palette || current == null) wrap.classList.add("hidden");
+    else {
+      wrap.classList.remove("hidden"); $("paletteTitle").textContent = cat.paletteTitle || "Renk seç";
+      pal.innerHTML = "";
+      for (const c of cat.palette) {
+        const b = document.createElement("button");
+        b.className = "swatch"; b.style.background = c;
+        b.setAttribute("aria-label", `Renk ${c}`); b.setAttribute("aria-pressed", c === current);
+        b.addEventListener("click", () => { ensureAudio(); cat.setColor(c); sfx.color(); persist(); renderDoll(); renderItems(); });
+        pal.appendChild(b);
+      }
+    }
+    const pw = $("patternWrap"), pp = $("patterns");
+    if (!cat.patterns) { pw.classList.add("hidden"); return; }
+    pw.classList.remove("hidden"); pp.innerHTML = "";
+    for (const [k, p] of Object.entries(PATTERNS)) {
+      const b = document.createElement("button");
+      b.className = "swatch"; b.title = p.name; b.setAttribute("aria-label", `Desen: ${p.name}`);
+      b.setAttribute("aria-pressed", (state.skirt.p || "plain") === k);
+      const c = state.skirt.c;
+      b.innerHTML = `<svg viewBox="0 0 40 40">${R(0, 0, 40, 40, c)}${p.m ? [[10, 10], [30, 10], [20, 20], [10, 30], [30, 30]].map(([x, y], i) => p.m(x, y, c, i * 7)).join("") : ""}</svg>`;
+      b.addEventListener("click", () => { ensureAudio(); state.skirt.p = k; sfx.color(); persist(); renderDoll(); renderItems(); });
+      pp.appendChild(b);
+    }
+  }
+
+  // Seçimde küçük parıltılar
+  function sparkle() {
+    if (reducedMotion) return;
+    const st = $("stage"), r = st.getBoundingClientRect();
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement("span");
+      sp.className = "sparkle"; sp.textContent = ["✨", "⭐", "💖", "👑"][i % 4];
+      sp.style.left = r.width * (0.25 + Math.random() * 0.5) + "px";
+      sp.style.top = r.height * (0.15 + Math.random() * 0.55) + "px";
+      sp.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
+      sp.style.setProperty("--dy", (-30 - Math.random() * 60) + "px");
+      st.appendChild(sp);
+      setTimeout(() => sp.remove(), 850);
+    }
+  }
+
+  function randomOutfit() {
+    const main = pick(COLORS.filter((c) => c !== "#1e293b"));
+    const near = Math.random() < 0.6;
+    state.hair = pick(Object.keys(HAIR)); state.hairColor = pick(HAIR_COLORS);
+    state.bodice = { id: pick(Object.keys(BODICES)), c: main };
+    state.skirt = { id: pick(Object.keys(SKIRTS)), c: near ? main : pick(COLORS), p: Math.random() < 0.6 ? pick(Object.keys(PATTERNS)) : "plain" };
+    state.cape = { id: Math.random() < 0.5 ? "none" : pick(Object.keys(CAPES).filter((k) => k !== "none")), c: pick(COLORS) };
+    state.head = { id: pick(Object.keys(HEADS).filter((k) => k !== "none")), c: pick(COLORS) };
+    state.shoes = { id: pick(Object.keys(SHOES)), c: Math.random() < 0.5 ? main : pick(COLORS) };
+    state.acc = {};
+    const keys = Object.keys(ACC);
+    for (let i = 0; i < 1 + Math.floor(Math.random() * 3); i++) state.acc[pick(keys)] = true;
+    state.accColor = pick(COLORS);
+    state.bg = pick(Object.keys(BGS));
+  }
+
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  // Fotoğraf: SVG'yi PNG'ye çevirip indir
+  function savePhoto() {
+    ensureAudio(); sfx.camera();
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement("canvas"); cv.width = 600; cv.height = 1040;
+        cv.getContext("2d").drawImage(img, 0, 0, 600, 1040);
+        cv.toBlob((blob) => {
+          if (!blob) { toast("Kaydedilemedi, tekrar dene"); return; }
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob); a.download = "prensesim.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          toast("Fotoğraf kaydedildi! 📸");
+        }, "image/png");
+      } catch { toast("Bu tarayıcı fotoğraf kaydetmeye izin vermedi"); }
+    };
+    img.onerror = () => toast("Kaydedilemedi, tekrar dene");
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(dollSVG(state));
+  }
+
+  $("btnRandom").addEventListener("click", () => { ensureAudio(); randomOutfit(); persist(); renderDoll(); renderItems(); sfx.magic(); sparkle(); });
+  $("btnTwirl").addEventListener("click", () => { ensureAudio(); sfx.waltz(); twirl(); sparkle(); });
+  $("btnSave").addEventListener("click", savePhoto);
+  $("btnMute").addEventListener("click", () => { ensureAudio(); setMuted(!muted); });
+
+  setMuted(muted);
+  renderDoll(); renderTabs(); renderItems();
+  if (location.hash === "#dbg") window.__dbg = { get state() { return state; }, set state(v) { state = v; }, PRESETS, CATS, setCat: (i) => { cat = CATS[i]; renderTabs(); renderItems(); }, renderDoll, renderItems, wear, get combos() { return combos; }, randomOutfit, dollSVG };
+})();
+</script>
+</body>
+</html>

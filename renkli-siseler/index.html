@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d1124">
+  <title>Renkli Şişeler</title>
+  <meta name="description" content="Renkli sıvıları şişeler arasında dök, her şişede tek renk kalsın. 150 bölüm, gizemli katmanlar ve renk körü dostu desen modu.">
+  <link rel="canonical" href="https://abarow.com/noadgames/renkli-siseler/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Renkli Şişeler · Mini Oyunlar">
+  <meta property="og:description" content="Renkli sıvıları şişeler arasında dök, her şişede tek renk kalsın. 150 bölüm, gizemli katmanlar ve renk körü dostu desen modu.">
+  <meta property="og:url" content="https://abarow.com/noadgames/renkli-siseler/">
+  <style>
+    :root { --bg:#0d1124; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#eef2ff; --muted:#9aa3c7; --accent:#818cf8; --gold:#facc15; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#232a5c 0%,var(--bg) 64%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; touch-action:none; }
+    #cv { position:fixed; inset:0; width:100%; height:100%; z-index:0; touch-action:none; display:block; }
+    #app { position:fixed; inset:0; z-index:1; pointer-events:none; display:flex; flex-direction:column; gap:10px; padding:max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); height:100dvh; }
+    .hud, #panel { pointer-events:auto; }
+    .hud { flex:none; width:100%; max-width:960px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; height:42px; min-width:0; }
+    .hud-left { display:flex; align-items:center; gap:10px; min-width:0; }
+    .back { display:inline-flex; align-items:center; gap:4px; height:38px; padding:0 12px; border-radius:10px; background:var(--panel); color:var(--text); text-decoration:none; font-weight:700; font-size:14px; white-space:nowrap; flex:none; }
+    .back:hover { background:var(--panel-hover); }
+    .lvl { font-size:14px; color:var(--muted); white-space:nowrap; display:flex; align-items:baseline; gap:5px; min-width:0; }
+    .lvl b { color:var(--text); font-size:19px; font-variant-numeric:tabular-nums; }
+    .tag { font-size:12px; font-weight:900; color:#10132e; background:var(--accent); border-radius:999px; padding:1px 7px; align-self:center; }
+    .tag.warn { background:#fb7185; }
+    .actions { display:flex; gap:6px; flex:none; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; padding:0; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn svg { width:20px; height:20px; }
+    .icon-btn.on { background:rgba(129,140,248,.32); box-shadow:inset 0 0 0 2px var(--accent); }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+
+    #main { flex:1; min-height:0; width:100%; max-width:960px; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+    #boardWrap { flex:1 1 0; min-height:0; min-width:0; width:100%; align-self:stretch; }
+
+    #panel { flex:none; display:flex; gap:7px; align-items:stretch; justify-content:center; width:100%; max-width:520px; }
+    .info { flex:1.5 1 0; min-width:0; background:var(--panel); border-radius:14px; padding:6px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+    .mv { display:flex; align-items:baseline; gap:4px; white-space:nowrap; color:var(--muted); font-size:13px; }
+    .mv b { color:var(--text); font-size:22px; font-variant-numeric:tabular-nums; }
+    .stars { font-size:17px; letter-spacing:2px; line-height:1; white-space:nowrap; }
+    .stars .on { color:var(--gold); text-shadow:0 0 8px rgba(250,204,21,.5); }
+    .stars .off { color:rgba(255,255,255,.18); }
+    .pbtn { flex:1 1 0; min-width:0; background:var(--panel); border:0; border-radius:14px; padding:8px 2px; color:var(--text); font:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; position:relative; }
+    .pbtn:hover:not(:disabled) { background:var(--panel-hover); }
+    .pbtn:disabled { opacity:.38; cursor:default; }
+    .pbtn svg { width:22px; height:22px; }
+    .pbtn span { font-size:12.5px; font-weight:700; color:var(--muted); white-space:nowrap; }
+    .badge { position:absolute; top:4px; right:5px; min-width:18px; height:18px; border-radius:9px; background:var(--gold); color:#2a1d00; font-size:11.5px; font-weight:900; display:grid; place-items:center; padding:0 4px; }
+
+    #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:11; }
+    .toast { position:fixed; left:50%; top:62px; transform:translateX(-50%); background:rgba(129,140,248,.96); color:#0d1030; font-weight:800; padding:8px 16px; border-radius:16px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:12; width:max-content; max-width:calc(100vw - 24px); text-align:center; line-height:1.3; }
+    .toast.show { opacity:1; }
+
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(7,9,24,.86); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:460px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:36px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14.5px; text-align:left; }
+    .help b { color:var(--text); }
+    .menuhead { display:flex; flex-direction:column; align-items:center; gap:12px; }
+    #demo { width:220px; height:112px; display:block; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#0d1030; background:var(--accent); cursor:pointer; }
+    .btn:hover { filter:brightness(1.1); }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; }
+    .btn.small { padding:.45em 1.1em; font-size:.88em; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .bigstars { display:flex; gap:10px; font-size:52px; line-height:1; }
+    .bigstars span { color:rgba(255,255,255,.15); }
+    .bigstars span.on { color:var(--gold); text-shadow:0 0 18px rgba(250,204,21,.6); animation:starPop .45s cubic-bezier(.3,1.7,.5,1) both; }
+    .bigstars span:nth-child(2).on { animation-delay:.15s; }
+    .bigstars span:nth-child(3).on { animation-delay:.3s; }
+    .bigstars span:nth-child(2) { font-size:1.15em; }
+    @keyframes starPop { 0% { transform:scale(0) rotate(-90deg); } 100% { transform:scale(1) rotate(0); } }
+    .lvgrid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; width:100%; }
+    .lv { aspect-ratio:1; border:0; border-radius:12px; background:var(--panel); color:var(--text); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; position:relative; padding:0; }
+    .lv:hover:not(:disabled) { background:var(--panel-hover); }
+    .lv .num { font-size:18px; font-weight:800; }
+    .lv .st { font-size:11px; letter-spacing:1px; color:rgba(255,255,255,.2); }
+    .lv .st i { font-style:normal; color:var(--gold); }
+    .lv.cur { box-shadow:inset 0 0 0 2px var(--accent); }
+    .lv.done { background:rgba(129,140,248,.14); }
+    .lv:disabled { opacity:.35; cursor:default; }
+    .lv .wr { position:absolute; top:3px; right:5px; font-size:10px; font-weight:900; color:var(--accent); }
+    .lv .wr.warn { color:#fb7185; }
+    .lvhead { display:flex; align-items:center; justify-content:space-between; width:100%; }
+    .lvhead .title { font-size:28px; }
+
+    @media (min-aspect-ratio: 5/4) {
+      #main { flex-direction:row; }
+      #panel { flex-direction:column; width:150px; max-width:none; align-self:center; }
+      .info { flex:none; padding:10px; }
+      .pbtn { flex:none; flex-direction:row; justify-content:flex-start; gap:10px; padding:10px 12px; }
+      .pbtn span { font-size:14px; }
+      .badge { top:50%; transform:translateY(-50%); right:10px; }
+      .lvgrid { grid-template-columns:repeat(8,1fr); }
+      .card.wide { max-width:640px; }
+    }
+    @media (max-width:400px) { .lvl.tagged .lw { display:none; } .tag { padding:1px 6px; } .actions { gap:4px; } .icon-btn { width:35px; } .hud-left { gap:7px; } .back { padding:0 9px; } .lvl { font-size:13px; } }
+    @media (max-width:340px) { .back span { display:none; } }
+    @media (max-height:520px) { .help { font-size:13px; gap:4px; } .title { font-size:28px; } .card { gap:8px; } .bigstars { font-size:40px; } .hud { height:38px; } .icon-btn, .back { height:36px; } .icon-btn { width:36px; } #app { gap:8px; } .pbtn { padding:7px 10px; } .info { padding:6px; } .menuhead { flex-direction:row; gap:18px; } #demo { width:150px; height:76px; } .kbd { display:none; } }
+    @media (max-height:520px) and (min-width:600px) { .card.menu { max-width:780px; } .card.menu .help { grid-template-columns:1fr 1fr; column-gap:20px; } }
+    @media (prefers-reduced-motion: reduce) { .overlay, .bigstars span.on { animation:none !important; } .toast { transition:none; } }
+  </style>
+</head>
+<body>
+<canvas id="cv" aria-label="Şişeler"></canvas>
+<div id="app">
+  <header class="hud">
+    <div class="hud-left">
+      <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Oyunlara dön">← <span>Oyunlar</span></a>
+      <div class="lvl" id="lvlBox" title="Bölüm"><span class="lw">Bölüm</span> <b id="hudLevel">1</b><span class="tag hidden" id="tagMys" title="Gizemli: alt katmanlar gizli">?</span><span class="tag warn hidden" id="tagOne" title="Tek boş şişe">1</span></div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="btnLevels" title="Bölümler (L)" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="9.5" y="3" width="5" height="5" rx="1.2"/><rect x="16" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="9.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="16" y="9.5" width="5" height="5" rx="1.2" opacity=".4"/><rect x="3" y="16" width="5" height="5" rx="1.2" opacity=".4"/><rect x="9.5" y="16" width="5" height="5" rx="1.2" opacity=".4"/><rect x="16" y="16" width="5" height="5" rx="1.2" opacity=".4"/></svg></button>
+      <button class="icon-btn" id="btnPat" title="Desen: renklere sembol ekle (D)" aria-label="Desen modu" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="3.6"/><path d="M17 3.2l4 7h-8z"/><rect x="3.6" y="13.6" width="6.8" height="6.8" rx="1"/><path d="M17 13l4 4-4 4-4-4z"/></svg></button>
+      <button class="icon-btn" id="btnHelp" title="Nasıl oynanır" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="boardWrap"></div>
+    <div id="panel">
+      <div class="info" aria-live="polite">
+        <div class="mv">Hamle <b id="hudMoves">0</b> / <span id="hudTarget">0</span></div>
+        <div class="stars" id="hudStars" title="Hedef hamlede bitir: 3 yıldız"></div>
+      </div>
+      <button class="pbtn" id="btnUndo" title="Geri al (Z) — sınırsız"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Geri Al</span></button>
+      <button class="pbtn" id="btnHint" title="İpucu: bir hamle önerir (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" fill="rgba(250,204,21,.25)"/></svg><span>İpucu</span><b class="badge" id="hintCnt">5</b></button>
+      <button class="pbtn" id="btnExtra" title="Boş şişe ekle — bölüm başına 1, en fazla 2★ (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7M7 3v14a2.5 2.5 0 0 0 5 0V3"/><path d="M18 9v8M14 13h8"/></svg><span>+ Şişe</span><b class="badge" id="extraCnt">1</b></button>
+      <button class="pbtn" id="btnRestart" title="Baştan başla (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg><span>Baştan</span></button>
+    </div>
+  </main>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card menu">
+    <div class="menuhead"><h1 class="title">Renkli <span class="accent">Şişeler</span></h1><canvas id="demo" aria-hidden="true"></canvas></div>
+    <ul class="help">
+      <li>🧪 Bir şişeye <b>dokun</b>: yukarı kalkar. Sonra başka şişeye dokun: <b>en üstteki renk</b> oraya dökülür.</li>
+      <li>🎨 Döküş ancak hedef şişe <b>boşsa</b> ya da üstündeki renk <b>aynıysa</b> olur. Aynı renk katmanlar <b>sığdığı kadar</b> birlikte akar.</li>
+      <li>🍾 Bir şişe tek renkle dolunca <b>tıpalanır</b>. Bütün şişeler tek renk ya da boş kalınca bölüm biter!</li>
+      <li>⭐ <b>Hedef</b> hamlede bitir: 3 yıldız. <b>Geri al</b> sınırsız; <b>İpucu</b> bir hamle önerir; <b>+ Şişe</b> boş şişe ekler (en fazla 2★).</li>
+      <li>❓ <b>Gizemli</b> bölümlerde alttaki katmanlar gizli; üstü boşalınca görünür. ◆ <b>Desen</b> düğmesi renklere sembol ekler.</li>
+    </ul>
+    <p class="hint kbd">Klavye: <b>← →</b> şişe seç, <b>Boşluk/Enter</b> al/dök, <b>1–9</b> şişeye git, <b>Z</b> geri al, <b>H</b> ipucu, <b>B</b> + şişe, <b>D</b> desen, <b>R</b> baştan, <b>M</b> ses.</p>
+    <div class="row"><button class="btn" id="btnPlay">Oyna</button><button class="btn secondary" id="btnMenuLevels">Bölümler</button><button class="btn secondary" id="btnMenuPat" aria-pressed="false">◆ Desen: Kapalı</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="levelsScreen">
+  <div class="card wide">
+    <div class="lvhead"><h2 class="title">Bölümler</h2><button class="btn secondary" id="btnLevelsClose">Kapat</button></div>
+    <p class="hint" id="lvSummary"></p>
+    <div class="lvgrid" id="lvGrid"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="winScreen">
+  <div class="card">
+    <h2 class="title" id="winTitle">Bölüm tamam!</h2>
+    <div class="bigstars" id="winStars"><span>★</span><span>★</span><span>★</span></div>
+    <p class="hint" id="winText"></p>
+    <div class="row"><button class="btn" id="btnNext">Sonraki Bölüm</button></div>
+    <div class="row"><button class="btn secondary" id="btnReplay">Tekrar Oyna</button><button class="btn secondary" id="btnWinLevels">Bölümler</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("sise.muted") === "1";
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
+  function tone(f, d, type = "triangle", v = 0.05, delay = 0, f2 = null) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  function noise(d, v = 0.03, freq = 1000, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const n = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+    s.buffer = buf; f.type = "bandpass"; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(freq * 2.2, t + d); f.Q.value = 1.2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  const lastSfx = {};
+  const thr = (k, ms) => { const n = performance.now(); if (n - (lastSfx[k] || 0) < ms) return false; lastSfx[k] = n; return true; };
+  const sfx = {
+    select: () => { if (thr("sel", 40)) { tone(1480, 0.08, "sine", 0.035); tone(2960, 0.05, "sine", 0.012, 0.005); } },
+    desel: () => { if (thr("sel", 40)) tone(1040, 0.06, "sine", 0.028); },
+    pour: (amt, delay) => {
+      if (!thr("pour", 60)) return;
+      noise(0.2 + amt * 0.13, 0.016, 480, delay);
+      const nb = 2 + amt * 2;
+      for (let k = 0; k < nb; k++) tone(160 + Math.random() * 130 + k * 12, 0.08, "sine", 0.05, delay + k * 0.07 + Math.random() * 0.02, 320 + Math.random() * 160 + k * 15);
+    },
+    done: () => { if (!thr("done", 120)) return; tone(620, 0.05, "triangle", 0.04, 0, 300); [0, 4, 7, 12].forEach((n, i) => tone(1046 * Math.pow(2, n / 12), 0.17, "sine", 0.035, 0.05 + i * 0.06)); },
+    deny: () => { if (thr("deny", 120)) tone(150, 0.12, "square", 0.03); },
+    undo: () => { if (thr("undo", 40)) tone(520, 0.06, "sine", 0.04, 0, 320); },
+    hint: () => [0, 7, 12, 19].forEach((n, i) => tone(784 * Math.pow(2, n / 12), 0.14, "sine", 0.04, i * 0.06)),
+    add: () => { tone(660, 0.07, "sine", 0.04, 0, 1100); tone(1320, 0.09, "sine", 0.03, 0.07); },
+    reveal: () => { if (thr("rev", 100)) tone(1760, 0.12, "sine", 0.025, 0, 2400); },
+    win: () => { noise(0.9, 0.03, 600); [0, 4, 7, 12, 16, 19].forEach((n, i) => tone(523 * Math.pow(2, n / 12), 0.22, "triangle", 0.05, 0.1 + i * 0.08)); },
+    star: (k) => tone(880 * Math.pow(2, [0, 4, 7][k] / 12), 0.18, "sine", 0.05),
+  };
+  function setMute(m) { muted = m; store("sise.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+
+  // ===CORE-BEGIN=== (bölüm üretimi + çözücü; testlerde Node ile de çalışır)
+  const CAP = 4, NPAL = 12;
+  function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function shuffle(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // Zorluk eğrisi: renk sayısı 3 → 12; ara sıra "gizemli" (alt katmanlar gizli) ve "tek boş şişe" bölümleri
+  function levelCfg(n) {
+    const steps = [[1, 3], [3, 4], [6, 5], [10, 6], [15, 7], [21, 8], [28, 9], [36, 10], [45, 11]];
+    let c = 12;
+    for (const [lim, cc] of steps) if (n <= lim) { c = cc; break; }
+    if (n > 60) c = [12, 11, 12, 10, 12, 12, 11, 12][n % 8];
+    const mystery = n >= 14 && n % 5 === 4;
+    const oneEmpty = n >= 20 && n % 7 === 6;
+    if (oneEmpty) c = Math.min(c, 4 + Math.floor(n / 25));
+    else if (mystery) c = Math.max(6, c - 1);
+    return { c, empty: oneEmpty ? 1 : 2, mystery, oneEmpty };
+  }
+  const seedOf = (n, k) => (Math.imul(n, 2654435761) ^ Math.imul(k + 1, 0x9E3779B1) ^ 0x5bd1e995) >>> 0;
+  function makeLevel(n, k) {
+    const cfg = levelCfg(n), rng = mulberry32(seedOf(n, k));
+    let cols = []; for (let i = 0; i < NPAL; i++) cols.push(i);
+    if (n > 8) shuffle(cols, rng);
+    cols = cols.slice(0, cfg.c);
+    const pool = []; for (const c of cols) for (let j = 0; j < CAP; j++) pool.push(c);
+    shuffle(pool, rng);
+    const bottles = [];
+    for (let i = 0; i < cfg.c; i++) bottles.push(pool.slice(i * CAP, i * CAP + CAP));
+    for (let e = 0; e < cfg.empty; e++) bottles.push([]);
+    return { n, k, c: cfg.c, empty: cfg.empty, mystery: cfg.mystery, oneEmpty: cfg.oneEmpty, bottles };
+  }
+  const topRun = (b) => { const n = b.length; if (!n) return 0; const t = b[n - 1]; let k = 1; while (k < n && b[n - 1 - k] === t) k++; return k; };
+  const isFull1 = (b, cap) => { if (b.length !== cap) return false; for (let j = 1; j < cap; j++) if (b[j] !== b[0]) return false; return true; };
+  function pourAmt(B, a, b, cap) {
+    const A = B[a], T = B[b];
+    if (a === b || !A || !T || !A.length || T.length >= cap) return 0;
+    if (T.length && T[T.length - 1] !== A[A.length - 1]) return 0;
+    return Math.min(topRun(A), cap - T.length);
+  }
+  const isSolved = (B, cap) => B.every((b) => !b.length || isFull1(b, cap));
+  const popc = (m) => { let c = 0; while (m) { m &= m - 1; c++; } return c; };
+  // Kabul edilebilir alt sınır: her döküş toplam "katman bloğu" sayısını en fazla 1 azaltır;
+  // hiçbir şişenin dibinde olmayan her renk için ayrıca boş şişeye en az bir döküş gerekir.
+  function heur(B) {
+    let runs = 0, pres = 0, bot = 0;
+    for (const b of B) { const n = b.length; if (!n) continue; bot |= 1 << b[0]; for (let j = 0; j < n; j++) { pres |= 1 << b[j]; if (j === 0 || b[j] !== b[j - 1]) runs++; } }
+    return runs - popc(pres) + popc(pres & ~bot);
+  }
+  function canonKey(B) {
+    const a = new Array(B.length);
+    for (let i = 0; i < B.length; i++) { const b = B[i]; let s = ""; for (let j = 0; j < b.length; j++) s += String.fromCharCode(65 + b[j]); a[i] = s; }
+    a.sort(); return a.join(",");
+  }
+  // Budanmış hamleler: tamamlanmış şişe dökülmez; tek renkli yığın boş şişeye taşınmaz; boş şişelerden yalnız ilki hedeflenir.
+  function genMoves(B, cap) {
+    const out = []; let fe = -1;
+    for (let i = 0; i < B.length; i++) if (!B[i].length) { fe = i; break; }
+    for (let a = 0; a < B.length; a++) {
+      const A = B[a]; if (!A.length || isFull1(A, cap)) continue;
+      const r = topRun(A), t = A[A.length - 1];
+      for (let b = 0; b < B.length; b++) {
+        if (b === a) continue; const T = B[b];
+        if (!T.length) { if (b === fe && r !== A.length) out.push([a, b, r]); continue; }
+        if (T.length >= cap || T[T.length - 1] !== t) continue;
+        out.push([a, b, Math.min(r, cap - T.length)]);
+      }
+    }
+    return out;
+  }
+  function applyMv(B, a, b, amt) {
+    const C = B.slice(); const A = B[a].slice(), T = B[b].slice();
+    for (let k = 0; k < amt; k++) T.push(A.pop());
+    C[a] = A; C[b] = T; return C;
+  }
+  // (Ağırlıklı) A*: w=1 → yaklaşık en kısa; w>1 → hızlı. Sonuç: {path} | {unsolvable} | {limit}
+  function solve(B0, cap, w = 1, limit = 100000) {
+    const heap = [];
+    const less = (x, y) => x.f < y.f || (x.f === y.f && x.h < y.h);
+    const push = (nd) => { heap.push(nd); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (!less(heap[i], heap[p])) break; const t = heap[i]; heap[i] = heap[p]; heap[p] = t; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && less(heap[l], heap[m])) m = l; if (r < heap.length && less(heap[r], heap[m])) m = r; if (m === i) break; const t = heap[i]; heap[i] = heap[m]; heap[m] = t; i = m; } } return top; };
+    const best = new Map();
+    const h0 = heur(B0), k0 = canonKey(B0);
+    best.set(k0, 0); push({ B: B0, g: 0, h: h0, f: w * h0, key: k0, par: null, mv: null });
+    let exp = 0;
+    while (heap.length) {
+      const nd = pop();
+      if (nd.g > best.get(nd.key)) continue;
+      if (nd.h === 0) { const path = []; for (let x = nd; x.par; x = x.par) path.push(x.mv); path.reverse(); return { path, nodes: exp }; }
+      if (++exp > limit) return { limit: true, nodes: exp };
+      for (const [a, b, amt] of genMoves(nd.B, cap)) {
+        const B2 = applyMv(nd.B, a, b, amt), key = canonKey(B2), g2 = nd.g + 1, old = best.get(key);
+        if (old !== undefined && old <= g2) continue;
+        best.set(key, g2); const h2 = heur(B2);
+        push({ B: B2, g: g2, h: h2, f: g2 + w * h2, key, par: nd, mv: [a, b] });
+      }
+    }
+    return { unsolvable: true, nodes: exp };
+  }
+  // ===CORE-END===
+
+  // ---------- Bölüm verisi (çevrimdışı üretildi ve çözücüyle doğrulandı: [tohum k, en kısa çözüm]) ----------
+  const LV = [[0,9],[0,10],[0,11],[0,12],[1,15],[1,14],[0,18],[1,17],[0,19],[1,19],[0,23],[0,21],[6,20],[0,20],[2,22],[4,25],[0,25],[4,25],[3,22],[16,10],[3,26],[2,28],[0,26],[3,27],[4,29],[6,29],[20,17],[7,28],[5,27],[3,32],[3,34],[3,32],[2,31],[14,17],[2,28],[3,32],[0,35],[3,36],[5,31],[7,33],[10,16],[3,38],[4,37],[0,34],[7,35],[1,38],[1,41],[9,15],[2,37],[5,38],[2,38],[6,41],[0,36],[4,34],[7,22],[3,40],[1,37],[1,39],[0,37],[2,39],[5,37],[16,17],[0,40],[4,33],[0,36],[4,40],[4,33],[0,37],[26,18],[0,35],[2,38],[5,34],[1,36],[2,37],[4,34],[42,18],[3,37],[4,33],[2,36],[4,38],[4,37],[3,39],[17,21],[1,37],[0,42],[3,33],[5,37],[5,37],[1,32],[95,20],[4,31],[4,39],[3,38],[3,29],[3,38],[4,40],[78,20],[2,39],[4,27],[3,39],[2,41],[0,35],[3,36],[151,26],[3,35],[3,40],[0,32],[2,40],[2,36],[5,35],[30,25],[0,41],[7,35],[0,36],[2,31],[6,41],[2,40],[138,26],[2,37],[1,38],[5,34],[3,44],[0,32],[2,37],[496,28],[5,36],[1,40],[3,37],[5,33],[1,39],[1,30],[482,26],[5,39],[2,31],[2,35],[5,40],[2,34],[0,39],[982,29],[0,38],[0,39],[3,37],[5,35],[1,38],[0,36],[928,25],[1,31],[0,40],[0,35],[3,36]]/*@@LV@@*/;
+  const MAX_LEVEL = LV.length, START_HINTS = 5, MAX_HINTS = 9;
+  const PAL = ["#ef3e4a", "#2f6fe4", "#ffd23f", "#2bbf55", "#9b4dea", "#ff8a1c", "#ff7ac0", "#67d8ff", "#8a5530", "#f1f4f8", "#b8e835", "#0e8f8a"];
+  const PALN = ["kırmızı", "mavi", "sarı", "yeşil", "mor", "turuncu", "pembe", "açık mavi", "kahverengi", "beyaz", "fıstık yeşili", "turkuaz"];
+  const lum = (hex) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const INK = PAL.map((h) => (lum(h) > 0.5 ? "rgba(16,20,44,.72)" : "rgba(255,255,255,.9)"));
+  const LIGHT = PAL.map((h) => { const n = parseInt(h.slice(1), 16); const m = (c) => Math.round(c + (255 - c) * 0.45); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`; });
+  const lcache = new Map();
+  function genLevel(n) {
+    if (lcache.has(n)) return lcache.get(n);
+    const [k, par] = LV[n - 1];
+    const L = makeLevel(n, k);
+    L.par = par; L.target = par + Math.ceil(par * 0.15);
+    L.hid = L.bottles.map((b) => b.map((_, j) => L.mystery && j < b.length - 1));
+    lcache.set(n, L);
+    return L;
+  }
+  function starsFor(moves, L, extra) {
+    let st = moves <= L.target ? 3 : moves <= L.target + Math.max(3, Math.ceil(L.par * 0.3)) ? 2 : 1;
+    if (extra) st = Math.min(st, 2);
+    return st;
+  }
+
+  // ---------- Kayıt ----------
+  let best = Math.max(0, Math.min(MAX_LEVEL, parseInt(load("sise.best"), 10) || 0));
+  let hints = parseInt(load("sise.hints"), 10); if (!(hints >= 0)) hints = START_HINTS; hints = Math.min(hints, MAX_HINTS);
+  let stars = []; try { const a = JSON.parse(load("sise.stars")); if (Array.isArray(a)) stars = a.slice(0, MAX_LEVEL).map((v) => Math.max(0, Math.min(3, v | 0))); } catch { /* yoksay */ }
+  let pattern = load("sise.desen") === "1";
+  function freshState(n) { const L = genLevel(n); return { level: n, bottles: L.bottles.map((b) => b.slice()), hid: L.hid.map((h) => h.slice()), moves: 0, undo: [], extra: false, hintsUsed: false }; }
+  function validState(s) {
+    if (!s || typeof s !== "object" || !(s.level >= 1 && s.level <= MAX_LEVEL) || !Array.isArray(s.bottles) || !Array.isArray(s.hid) || !Array.isArray(s.undo) || !(s.moves >= 0)) return false;
+    const L = genLevel(s.level | 0), nb = L.bottles.length + (s.extra ? 1 : 0);
+    if (s.bottles.length !== nb || s.hid.length !== nb) return false;
+    const cnt = new Map(); for (const b of L.bottles) for (const c of b) cnt.set(c, (cnt.get(c) || 0) + 1);
+    for (let i = 0; i < nb; i++) {
+      const b = s.bottles[i];
+      if (!Array.isArray(b) || b.length > CAP || !Array.isArray(s.hid[i])) return false;
+      for (const c of b) { if (!cnt.has(c)) return false; cnt.set(c, cnt.get(c) - 1); }
+    }
+    for (const v of cnt.values()) if (v !== 0) return false;
+    return s.undo.every((u) => Array.isArray(u) && u.length === 3 && u[0] < nb && u[1] < nb);
+  }
+  let S = null;
+  try { const s = JSON.parse(load("sise.state")); if (validState(s)) { s.level |= 0; S = s; } } catch { /* yoksay */ }
+  if (!S) S = freshState(Math.min(best + 1, MAX_LEVEL));
+  let L = genLevel(S.level);
+  let won = false;
+  const save = () => { if (!won) store("sise.state", JSON.stringify(S)); };
+  const keyOf = (B) => JSON.stringify(B);
+
+  // ---------- Geometri ve çizim (birim: şişe ölçeği) ----------
+  const BW = 24, LH = 34, IH = CAP * LH + 24, RB = 16, WALL = 3, LIP = 3;
+  const LIFT = 26, TOPM = 34, CELL_W = 78, CELL_H = TOPM + IH + 7 + WALL + 20, SMAX = 1.45;
+  const LVOL = 2 * BW * LH, RECT = [[-BW, 0], [BW, 0], [BW, -IH], [-BW, -IH]];
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  let VW = 1, VH = 1, dpr = 1;
+  let lay = { s: 1 }, pos = [];
+  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutBack = (t) => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  function clipH(poly, ux, uy, Lv, below) {
+    const out = [], n = poly.length;
+    for (let i = 0; i < n; i++) {
+      const p = poly[i], q = poly[(i + 1) % n];
+      const hp = p[0] * ux + p[1] * uy - Lv, hq = q[0] * ux + q[1] * uy - Lv;
+      const ip = below ? hp <= 0 : hp >= 0, iq = below ? hq <= 0 : hq >= 0;
+      if (ip) out.push(p);
+      if (ip !== iq) { const t = hp / (hp - hq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    return out;
+  }
+  function polyArea(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; }
+  function centroid(P) {
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], cr = p[0] * q[1] - q[0] * p[1]; a += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr; }
+    if (Math.abs(a) < 1e-6) return null;
+    return [cx / (3 * a), cy / (3 * a), Math.abs(a) / 2];
+  }
+  function hRange(ux, uy) { let lo = 1e9, hi = -1e9; for (const p of RECT) { const h = p[0] * ux + p[1] * uy; if (h < lo) lo = h; if (h > hi) hi = h; } return [lo, hi]; }
+  // sıvı yüzeyi her zaman dünyaya göre yatay: verilen hacim için yüzey yüksekliği (ikiye bölme)
+  function levelFor(ux, uy, v, lo, hi, flat) {
+    if (v <= 0) return lo;
+    if (flat) return Math.min(v / (2 * BW), IH);
+    let a = lo, b = hi;
+    for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (polyArea(clipH(RECT, ux, uy, m, true)) < v) a = m; else b = m; }
+    return (a + b) / 2;
+  }
+  // sıvının ağız kenarına değdiği eğim açısı
+  function spillAngle(v) {
+    let a = 0, b = 1.75;
+    for (let k = 0; k < 22; k++) {
+      const m = (a + b) / 2, ux = -Math.sin(m), uy = -Math.cos(m), hc = BW * ux - IH * uy;
+      if (polyArea(clipH(RECT, ux, uy, hc, true)) > v) a = m; else b = m;
+    }
+    return (a + b) / 2;
+  }
+  function rrect(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function tubePath(g, w, bot, r, top, close) { g.beginPath(); g.moveTo(-w, top); g.lineTo(-w, bot - r); g.arcTo(-w, bot, -w + r, bot, r); g.lineTo(w - r, bot); g.arcTo(w, bot, w, bot - r, r); g.lineTo(w, top); if (close) g.closePath(); }
+  function drawSym(g, k, x, y, r, ink) {
+    g.save(); g.translate(x, y); g.fillStyle = ink; g.strokeStyle = ink; g.lineJoin = "round"; g.lineCap = "round"; g.lineWidth = r * 0.36;
+    g.beginPath();
+    switch (k) {
+      case 0: g.arc(0, 0, r * 0.78, 0, TAU); g.fill(); break;
+      case 1: g.rect(-r * 0.68, -r * 0.68, r * 1.36, r * 1.36); g.fill(); break;
+      case 2: g.moveTo(0, -r * 0.92); g.lineTo(r * 0.9, r * 0.66); g.lineTo(-r * 0.9, r * 0.66); g.closePath(); g.fill(); break;
+      case 3: g.moveTo(0, -r); g.lineTo(r * 0.72, 0); g.lineTo(0, r); g.lineTo(-r * 0.72, 0); g.closePath(); g.fill(); break;
+      case 4: for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); break;
+      case 5: g.lineWidth = r * 0.46; g.moveTo(-r * 0.8, 0); g.lineTo(r * 0.8, 0); g.moveTo(0, -r * 0.8); g.lineTo(0, r * 0.8); g.stroke(); break;
+      case 6: g.lineWidth = r * 0.42; g.moveTo(-r * 0.66, -r * 0.66); g.lineTo(r * 0.66, r * 0.66); g.moveTo(r * 0.66, -r * 0.66); g.lineTo(-r * 0.66, r * 0.66); g.stroke(); break;
+      case 7: g.lineWidth = r * 0.34; g.arc(0, 0, r * 0.66, 0, TAU); g.stroke(); break;
+      case 8: g.lineWidth = r * 0.38; g.moveTo(-r * 0.8, -r * 0.38); g.lineTo(r * 0.8, -r * 0.38); g.moveTo(-r * 0.8, r * 0.38); g.lineTo(r * 0.8, r * 0.38); g.stroke(); break;
+      case 9: for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85); } g.closePath(); g.fill(); break;
+      case 10: g.lineWidth = r * 0.32; g.rect(-r * 0.62, -r * 0.62, r * 1.24, r * 1.24); g.stroke(); break;
+      case 11: for (const [dx, dy] of [[0, -0.5], [-0.55, 0.42], [0.55, 0.42]]) { g.moveTo(dx * r + r * 0.3, dy * r); g.arc(dx * r, dy * r, r * 0.3, 0, TAU); } g.fill(); break;
+    }
+    g.restore();
+  }
+  let glossGrad = null, hiGrad = null, corkGrad = null, gradCtx = null;
+  function grads(g) {
+    if (gradCtx === g) return; gradCtx = g;
+    glossGrad = g.createLinearGradient(-BW, 0, BW, 0);
+    glossGrad.addColorStop(0, "rgba(0,0,0,.28)"); glossGrad.addColorStop(0.16, "rgba(255,255,255,.07)"); glossGrad.addColorStop(0.27, "rgba(255,255,255,.3)");
+    glossGrad.addColorStop(0.42, "rgba(255,255,255,.05)"); glossGrad.addColorStop(0.8, "rgba(0,0,0,.06)"); glossGrad.addColorStop(1, "rgba(0,0,0,.34)");
+    hiGrad = g.createLinearGradient(0, -IH, 0, 0);
+    hiGrad.addColorStop(0, "rgba(255,255,255,.5)"); hiGrad.addColorStop(0.6, "rgba(255,255,255,.16)"); hiGrad.addColorStop(1, "rgba(255,255,255,.04)");
+    corkGrad = g.createLinearGradient(-BW, 0, BW, 0);
+    corkGrad.addColorStop(0, "#8a5a30"); corkGrad.addColorStop(0.35, "#d29a5f"); corkGrad.addColorStop(1, "#7d4f28");
+  }
+  // segs: [{c, v, hid, flash}] alttan üste; o: {cork, glow, glowA, pat}
+  function drawBottle(g, x, y, ang, s, segs, o) {
+    grads(g);
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+    const flat = Math.abs(ang) < 1e-4, ux = -Math.sin(ang), uy = -Math.cos(ang);
+    const [lo, hi] = flat ? [0, IH] : hRange(ux, uy);
+    if (o.glow) {
+      g.save(); g.globalAlpha = o.glowA == null ? 1 : o.glowA; g.shadowColor = o.glow; g.shadowBlur = 16 * dpr; g.strokeStyle = o.glow; g.lineWidth = 4;
+      tubePath(g, BW + WALL + 1, WALL + 1, RB + WALL + 1, -IH - 2, false); g.stroke(); g.restore();
+    }
+    tubePath(g, BW + WALL, WALL, RB + WALL, -IH, true); g.fillStyle = "rgba(170,190,255,.08)"; g.fill();
+    let tot = 0; for (const sg of segs) tot += sg.v;
+    if (tot > 0.001) {
+      g.save(); tubePath(g, BW, 0, RB, -IH, true); g.clip();
+      const band = (l1, l2) => (flat ? [[-BW, -l1], [BW, -l1], [BW, -l2], [-BW, -l2]] : clipH(clipH(RECT, ux, uy, l2, true), ux, uy, l1, false));
+      const fillPoly = (P) => { if (P.length < 3) return; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.closePath(); g.fill(); };
+      const lv = []; let cum = 0;
+      for (const sg of segs) { cum += sg.v * LVOL; lv.push(levelFor(ux, uy, cum, lo, hi, flat)); }
+      // aynı renkli ardışık katmanları tek bantta doldur (ek yeri çizgisi olmasın)
+      let i0 = 0;
+      while (i0 < segs.length) {
+        let i1 = i0; const a = segs[i0];
+        while (i1 + 1 < segs.length && !segs[i1 + 1].hid && !a.hid && segs[i1 + 1].c === a.c) i1++;
+        const l1 = i0 === 0 ? lo - 3 : lv[i0 - 1] - 0.6;
+        g.fillStyle = a.hid ? "#2c3350" : PAL[a.c];
+        fillPoly(band(l1, lv[i1]));
+        i0 = i1 + 1;
+      }
+      const topL = lv[lv.length - 1], ts = segs[segs.length - 1];
+      g.fillStyle = ts.hid ? "rgba(255,255,255,.12)" : LIGHT[ts.c]; g.globalAlpha = 0.65;
+      fillPoly(band(topL - 2.6, topL));
+      g.globalAlpha = 1;
+      g.save(); const lp = band(lo - 3, topL); if (lp.length >= 3) { g.beginPath(); g.moveTo(lp[0][0], lp[0][1]); for (let i = 1; i < lp.length; i++) g.lineTo(lp[i][0], lp[i][1]); g.closePath(); g.clip(); g.fillStyle = glossGrad; g.fillRect(-BW, -IH - 2, 2 * BW, IH + 4); } g.restore();
+      // semboller, gizli katmanlar ve açılma parıltısı
+      let base = 0;
+      for (let i = 0; i < segs.length; i++) {
+        const sg = segs[i], l0 = i === 0 ? lo : lv[i - 1];
+        if (sg.flash > 0) { g.fillStyle = `rgba(255,255,255,${(sg.flash * 0.75).toFixed(3)})`; fillPoly(band(l0, lv[i])); }
+        if (sg.hid || o.pat) {
+          let u = 0;
+          while (u < sg.v - 0.45) {
+            const vv = Math.min(1, sg.v - u);
+            const la = levelFor(ux, uy, (base + u) * LVOL, lo, hi, flat), lb = levelFor(ux, uy, (base + u + vv) * LVOL, lo, hi, flat);
+            const cc = centroid(band(la, lb));
+            if (cc && cc[2] > LVOL * 0.3) {
+              const r = Math.min(10.5, Math.sqrt(cc[2]) * 0.27);
+              if (sg.hid) { g.fillStyle = "rgba(220,228,255,.75)"; g.font = `900 ${Math.round(r * 2.3)}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", cc[0], cc[1] + r * 0.1); }
+              else drawSym(g, sg.c, cc[0], cc[1], r, INK[sg.c]);
+            }
+            u += 1;
+          }
+        }
+        base += sg.v;
+      }
+      g.restore();
+    }
+    // cam ön yüz
+    tubePath(g, BW + WALL, WALL, RB + WALL, -IH, false); g.lineWidth = 2.4; g.strokeStyle = "rgba(215,228,255,.62)"; g.stroke();
+    rrect(g, -BW + 4, -IH + 10, 5, IH - RB - 12, 2.5); g.fillStyle = hiGrad; g.fill();
+    rrect(g, BW - 6.5, -IH + 18, 2.6, IH * 0.42, 1.3); g.fillStyle = "rgba(255,255,255,.17)"; g.fill();
+    rrect(g, -BW - WALL - LIP, -IH - 7, 2 * (BW + WALL + LIP), 9, 4); g.fillStyle = "rgba(215,230,255,.2)"; g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(225,236,255,.7)"; g.stroke();
+    if (o.cork > 0) {
+      const k = Math.min(1, o.cork), dy = -(1 - easeOutBack(k)) * 64;
+      g.save(); g.globalAlpha = Math.min(1, k * 3);
+      const cw = BW - 3, top = -IH - 17 + dy;
+      rrect(g, -cw, top, 2 * cw, 28, 5); g.fillStyle = corkGrad; g.fill();
+      g.strokeStyle = "rgba(70,40,15,.45)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-cw + 3, top + 10); g.lineTo(cw - 3, top + 10); g.moveTo(-cw + 3, top + 18); g.lineTo(cw - 3, top + 18); g.stroke();
+      rrect(g, -cw + 4, top + 2.5, 2 * cw - 8, 4, 2); g.fillStyle = "rgba(255,232,196,.45)"; g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // ---------- Görsel durum ----------
+  const newVis = (cork) => ({ lift: 0, shake: 0, cork, flash: 0, hop: -1e9 });
+  let vis = [], pours = [], sel = -1, hintFrom = -1, hintTo = -1, hintT = 0, hintPath = null, hintKey = "";
+  let cur = 0, kbd = false, winStarted = false, frozen = false, lastHintMs = 0;
+  const pourOf = (i) => pours.find((p) => p.a === i || p.b === i);
+  const pout = (p) => (p.t < p.T1 ? 0 : clamp01((p.t - p.T1) / p.T2 / 0.88));
+  const pin = (p) => (p.t < p.T1 ? 0 : clamp01(((p.t - p.T1) / p.T2 - 0.1) / 0.86));
+  function resetVis() { vis = S.bottles.map((b) => newVis(isFull1(b, CAP) ? 1 : 0)); }
+
+  function layout() {
+    const r = $("boardWrap").getBoundingClientRect(), n = S.bottles.length;
+    const W = Math.max(40, r.width), H = Math.max(40, r.height);
+    let bestL = null;
+    for (let rows = 1; rows <= 4; rows++) {
+      const per = Math.ceil(n / rows);
+      if (rows > 1 && per * (rows - 1) >= n) continue;
+      const s = Math.min(W / (per * CELL_W), H / (rows * CELL_H), SMAX);
+      if (!bestL || s > bestL.s * 1.04) bestL = { rows, per, s };
+    }
+    const { rows, s } = bestL, baseN = Math.floor(n / rows), extra = n % rows;
+    const top = r.top + (H - rows * CELL_H * s) / 2;
+    pos = []; let i = 0;
+    for (let row = 0; row < rows; row++) {
+      const cnt = baseN + (row < extra ? 1 : 0), x0 = r.left + (W - cnt * CELL_W * s) / 2;
+      for (let c = 0; c < cnt; c++, i++) pos.push({ x: x0 + (c + 0.5) * CELL_W * s, y: top + (row * CELL_H + TOPM + IH + 7) * s, row });
+    }
+    lay = { s, rows, left: r.left, top: r.top, W, H };
+  }
+  function pourGeom(p) {
+    const s = lay.s, T = pos[p.b];
+    return { M: [T.x - p.dir * 5 * s, T.y - (IH + 7) * s - 12 * s], cx: p.dir * (BW + WALL + LIP), cy: -IH - 7 };
+  }
+  function originFor(p, th) { const s = lay.s, { M, cx, cy } = pourGeom(p), c = Math.cos(th), sn = Math.sin(th); return [M[0] - (cx * c - cy * sn) * s, M[1] - (cx * sn + cy * c) * s]; }
+  function poseOf(i) {
+    const s = lay.s, P = pos[i], v = vis[i];
+    const p = pours.find((q) => q.a === i);
+    let hop = 0; if (v.hop > 0 && v.hop < 420) hop = Math.sin(Math.PI * v.hop / 420) * 22;
+    const sh = v.shake > 0 ? Math.sin(v.shake / 22) * 5 * (v.shake / 260) * s : 0;
+    if (!p || p.flat) return { x: P.x + sh, y: P.y - (v.lift + hop) * s, ang: 0 };
+    const t = p.t, { T1, T2, T3 } = p;
+    if (t < T1) { const k = ease(t / T1), O = originFor(p, p.thA), sx = P.x, sy = P.y - p.lift0 * s; return { x: sx + (O[0] - sx) * k, y: sy + (O[1] - sy) * k, ang: p.thA * k }; }
+    if (t < T1 + T2) { const th = p.thA + (p.thB - p.thA) * ease((t - T1) / T2), O = originFor(p, th); return { x: O[0], y: O[1], ang: th }; }
+    const k = ease(Math.min(1, (t - T1 - T2) / T3)), O = originFor(p, p.thB);
+    return { x: O[0] + (P.x - O[0]) * k, y: O[1] + (P.y - O[1]) * k, ang: p.thB * (1 - k) };
+  }
+  function segsOf(i) {
+    const b = S.bottles[i], h = S.hid[i] || [], p = pourOf(i), segs = [];
+    let n = b.length; if (p && p.b === i) n -= p.amt;
+    for (let j = 0; j < n; j++) {
+      const hidNow = !!h[j] || (p && p.a === i && p.revealIdx === j && !p.revealed);
+      segs.push({ c: b[j], v: 1, hid: hidNow, flash: j === n - 1 && !hidNow ? vis[i].flash : 0 });
+    }
+    if (p) { const v = p.b === i ? p.amt * pin(p) : p.amt * (1 - pout(p)); if (v > 0.002) segs.push({ c: p.color, v, hid: false, flash: 0 }); }
+    return segs;
+  }
+  function drawStream(g, p) {
+    if (p.flat) return;
+    const t = p.t - p.T1; if (t < 0 || t > p.T2) return;
+    const k = t / p.T2, s = lay.s, { M } = pourGeom(p), T = pos[p.b];
+    const vol = S.bottles[p.b].length - p.amt + p.amt * pin(p);
+    const surf = T.y - Math.min(vol * LH, IH) * s + 2 * s;
+    const head = Math.min(1, k / 0.12), tail = k > 0.86 ? (k - 0.86) / 0.14 : 0;
+    const y0 = M[1] + (surf - M[1]) * tail, y1 = M[1] + (surf - M[1]) * head;
+    if (y1 - y0 < 1) return;
+    const wob = Math.sin(p.t / 40) * 0.8 * s;
+    g.save(); g.lineCap = "round";
+    g.strokeStyle = PAL[p.color]; g.lineWidth = 6.5 * s * (1 - tail * 0.5);
+    g.beginPath(); g.moveTo(M[0], y0); g.quadraticCurveTo(M[0] + wob, (y0 + y1) / 2, M[0], y1); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.8 * s;
+    g.beginPath(); g.moveTo(M[0] - 1.4 * s, y0 + 2 * s); g.lineTo(M[0] - 1.4 * s + wob, y1 - 2 * s); g.stroke();
+    g.restore();
+  }
+  function draw() {
+    const g = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, VW, VH);
+    if (!pos.length) return;
+    const s = lay.s, glowPulse = 0.55 + 0.45 * Math.sin(hintT / 180);
+    for (let i = 0; i < pos.length; i++) {
+      const P = pos[i];
+      g.fillStyle = "rgba(0,0,0,.32)"; g.beginPath(); g.ellipse(P.x, P.y + (WALL + 4) * s, (BW + 7) * s, 5 * s, 0, 0, TAU); g.fill();
+    }
+    if (kbd && cur >= 0 && cur < pos.length) {
+      const P = pos[cur]; g.save(); g.setLineDash([5, 4]); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 2;
+      rrect(g, P.x - CELL_W * s / 2 + 3, P.y - (IH + 7 + LIFT + 12) * s, CELL_W * s - 6, (IH + 7 + LIFT + 24) * s, 10); g.stroke(); g.restore();
+    }
+    const movers = [];
+    const one = (i) => {
+      const q = poseOf(i);
+      let glow = null, glowA = 1;
+      if (i === hintTo || i === hintFrom) { glow = "#facc15"; glowA = glowPulse; }
+      else if (i === sel) glow = "#a5b4fc";
+      drawBottle(g, q.x, q.y, q.ang, s, segsOf(i), { cork: pourOf(i) ? 0 : vis[i].cork, glow, glowA, pat: pattern });
+    };
+    for (let i = 0; i < pos.length; i++) { if (pours.some((p) => p.a === i && !p.flat)) movers.push(i); else one(i); }
+    for (const p of pours) drawStream(g, p);
+    for (const i of movers) one(i);
+  }
+
+  // ---------- Animasyon döngüsü ----------
+  let raf = 0, lastT = 0;
+  function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
+  function frame(ts) {
+    raf = 0;
+    const dt = frozen ? 0 : Math.min(50, Math.max(0, ts - lastT)); lastT = ts;
+    const busy = update(dt);
+    draw();
+    if (busy && !frozen) raf = requestAnimationFrame(frame);
+  }
+  function update(dt) {
+    let active = false;
+    for (const p of pours.slice()) { p.t += dt; stepPour(p); }
+    if (pours.length) active = true;
+    for (let i = 0; i < vis.length; i++) {
+      const v = vis[i], tgt = i === sel && !pourOf(i) ? LIFT : 0;
+      if (!pours.some((p) => p.a === i)) { const d = tgt - v.lift; if (Math.abs(d) > 0.2) { v.lift += d * Math.min(1, dt / 55); active = true; } else v.lift = tgt; }
+      if (v.shake > 0) { v.shake -= dt; active = true; }
+      if (v.cork > 0 && v.cork < 1) { v.cork = Math.min(1, v.cork + dt / 420); active = true; }
+      if (v.flash > 0) { v.flash = Math.max(0, v.flash - dt / 500); active = true; }
+      if (v.hop > -1e8 && v.hop < 420) { v.hop += dt; active = true; }
+    }
+    if (hintTo >= 0) { hintT += dt; active = true; }
+    return active;
+  }
+  function stepPour(p) {
+    if (!p.revealed && p.t >= p.T1 + p.T2) {
+      p.revealed = true;
+      if (p.revealIdx >= 0) { vis[p.a].flash = 1; sfx.reveal(); }
+      if (isFull1(S.bottles[p.b], CAP)) { vis[p.b].cork = 0.001; sfx.done(); sparkle(p.b); }
+    }
+    if (p.t >= p.T1 + p.T2 + p.T3) {
+      pours.splice(pours.indexOf(p), 1);
+      vis[p.a].lift = 0;
+      if (!pours.length) afterPours();
+    }
+  }
+  function finishPour(p) { p.t = p.T1 + p.T2 + p.T3; stepPour(p); }
+  function finishPoursOf(i) { for (const p of pours.slice()) if (p.a === i || p.b === i) finishPour(p); }
+  function finishAll() { for (const p of pours.slice()) finishPour(p); draw(); }
+  function afterPours() {
+    if (won) { startWin(); return; }
+    if (!genMoves(S.bottles, CAP).length) toast("Hamle kalmadı! Geri al" + (S.extra ? "" : ", + Şişe ekle") + " ya da baştan başla.", 3000);
+  }
+
+  // ---------- Parçacıklar ----------
+  const fx = $("fx"), fctx = fx.getContext("2d");
+  let parts = [], fxRun = false;
+  function addParts(list) { if (reducedMotion) return; parts.push(...list); if (!fxRun) { fxRun = true; requestAnimationFrame(fxTick); } }
+  function sparkle(i) {
+    const P = pos[i]; if (!P) return; const s = lay.s, c = PAL[S.bottles[i][0]], L2 = [];
+    for (let k = 0; k < 16; k++) { const a = Math.random() * TAU, v = 1 + Math.random() * 3; L2.push({ x: P.x + (Math.random() - 0.5) * 30 * s, y: P.y - (IH + 10) * s, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.5, life: 1, decay: 0.018 + Math.random() * 0.016, r: 2.5 + Math.random() * 3.5, c: k % 3 ? "#fff7c2" : c, star: true, g: 0.1 }); }
+    addParts(L2);
+  }
+  function confetti() {
+    const cols = [...new Set(L.bottles.flat())].map((c) => PAL[c]), L2 = [];
+    for (let k = 0; k < 140; k++) L2.push({ x: Math.random() * VW, y: -20 - Math.random() * VH * 0.5, vx: (Math.random() - 0.5) * 3, vy: 1.5 + Math.random() * 3, life: 1, decay: 0.0035 + Math.random() * 0.003, w: 6 + Math.random() * 6, h: 4 + Math.random() * 4, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 0.3, c: cols[k % cols.length], conf: true, g: 0.04 });
+    addParts(L2);
+  }
+  function fxTick() {
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0); fctx.clearRect(0, 0, VW, VH);
+    parts = parts.filter((p) => p.life > 0 && p.y < VH + 40);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.99; p.life -= p.decay;
+      fctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)); fctx.fillStyle = p.c;
+      if (p.conf) { p.rot += p.vr; fctx.save(); fctx.translate(p.x + Math.sin(p.rot * 2) * 3, p.y); fctx.rotate(p.rot); fctx.scale(Math.cos(p.rot * 1.7), 1); fctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); fctx.restore(); }
+      else if (p.star) { fctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? p.r * 0.35 : p.r; fctx.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); } fctx.closePath(); fctx.fill(); }
+      else { fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, TAU); fctx.fill(); }
+    }
+    fctx.globalAlpha = 1;
+    if (parts.length) requestAnimationFrame(fxTick); else { fxRun = false; fctx.clearRect(0, 0, VW, VH); }
+  }
+
+  // ---------- Oyun mantığı ----------
+  function toast(msg, ms = 1700) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), ms); }
+  function clearHint() { hintFrom = hintTo = -1; }
+  function deny(i, msg) { vis[i].shake = 260; sfx.deny(); if (msg) toast(msg, 1300); kick(); }
+  function renderHud() {
+    $("hudLevel").textContent = L.n;
+    $("tagMys").classList.toggle("hidden", !L.mystery);
+    $("tagOne").classList.toggle("hidden", !L.oneEmpty);
+    $("lvlBox").classList.toggle("tagged", L.mystery || L.oneEmpty);
+    $("hudMoves").textContent = S.moves;
+    $("hudTarget").textContent = L.target;
+    const st = starsFor(S.moves, L, S.extra);
+    $("hudStars").innerHTML = [0, 1, 2].map((k) => `<span class="${k < st ? "on" : "off"}">★</span>`).join("");
+    $("hudStars").setAttribute("aria-label", `${st} yıldız`);
+    $("hintCnt").textContent = hints;
+    $("btnHint").disabled = hints <= 0 || won;
+    $("btnUndo").disabled = !S.undo.length || won;
+    $("btnExtra").disabled = S.extra || won;
+    $("extraCnt").textContent = S.extra ? "0" : "1";
+  }
+  function tap(i) {
+    if (won || shown) return;
+    if (!(i >= 0 && i < S.bottles.length)) { if (sel >= 0) { sel = -1; clearHint(); sfx.desel(); kick(); } return; }
+    if (pourOf(i)) finishPoursOf(i);
+    const B = S.bottles;
+    if (sel < 0) {
+      if (!B[i].length) { deny(i, "Bu şişe boş"); return; }
+      if (isFull1(B[i], CAP)) { deny(i, "Bu şişe tamam 🍾"); return; }
+      sel = i; if (hintFrom !== i) clearHint(); sfx.select(); kick(); return;
+    }
+    if (i === sel) { sel = -1; clearHint(); sfx.desel(); kick(); return; }
+    const amt = pourAmt(B, sel, i, CAP);
+    if (!amt) { sel = -1; clearHint(); deny(i, B[i].length >= CAP ? "Bu şişe dolu" : "Üstteki renkler aynı değil"); return; }
+    const a = sel; sel = -1; doPour(a, i, amt);
+  }
+  function doPour(a, b, amt) {
+    finishPoursOf(a); finishPoursOf(b);
+    const B = S.bottles, beforeKey = hintPath ? keyOf(B) : null, color = B[a][B[a].length - 1];
+    for (let k = 0; k < amt; k++) B[b].push(B[a].pop());
+    let revealIdx = -1; const j = B[a].length - 1;
+    if (j >= 0 && S.hid[a] && S.hid[a][j]) { S.hid[a][j] = false; revealIdx = j; }
+    S.moves++; S.undo.push([a, b, amt]); if (S.undo.length > 600) S.undo.shift();
+    if (hintPath && beforeKey === hintKey && hintPath.length && hintPath[0][0] === a && hintPath[0][1] === b) { hintPath.shift(); hintKey = keyOf(B); } else hintPath = null;
+    clearHint();
+    const flat = reducedMotion;
+    let dir = pos[a].x < pos[b].x - 1 ? 1 : pos[a].x > pos[b].x + 1 ? -1 : (pos[b].x < VW / 2 ? -1 : 1);
+    const reach = (IH + 12) * lay.s;
+    if (dir === 1 && pos[b].x - reach < 0) dir = -1; else if (dir === -1 && pos[b].x + reach > VW) dir = 1;
+    const vb = (B[a].length + amt) * LVOL, va = B[a].length * LVOL;
+    const thA = Math.min(1.45, Math.max(0.75, spillAngle(vb))), thB = Math.min(1.68, Math.max(thA + 0.15, spillAngle(va) + 0.1));
+    const p = { a, b, amt, color, t: 0, dir, flat, thA: thA * dir, thB: thB * dir, lift0: vis[a].lift, revealIdx, revealed: false,
+      T1: flat ? 0 : 260, T2: flat ? 220 : 230 + amt * 125, T3: flat ? 0 : 250 };
+    pours.push(p);
+    // rAF duraklasa da (arka plan sekmesi vb.) döküş mutlaka tamamlansın
+    setTimeout(() => { if (!frozen && pours.includes(p)) { finishPour(p); draw(); } }, p.T1 + p.T2 + p.T3 + 300);
+    sfx.pour(amt, p.T1 / 1000);
+    if (isSolved(B, CAP)) winLogic();
+    renderHud(); save(); kick();
+  }
+  function undo() {
+    if (won || shown || !S.undo.length) return;
+    finishAll();
+    const [a, b, amt] = S.undo.pop(), B = S.bottles;
+    for (let k = 0; k < amt; k++) B[a].push(B[b].pop());
+    S.moves = Math.max(0, S.moves - 1);
+    for (const i of [a, b]) vis[i].cork = isFull1(B[i], CAP) ? 1 : 0;
+    sel = -1; clearHint(); hintPath = null;
+    sfx.undo(); renderHud(); save(); kick();
+  }
+  function hint() {
+    if (won || shown) return;
+    finishAll();
+    if (hints <= 0) { sfx.deny(); toast("İpucu kalmadı. Bölümleri ipucusuz 3 yıldızla geçerek kazan!", 2400); return; }
+    let mv = null;
+    if (hintPath && hintPath.length && hintKey === keyOf(S.bottles)) mv = hintPath[0];
+    else {
+      const t0 = performance.now();
+      let r = solve(S.bottles, CAP, 1.5, 30000);
+      if (!r.path && !r.unsolvable) r = solve(S.bottles, CAP, 4, 150000);
+      lastHintMs = performance.now() - t0;
+      if (r.unsolvable) { sfx.deny(); toast("Bu durumdan çıkış yok. Geri al" + (S.extra ? "" : ", + Şişe ekle") + " ya da baştan başla.", 3000); return; }
+      if (!r.path || !r.path.length) { sfx.deny(); toast("Şu an ipucu bulunamadı. Birkaç hamle geri almayı dene.", 2600); return; }
+      hintPath = r.path; hintKey = keyOf(S.bottles); mv = hintPath[0];
+    }
+    hints--; store("sise.hints", hints); S.hintsUsed = true;
+    sel = mv[0]; hintFrom = mv[0]; hintTo = mv[1]; hintT = 0;
+    if (kbd) cur = mv[1];
+    sfx.hint(); renderHud(); save(); kick();
+  }
+  let restartArm = 0, extraArm = 0;
+  function resetView() { pours = []; sel = -1; clearHint(); hintPath = null; won = false; winStarted = false; resetVis(); layout(); kick(); }
+  function restart(force = false) {
+    if (!force && (won || shown)) return;
+    if (!force && S.moves > 0 && Date.now() - restartArm > 2500) { restartArm = Date.now(); toast("Baştan başlamak için bir daha dokun"); return; }
+    restartArm = 0;
+    const hu = S.hintsUsed; S = freshState(L.n); S.hintsUsed = hu;
+    resetView(); renderHud(); save();
+  }
+  function addBottle(force = false) {
+    if (won || shown) return;
+    if (S.extra) { sfx.deny(); toast("Bu bölümde ek şişe zaten kullanıldı"); return; }
+    if (!force && Date.now() - extraArm > 2500) { extraArm = Date.now(); toast("Ek boş şişe: bu bölümden en fazla 2★. Eklemek için bir daha dokun", 2600); return; }
+    extraArm = 0; finishAll();
+    S.bottles.push([]); S.hid.push([]); S.extra = true; vis.push(newVis(0));
+    sel = -1; clearHint(); hintPath = null;
+    layout(); sfx.add(); renderHud(); save(); kick();
+  }
+  function loadLevel(n) {
+    n = Math.max(1, Math.min(MAX_LEVEL, n | 0));
+    L = genLevel(n); S = freshState(n); cur = 0;
+    resetView(); renderHud(); save(); show(null);
+    if (L.mystery && L.oneEmpty) setTimeout(() => toast("❓ Gizemli ve tek boş şişe: uzman bölümü!", 2800), 300);
+    else if (L.mystery) setTimeout(() => toast("❓ Gizemli bölüm: alttaki renkler, üstleri boşalınca görünür", 3000), 300);
+    else if (L.oneEmpty) setTimeout(() => toast("⚠ Yalnızca bir boş şişe var. Dikkatli dök!", 2800), 300);
+  }
+  let winInfo = null, winTimer = 0;
+  function winLogic() {
+    won = true; sel = -1; clearHint();
+    const n = L.n, st = starsFor(S.moves, L, S.extra);
+    while (stars.length < n) stars.push(0);
+    if (st > (stars[n - 1] || 0)) { stars[n - 1] = st; store("sise.stars", JSON.stringify(stars)); }
+    const firstTime = n > best; if (firstTime) { best = n; store("sise.best", best); }
+    let gotHint = false;
+    if (firstTime && st === 3 && !S.hintsUsed && hints < MAX_HINTS) { hints++; store("sise.hints", hints); gotHint = true; }
+    winInfo = { n, st, moves: S.moves, gotHint, extra: S.extra };
+    store("sise.state", JSON.stringify(freshState(Math.min(n + 1, MAX_LEVEL))));
+  }
+  function startWin() {
+    if (winStarted || !winInfo) return; winStarted = true;
+    const { n, st, moves, gotHint, extra } = winInfo;
+    sfx.win(); confetti();
+    if (!reducedMotion) vis.forEach((v, i) => { v.hop = -i * 55; });
+    kick();
+    $("winTitle").textContent = n >= MAX_LEVEL ? "Hepsi bitti! 🏆" : ["Harika!", "Renkler yerli yerinde!", "Tıkır tıkır!", "Şişeler hazır!"][n % 4];
+    $("winText").innerHTML = `Bölüm <b>${n}</b> · <b>${moves}</b> hamle (hedef ${L.target})<br>En kısa çözüm: <b>${L.par}</b> hamle` +
+      (st < 3 && !extra ? `<br>3 yıldız için en fazla <b>${L.target}</b> hamle.` : "") +
+      (extra ? "<br>Ek şişe kullanıldı: en fazla 2★." : "") +
+      (gotHint ? "<br>💡 <b>+1 ipucu</b> kazandın!" : "") +
+      (n >= MAX_LEVEL ? "<br>Bütün bölümleri tamamladın. Yıldızları toplamaya devam!" : "");
+    $("btnNext").classList.toggle("hidden", n >= MAX_LEVEL);
+    clearTimeout(winTimer);
+    winTimer = setTimeout(() => {
+      if (!won || L.n !== n) return;
+      const ws = $("winStars").children;
+      for (let k = 0; k < 3; k++) ws[k].classList.toggle("on", k < st);
+      show("win");
+      for (let k = 0; k < st; k++) setTimeout(() => sfx.star(k), 150 + k * 150);
+    }, reducedMotion ? 400 : 1300 + vis.length * 40);
+  }
+
+  // ---------- Girdi ----------
+  function hitTest(x, y) {
+    const s = lay.s;
+    for (let i = 0; i < pos.length; i++) {
+      const P = pos[i];
+      if (Math.abs(x - P.x) <= CELL_W * s / 2 && y >= P.y - (IH + 7 + LIFT + 14) * s && y <= P.y + 18 * s) return i;
+    }
+    return -1;
+  }
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
+  cv.addEventListener("pointerdown", (e) => {
+    if (shown) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault(); ac();
+    if (kbd) { kbd = false; }
+    tap(hitTest(e.clientX, e.clientY));
+  });
+  $("btnUndo").addEventListener("click", () => { ac(); undo(); });
+  $("btnHint").addEventListener("click", () => { ac(); hint(); });
+  $("btnExtra").addEventListener("click", () => { ac(); addBottle(); });
+  $("btnRestart").addEventListener("click", () => { ac(); restart(); });
+  $("btnMute").addEventListener("click", () => setMute(!muted));
+  function setPattern(v) {
+    pattern = !!v; store("sise.desen", pattern ? "1" : "0");
+    $("btnPat").classList.toggle("on", pattern); $("btnPat").setAttribute("aria-pressed", String(pattern));
+    $("btnMenuPat").textContent = "◆ Desen: " + (pattern ? "Açık" : "Kapalı"); $("btnMenuPat").setAttribute("aria-pressed", String(pattern));
+    drawDemo(); kick();
+  }
+  $("btnPat").addEventListener("click", () => { setPattern(!pattern); toast(pattern ? "◆ Desen açık: her renkte bir sembol var" : "Desen kapalı", 1500); });
+  $("btnMenuPat").addEventListener("click", () => setPattern(!pattern));
+
+  // ---------- Ekranlar ----------
+  const screens = { menu: $("menuScreen"), levels: $("levelsScreen"), win: $("winScreen") };
+  let shown = "menu", levelsBack = null;
+  function show(name) { shown = name; for (const k in screens) screens[k].classList.toggle("hidden", k !== name); }
+  function openLevels(back) {
+    levelsBack = back;
+    const g = $("lvGrid"); g.innerHTML = "";
+    const total = stars.reduce((a, b) => a + (b || 0), 0);
+    $("lvSummary").innerHTML = `Tamamlanan: <b>${best}</b> / ${MAX_LEVEL} · Yıldız: <b>${total}</b> ★ · <b style="color:var(--accent)">?</b> gizemli · <b style="color:#fb7185">1</b> tek boş şişe`;
+    for (let n = 1; n <= MAX_LEVEL; n++) {
+      const b = document.createElement("button"), s = stars[n - 1] || 0, open = n <= best + 1, cfg = levelCfg(n);
+      b.className = "lv" + (n === L.n ? " cur" : "") + (s ? " done" : "");
+      b.disabled = !open;
+      b.innerHTML = `<span class="num">${open ? n : "🔒"}</span><span class="st">${open ? "<i>" + "★".repeat(s) + "</i>" + "★".repeat(3 - s) : ""}</span>` +
+        (cfg.mystery ? '<span class="wr" title="Gizemli">?</span>' : cfg.oneEmpty ? '<span class="wr warn" title="Tek boş şişe">1</span>' : "");
+      b.setAttribute("aria-label", open ? `Bölüm ${n}, ${s} yıldız` : `Bölüm ${n}, kilitli`);
+      if (open) b.addEventListener("click", () => { ac(); loadLevel(n); });
+      g.appendChild(b);
+    }
+    show("levels");
+    const c = g.children[L.n - 1]; if (c && c.scrollIntoView) c.scrollIntoView({ block: "center" });
+  }
+  $("btnPlay").addEventListener("click", () => { ac(); show(won ? "win" : null); kick(); });
+  $("btnMenuLevels").addEventListener("click", () => openLevels("menu"));
+  $("btnLevels").addEventListener("click", () => openLevels(won ? "win" : null));
+  $("btnWinLevels").addEventListener("click", () => openLevels("win"));
+  $("btnLevelsClose").addEventListener("click", () => show(levelsBack));
+  $("btnHelp").addEventListener("click", () => { $("btnPlay").textContent = "Devam Et"; show("menu"); });
+  $("btnNext").addEventListener("click", () => { ac(); loadLevel(L.n + 1); });
+  $("btnReplay").addEventListener("click", () => { ac(); loadLevel(L.n); });
+  if (S.moves > 0 || S.level > 1) $("btnPlay").textContent = `Devam Et (Bölüm ${S.level})`;
+
+  // menü önizlemesi
+  const demo = $("demo"), dctx = demo.getContext("2d");
+  function drawDemo() {
+    const w = demo.clientWidth || 220, h = demo.clientHeight || 112, d = Math.min(2, window.devicePixelRatio || 1);
+    demo.width = Math.round(w * d); demo.height = Math.round(h * d);
+    dctx.setTransform(d, 0, 0, d, 0, 0); dctx.clearRect(0, 0, w, h);
+    const s = (h - 8) / (IH + 7 + WALL + 6), bs = [[1, 2, 0, 0], [2, 1, 0], [], [3, 3, 3, 3]];
+    bs.forEach((b, i) => {
+      const x = w / 2 + (i - 1.5) * 52 * s * 1.05, y = h - (WALL + 4) * s;
+      drawBottle(dctx, x, y - (i === 0 ? 12 * s : 0), 0, s, b.map((c) => ({ c, v: 1 })), { cork: i === 3 ? 1 : 0, glow: i === 0 ? "#a5b4fc" : null, pat: pattern });
+    });
+  }
+
+  // klavye
+  function moveCur(dx, dy) {
+    if (!kbd) { kbd = true; kick(); return; }
+    if (dx) cur = (cur + dx + pos.length) % pos.length;
+    else if (dy) {
+      const P = pos[cur], row = P.row + dy, cand = pos.map((q, i) => [q, i]).filter(([q]) => q.row === row);
+      if (cand.length) cur = cand.reduce((a, b) => (Math.abs(b[0].x - P.x) < Math.abs(a[0].x - P.x) ? b : a))[1];
+    }
+    kick();
+  }
+  document.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey || e.altKey) { if (k === "z" && shown === null) { undo(); e.preventDefault(); } return; }
+    if (k === "m") { setMute(!muted); return; }
+    if (k === "d") { setPattern(!pattern); return; }
+    if (shown) {
+      if (k === "enter") {
+        const btn = shown === "menu" ? $("btnPlay") : shown === "win" ? ($("btnNext").classList.contains("hidden") ? $("btnReplay") : $("btnNext")) : null;
+        if (btn && document.activeElement && document.activeElement.tagName === "BUTTON" && screens[shown].contains(document.activeElement)) return;
+        if (btn) { btn.click(); e.preventDefault(); }
+      } else if (k === "escape") { if (shown === "levels") show(levelsBack); else if (shown === "menu") show(won ? "win" : null); }
+      return;
+    }
+    const mv = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+    if (mv) { e.preventDefault(); ac(); moveCur(mv[0], mv[1]); return; }
+    if (k === " " || k === "enter") { e.preventDefault(); ac(); if (!kbd) { kbd = true; kick(); return; } tap(cur); return; }
+    if (/^[0-9]$/.test(k)) { const i = k === "0" ? 9 : +k - 1; if (i < pos.length) { ac(); kbd = true; cur = i; tap(i); } return; }
+    if (k === "z" || k === "u") { undo(); return; }
+    if (k === "h") { ac(); hint(); return; }
+    if (k === "b") { ac(); addBottle(); return; }
+    if (k === "r") { restart(); return; }
+    if (k === "l") { openLevels(null); return; }
+    if (k === "escape") { if (sel >= 0) tap(-1); else $("btnHelp").click(); }
+  });
+
+  // ---------- Boyut ----------
+  function resize() {
+    VW = window.innerWidth; VH = window.innerHeight; dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (const c of [cv, fx]) { c.width = Math.round(VW * dpr); c.height = Math.round(VH * dpr); }
+    gradCtx = null; layout(); draw(); drawDemo();
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => resize()).observe($("boardWrap"));
+  window.addEventListener("resize", resize);
+  setMute(muted);
+  resetVis(); setPattern(pattern); resize(); renderHud();
+
+  if (location.hash === "#dbg") window.__dbg = {
+    get S() { return S; }, get L() { return L; }, get won() { return won; }, get sel() { return sel; }, get hints() { return hints; }, set hints(v) { hints = v; renderHud(); },
+    get best() { return best; }, get stars() { return stars; }, get shown() { return shown; }, get pours() { return pours; }, get pos() { return pos; }, get lay() { return lay; },
+    get hintFrom() { return hintFrom; }, get hintTo() { return hintTo; }, get pattern() { return pattern; }, get lastHintMs() { return lastHintMs; }, get vis() { return vis; },
+    set frozen(v) { frozen = v; if (!v) kick(); },
+    genLevel, levelCfg, makeLevel, solve, pourAmt, isSolved, isFull1, genMoves, starsFor, CAP, MAX_LEVEL, LV,
+    tap, undo, hint, restart, addBottle, loadLevel, show, openLevels, finishAll, setPattern, draw,
+    setBottles(arr) { S.bottles = arr.map((b) => b.slice()); S.hid = arr.map((b) => b.map(() => false)); S.undo = []; S.moves = 0; S.extra = false; resetView(); renderHud(); },
+    pourFreeze(a, b, ms) { tap(a); tap(b); const p = pours[pours.length - 1]; if (p) { frozen = true; p.t = ms; stepPour(p); draw(); } return !!p; },
+  };
+})();
+</script>
+</body>
+</html>

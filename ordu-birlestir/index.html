@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14201a">
+  <title>Ordu Birleştir</title>
+  <meta name="description" content="Kılıççı, okçu, atlı, mızrakçı, kalkanlı. Aynı askerleri birleştir, seviye atlat; verdiğin hasarla altın kazan, rakip orduyu yen.">
+  <link rel="canonical" href="https://abarow.com/noadgames/ordu-birlestir/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Ordu Birleştir · Mini Oyunlar">
+  <meta property="og:description" content="Kılıççı, okçu, atlı, mızrakçı, kalkanlı. Aynı askerleri birleştir, seviye atlat; verdiğin hasarla altın kazan, rakip orduyu yen.">
+  <meta property="og:url" content="https://abarow.com/noadgames/ordu-birlestir/">
+  <style>
+    :root { --bg:#14201a; --panel:rgba(255,255,255,.08); --panel-hover:rgba(255,255,255,.15); --text:#f3f6ef; --muted:#a9b8a6; --accent:#facc15; --danger:#ef4444; --ok:#4ade80; --blue:#60a5fa; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; touch-action:none; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#26402f 0%,var(--bg) 65%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+    #app { position:fixed; inset:0; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
+    .hud { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; height:42px; }
+    .stats { display:flex; gap:14px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .stats .coin b { color:var(--accent); }
+    .hidden { display:none !important; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; font-weight:800; font-size:14px; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #main { flex:1; min-height:0; width:100%; max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+    #stageWrap { flex:1 1 0; min-height:140px; min-width:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    #stage { border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+    canvas#cv { display:block; touch-action:none; }
+    #panel { flex:none; width:100%; max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:7px; }
+    @media (min-aspect-ratio: 4/3) {
+      #main { flex-direction:row; }
+      #panel { width:330px; max-width:none; margin:0; overflow-y:auto; touch-action:pan-y; }
+      #panel > :first-child { margin-top:auto; } #panel > :last-child { margin-bottom:auto; }
+    }
+    body.battle #panel .shop, body.battle #panel .srow, body.battle #btnFight { opacity:.35; pointer-events:none; }
+    .info { margin:0; min-height:2.7em; font-size:13px; color:var(--muted); line-height:1.35; }
+    .info b { color:var(--text); }
+    .info .good { color:#86efac; } .info .bad { color:#fca5a5; }
+    .shop { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+    .unit-btn { position:relative; border:0; border-radius:12px; background:var(--panel); color:var(--text); padding:4px 2px 5px; cursor:pointer; font:inherit; display:flex; flex-direction:column; align-items:center; gap:1px; }
+    .unit-btn:hover { background:var(--panel-hover); }
+    .unit-btn:disabled { opacity:.45; cursor:default; }
+    .unit-btn canvas { width:38px; height:38px; pointer-events:none; }
+    .unit-btn .nm { font-size:11px; font-weight:700; line-height:1.1; }
+    .unit-btn .pr { font-size:11px; font-weight:800; color:var(--accent); }
+    .srow { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .sbtn { border:0; border-radius:10px; padding:8px 4px; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.2; }
+    .sbtn:hover { background:var(--panel-hover); }
+    .sbtn:disabled { opacity:.38; cursor:default; }
+    .sbtn small { display:block; color:var(--accent); font-size:11px; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#2a1d00; background:var(--accent); cursor:pointer; }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; }
+    #btnFight { width:100%; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(8,14,10,.8); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; touch-action:pan-y; overflow-y:auto; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:470px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:36px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .title.bad { color:var(--danger); } .title.good { color:var(--ok); }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14.5px; text-align:left; }
+    .help b { color:var(--text); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.45; }
+    .hint b { color:var(--text); }
+    .big { font-size:44px; font-weight:800; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums; }
+    #chartCanvas { width:300px; height:300px; max-width:80vw; max-height:80vw; }
+    @media (max-height:640px) and (max-aspect-ratio: 4/3) {
+      .info { min-height:0; font-size:12px; }
+      .unit-btn canvas { width:30px; height:30px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Seviye <b id="hudLevel">1</b></span>
+      <span class="coin">🪙 <b id="hudCoins">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn hidden" id="btnSpeed" title="Hız" aria-label="Savaş hızı">1×</button>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="stageWrap"><div id="stage"><canvas id="cv" aria-label="Savaş alanı ve ordu slotları"></canvas></div></div>
+    <aside id="panel">
+      <p class="info" id="info"></p>
+      <div class="shop" id="shop"></div>
+      <div class="srow">
+        <button class="sbtn" id="btnSlot"></button>
+        <button class="sbtn" id="btnMerge">Birleştir<small>hepsini</small></button>
+        <button class="sbtn" id="btnSell" disabled>Sat<small>&nbsp;</small></button>
+        <button class="sbtn" id="btnChart">Kim kimi<small>yener?</small></button>
+      </div>
+      <button class="btn" id="btnFight">Savaş! ⚔</button>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <h1 class="title">Ordu <span class="accent">Birleştir</span></h1>
+    <ul class="help">
+      <li>🛒 Alttan <b>asker satın al</b>. Asker boş bir slota yerleşir.</li>
+      <li>✨ <b>Aynı tür ve aynı seviyedeki</b> iki askeri birbirinin üstüne sürükle: birleşip <b>bir üst seviyeye</b> çıkarlar.</li>
+      <li>⚔ Savaşta askerlerin kendiliğinden çarpışır. <b>Düşmana verdiğin her hasar altın</b> kazandırır, kaybetsen bile.</li>
+      <li>🔁 Her türün yendiği bir tür var. Sağdaki rakip orduya bak, ona göre asker seç!</li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="btnPlay">Başla</button>
+      <button class="btn secondary hidden" id="btnNew">Yeni Oyun</button>
+    </div>
+    <p class="hint">Askerleri sürükleyerek yerlerini de değiştirebilirsin. Ön sıra rakibe en yakın olandır.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="card">
+    <h2 class="title">Duraklatıldı</h2>
+    <div class="row"><button class="btn" id="btnResume">Devam Et</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultScreen">
+  <div class="card">
+    <h2 class="title" id="resTitle"></h2>
+    <div class="big" id="resCoins"></div>
+    <p class="hint" id="resText"></p>
+    <button class="btn" id="btnBack">Devam</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="chartScreen">
+  <div class="card">
+    <h2 class="title">Kim kimi <span class="accent">yener?</span></h2>
+    <canvas id="chartCanvas" width="600" height="600"></canvas>
+    <p class="hint">Ok, güçlü olandan zayıf olana doğru gider. Güçlü olan <b>%60 fazla</b> vurur, zayıf olan daha az vurur.</p>
+    <button class="btn" id="btnChartClose">Tamam</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  let W = 480, H = 250, CELL = 44, V = false;
+  const GY = 92, STEP = 1 / 60, MAX_LV = 9, COIN = 0.12, LVK = 1.8, TIME_LIMIT = 90;
+  const canvas = $("cv"), ctx = canvas.getContext("2d"), wrap = $("stageWrap");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
+  function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  const TYPES = {
+    kilic:  { name: "Kılıççı", hp: 60, dmg: 10, rate: 1.0, range: 16, sp: 42, desc: "Dengeli piyade." },
+    okcu:   { name: "Okçu", hp: 40, dmg: 9, rate: 0.8, range: 150, sp: 34, ranged: true, desc: "Uzaktan ok atar; arka sıraya koy." },
+    atli:   { name: "Atlı", hp: 75, dmg: 11, rate: 0.9, range: 18, sp: 80, desc: "Çok hızlı; ilk vuruşu iki kat (hücum)." },
+    mizrak: { name: "Mızrakçı", hp: 55, dmg: 9, rate: 1.0, range: 28, sp: 38, desc: "Uzun mızrakla biraz uzaktan vurur." },
+    kalkan: { name: "Kalkanlı", hp: 125, dmg: 6, rate: 0.8, range: 16, sp: 30, desc: "Çok dayanıklı; okları kalkanla durdurur." },
+    dev:    { name: "Dev Muhafız", hp: 520, dmg: 22, rate: 0.7, range: 22, sp: 26, desc: "Patron! Çok dayanıklı ve güçlü." },
+  };
+  const BUY = ["kilic", "okcu", "atli", "mizrak", "kalkan"];
+  const BEATS = { kilic: "kalkan", kalkan: "okcu", okcu: "mizrak", mizrak: "atli", atli: "kilic" };
+  const BEATEN_BY = Object.fromEntries(Object.entries(BEATS).map(([a, b]) => [b, a]));
+  const mult = (a, b) => (BEATS[a] === b ? 1.6 : BEATS[b] === a ? 0.7 : 1);
+  const LV_COL = ["#9ca3af", "#22c55e", "#3b82f6", "#a855f7", "#f97316", "#eab308", "#ec4899", "#14b8a6", "#e11d48"];
+  const TEAM = [
+    { body: "#3b82f6", dark: "#1e3a8a", light: "#bfdbfe" },
+    { body: "#ef4444", dark: "#7f1d1d", light: "#fecaca" },
+  ];
+  // Slot sırası: önden arkaya (sütun 4 rakibe en yakın), ortadan kenara
+  const SLOT_ORDER = [];
+  for (let c = 4; c >= 0; c--) for (const r of [1, 0, 2]) SLOT_ORDER.push([c, r]);
+  // Dikey ekran: 5 yan yana × 3 derinlik; rakip üstte
+  const SLOT_V = [];
+  for (let d = 0; d < 3; d++) for (const l of [2, 1, 3, 0, 4]) SLOT_V.push([l, d]);
+  const slotPos = (i, team) => {
+    if (V) { const [l, d] = SLOT_V[i]; return [10 + l * CELL + CELL / 2, team === 0 ? 234 + d * CELL + CELL / 2 : 214 - d * CELL - CELL / 2]; }
+    const [c, r] = SLOT_ORDER[i];
+    const x = team === 0 ? 10 + c * CELL + CELL / 2 : W - 10 - c * CELL - CELL / 2;
+    return [x, GY + r * CELL + CELL / 2];
+  };
+  const stat = (t, lv) => { const T = TYPES[t], k = Math.pow(LVK, lv - 1); return { hp: T.hp * k, dmg: T.dmg * k }; };
+  const unitPower = (t, lv) => { const s = stat(t, lv); return s.hp * s.dmg * TYPES[t].rate / 60; };
+  const armyPower = (list) => Math.round(list.reduce((a, u) => a + (u ? unitPower(u.t, u.lv) : 0), 0));
+
+  // ---------- Kalıcı durum ----------
+  function fresh() {
+    const slots = Array(15).fill(null);
+    slots[0] = { t: "kilic", lv: 1 }; slots[1] = { t: "kilic", lv: 1 };
+    return { v: 1, slots, open: 6, coins: 20, level: 1, buys: 0, best: 0 };
+  }
+  function loadState() {
+    try {
+      const o = JSON.parse(load("ordu.state"));
+      if (!o || o.v !== 1 || !Array.isArray(o.slots)) return null;
+      const slots = Array(15).fill(null);
+      o.slots.slice(0, 15).forEach((u, i) => { if (u && BUY.includes(u.t)) slots[i] = { t: u.t, lv: clamp(u.lv | 0, 1, MAX_LV) }; });
+      const open = clamp(o.open | 0, 6, 15);
+      for (let i = open; i < 15; i++) slots[i] = null;
+      return { v: 1, slots, open, coins: Math.max(0, o.coins | 0), level: Math.max(1, o.level | 0), buys: Math.max(0, o.buys | 0), best: Math.max(0, o.best | 0) };
+    } catch { return null; }
+  }
+  function saveState() { store("ordu.state", JSON.stringify(S)); store("ordu.best", S.best); }
+  const saved = loadState();
+  let S = saved || fresh();
+  const price = () => Math.round(8 + S.buys * 0.25);
+  const slotPrice = () => Math.round(30 * Math.pow(1.35, S.open - 6) / 5) * 5;
+  const sellPrice = (lv) => Math.round(3 * Math.pow(2, lv - 1));
+
+  // ---------- Rakip ordu ----------
+  function enemyArmy(L) {
+    const rng = mulberry32(Math.imul(L + 7, 2654435761) ^ 0x2c1b3c6d); rng(); rng();
+    const avail = ["kilic"];
+    if (L >= 2) avail.push("okcu"); if (L >= 3) avail.push("mizrak"); if (L >= 4) avail.push("atli"); if (L >= 6) avail.push("kalkan");
+    const boss = L % 5 === 0;
+    let n = Math.min(14, 2 + Math.floor(L * 0.6)); if (boss) n = Math.max(2, n - 3);
+    const baseLv = 1 + Math.floor((L - 1) / 6), up = ((L - 1) % 6) / 7;
+    const list = [];
+    for (let i = 0; i < n; i++) list.push({ t: avail[Math.floor(rng() * avail.length)], lv: Math.min(MAX_LV, baseLv + (rng() < up ? 1 : 0)) });
+    const order = { dev: 0, kalkan: 1, atli: 2, kilic: 3, mizrak: 4, okcu: 5 };
+    list.sort((a, b) => order[a.t] - order[b.t] || b.lv - a.lv);
+    if (boss) list.unshift({ t: "dev", lv: baseLv });
+    const slots = Array(15).fill(null);
+    // okçuları arka sıraya, diğerlerini öne
+    let front = 0, back = 14;
+    for (const u of list) { if (u.t === "okcu") slots[back--] = u; else slots[front++] = u; }
+    return slots;
+  }
+  const NEW_ENEMY = { 2: "Rakip ordusuna <b>Okçu</b> katıldı.", 3: "Rakip ordusuna <b>Mızrakçı</b> katıldı.", 4: "Rakip ordusuna <b>Atlı</b> katıldı.", 5: "Dikkat: <b>Dev Muhafız</b> geliyor!", 6: "Rakip ordusuna <b>Kalkanlı</b> katıldı." };
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("ordu.muted") === "1";
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, type = "square", v = 0.04, f2 = null, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  let noiseBuf = null;
+  function noise(d, v = 0.06, freq = 1200) {
+    if (muted) return; const a = ac(); if (!a) return;
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    s.buffer = noiseBuf; f.type = "bandpass"; f.frequency.value = freq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  const lastS = {};
+  const thr = (n, gap) => { const now = performance.now(); if ((lastS[n] || 0) + gap > now) return false; lastS[n] = now; return true; };
+  const sfx = {
+    buy: () => { tone(520, 0.08, "triangle", 0.06); tone(780, 0.1, "triangle", 0.05, null, 0.07); },
+    merge: (lv) => [0, 4, 7, 12].forEach((n, i) => tone(440 * Math.pow(2, (n + lv * 2) / 12), 0.14, "triangle", 0.06, null, i * 0.06)),
+    move: () => tone(330, 0.05, "triangle", 0.04, 420),
+    deny: () => tone(150, 0.14, "square", 0.035),
+    clash: () => thr("clash", 60) && noise(0.07, 0.05, 2400),
+    arrow: () => thr("arrow", 90) && tone(1200, 0.06, "sine", 0.02, 700),
+    coin: () => thr("coin", 70) && tone(1320, 0.05, "square", 0.015, 1760),
+    down: () => thr("down", 80) && tone(260, 0.16, "triangle", 0.04, 120),
+    horn: () => { tone(294, 0.25, "sawtooth", 0.035); tone(392, 0.35, "sawtooth", 0.035, null, 0.2); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.06, null, i * 0.1)),
+    lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.22, "triangle", 0.045, null, i * 0.15)),
+  };
+
+  // ---------- Asker çizimi ----------
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function unitR(t, lv) { return (t === "dev" ? 19 + lv : 10 + lv * 0.9) * (V ? 1.2 : 1); }
+  // u: {t, lv, team, x, y, face, walk, atk, flash, dying}
+  function drawSoldier(g, u, alpha = 1, showLv = true) {
+    const r = u.r || unitR(u.t, u.lv), k = r / 11, tm = TEAM[u.team], boss = u.t === "dev";
+    const body = boss ? "#7c3aed" : tm.body, dark = boss ? "#3b0764" : tm.dark;
+    g.save(); g.globalAlpha *= alpha;
+    g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(u.x, u.y + 10 * k, (u.t === "atli" ? 13 : 8) * k, 3 * k, 0, 0, TAU); g.fill();
+    g.translate(u.x, u.y);
+    if (u.dying) g.rotate(-u.face * u.dying * 1.3);
+    g.scale(u.face * k, k);
+    const swing = reducedMotion ? 0 : Math.sin(u.walk || 0) * 2.2, atk = u.atk || 0;
+    g.lineCap = "round"; g.lineJoin = "round";
+    const person = (ox, oy, sc, weapon) => {
+      g.save(); g.translate(ox, oy); g.scale(sc, sc);
+      if (weapon !== "rider") {
+        g.fillStyle = "#3f2d23"; g.fillRect(-4 + swing * 0.6, 3, 3, 7); g.fillRect(1 - swing * 0.6, 3, 3, 7);
+      }
+      rr(g, -6, -4, 12, 10, 3); g.fillStyle = body; g.fill(); g.strokeStyle = dark; g.lineWidth = 1; g.stroke();
+      g.fillStyle = "#78350f"; g.fillRect(-6, 2, 12, 1.6);
+      g.fillStyle = "#f6d2ad"; g.beginPath(); g.arc(0, -8.5, 5.2, 0, TAU); g.fill();
+      g.fillStyle = "#1f2937"; g.beginPath(); g.arc(2.6, -9, 0.95, 0, TAU); g.fill();
+      // başlık
+      if (u.t === "okcu") { g.fillStyle = dark; g.beginPath(); g.arc(0, -9, 5.8, Math.PI * 0.95, Math.PI * 2.05); g.lineTo(-5.8, -5); g.closePath(); g.fill(); }
+      else if (u.t === "mizrak") { g.fillStyle = "#94a3b8"; g.beginPath(); g.moveTo(-5.5, -10); g.lineTo(0, -17); g.lineTo(5.5, -10); g.closePath(); g.fill(); }
+      else if (u.t === "kalkan") { g.fillStyle = "#9ca3af"; g.beginPath(); g.arc(0, -9.5, 5.6, Math.PI, 0); g.fill(); g.strokeStyle = body; g.lineWidth = 2; g.beginPath(); g.moveTo(-1, -15); g.quadraticCurveTo(-5, -18, -8, -14); g.stroke(); }
+      else if (u.t === "dev") { g.fillStyle = "#4b5563"; g.beginPath(); g.arc(0, -9.5, 6, Math.PI, 0); g.fill(); g.fillStyle = "#f5f5f4"; g.beginPath(); g.moveTo(-5, -12); g.lineTo(-8, -18); g.lineTo(-3, -13.5); g.moveTo(5, -12); g.lineTo(8, -18); g.lineTo(3, -13.5); g.fill(); }
+      else { g.fillStyle = "#9ca3af"; g.beginPath(); g.arc(0, -9.5, 5.6, Math.PI, 0); g.fill(); g.fillRect(-0.7, -10, 1.4, 4.5); }
+      // silah
+      if (u.t === "kilic" || weapon === "rider" || u.t === "dev") {
+        const a = -0.9 + (atk > 0 ? Math.sin(atk * Math.PI) * 2.2 : 0);
+        g.save(); g.translate(5, 0); g.rotate(a);
+        if (u.t === "dev") { g.fillStyle = "#78350f"; g.fillRect(-1, -14, 2.2, 16); g.fillStyle = "#6b7280"; rr(g, -4.5, -18, 9, 6, 1.5); g.fill(); }
+        else { g.fillStyle = "#e5e7eb"; g.fillRect(-0.9, -12, 1.8, 11); g.fillStyle = "#ca8a04"; g.fillRect(-2.6, -1.5, 5.2, 1.6); }
+        g.restore();
+      } else if (u.t === "okcu") {
+        const pull = atk > 0 ? Math.sin(atk * Math.PI) * 3 : 0;
+        g.strokeStyle = "#92400e"; g.lineWidth = 1.7; g.beginPath(); g.arc(4, -1, 7, -1.25, 1.25); g.stroke();
+        g.strokeStyle = "#e5e7eb"; g.lineWidth = 0.7; g.beginPath(); g.moveTo(4 + Math.cos(-1.25) * 7, -1 + Math.sin(-1.25) * 7); g.lineTo(4 - pull, -1); g.lineTo(4 + Math.cos(1.25) * 7, -1 + Math.sin(1.25) * 7); g.stroke();
+      } else if (u.t === "mizrak") {
+        const th = atk > 0 ? Math.sin(atk * Math.PI) * 5 : 0;
+        g.strokeStyle = "#92400e"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-7 + th, 3); g.lineTo(15 + th, -3); g.stroke();
+        g.fillStyle = "#e5e7eb"; g.beginPath(); g.moveTo(14 + th, -5.2); g.lineTo(20 + th, -4.4); g.lineTo(15 + th, -0.9); g.closePath(); g.fill();
+      } else if (u.t === "kalkan") {
+        const a = atk > 0 ? Math.sin(atk * Math.PI) * 1.2 : 0;
+        g.save(); g.translate(5, 0); g.rotate(-0.9 + a); g.fillStyle = "#e5e7eb"; g.fillRect(-0.8, -9, 1.6, 8); g.restore();
+        rr(g, 3.5, -7, 6.5, 14, 3); g.fillStyle = tm.light; g.fill(); g.strokeStyle = "#e5e7eb"; g.lineWidth = 1.3; g.stroke();
+        g.fillStyle = body; g.beginPath(); g.arc(6.75, 0, 1.8, 0, TAU); g.fill();
+      }
+      g.restore();
+    };
+    if (u.t === "atli") {
+      const leg = reducedMotion ? 0 : Math.sin((u.walk || 0) * 1.4) * 3;
+      g.strokeStyle = "#5b3a1e"; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(-8, 6); g.lineTo(-8 + leg, 12); g.moveTo(-4, 6); g.lineTo(-4 - leg, 12); g.moveTo(6, 6); g.lineTo(6 - leg, 12); g.moveTo(9, 6); g.lineTo(9 + leg, 12); g.stroke();
+      g.fillStyle = "#8b5a2b"; g.beginPath(); g.ellipse(0, 3.5, 12, 5.5, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(8, 1); g.lineTo(13, -7); g.lineTo(16, -6); g.lineTo(12, 3); g.closePath(); g.fill();
+      g.beginPath(); g.ellipse(15.5, -6, 4.2, 2.6, 0.3, 0, TAU); g.fill();
+      g.fillStyle = "#3f2d23"; g.beginPath(); g.moveTo(11, -7); g.lineTo(13.5, -9); g.lineTo(9, 1); g.closePath(); g.fill();
+      g.strokeStyle = "#3f2d23"; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, 2); g.quadraticCurveTo(-16, 5, -15, 10); g.stroke();
+      g.fillStyle = "#111"; g.beginPath(); g.arc(16.5, -6.8, 0.8, 0, TAU); g.fill();
+      g.fillStyle = body; g.fillRect(-5, -2.5, 9, 4);
+      person(-1, -8, 0.85, "rider");
+    } else person(0, 0, 1, "");
+    if (u.flash > 0) { g.globalAlpha = Math.min(1, u.flash * 6) * 0.6; g.fillStyle = "#fff"; g.beginPath(); g.ellipse(0, -2, 8, 12, 0, 0, TAU); g.fill(); }
+    g.restore();
+    if (showLv && !u.dying) {
+      const bx = u.x - u.face * r * 0.95, by = u.y - r * 1.55;
+      g.save(); g.globalAlpha *= alpha;
+      g.fillStyle = LV_COL[(u.lv - 1) % LV_COL.length]; g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(bx, by, 6.2, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#fff"; g.font = "bold 9px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(u.lv, bx, by + 0.5);
+      g.restore();
+    }
+  }
+
+  // ---------- Arayüz ----------
+  const ui = { level: $("hudLevel"), coins: $("hudCoins"), info: $("info"), slot: $("btnSlot"), merge: $("btnMerge"), sell: $("btnSell"), fight: $("btnFight"), pause: $("btnPause"), speed: $("btnSpeed") };
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), result: $("resultScreen"), chart: $("chartScreen") };
+  const anyOverlay = () => Object.values(screens).some((s) => !s.classList.contains("hidden"));
+  function show(name) { for (const [k, el] of Object.entries(screens)) el.classList.toggle("hidden", k !== name); }
+  const setInfo = (h) => { ui.info.innerHTML = h; };
+  let mode = "build", enemy = enemyArmy(S.level), selected = null, drag = null, time = 0, newArm = 0;
+  const fxParts = [], fxTexts = [];
+  const shopBtns = {};
+
+  function unitInfo(u, enemySide) {
+    const s = stat(u.t, u.lv), T = TYPES[u.t];
+    let h = `${enemySide ? "Rakip: " : ""}<b>${T.name} Sv.${u.lv}</b> · Can ${Math.round(s.hp)} · Hasar ${Math.round(s.dmg)} — ${T.desc}`;
+    if (BEATS[u.t]) h += `<br><span class="good">${TYPES[BEATS[u.t]].name}'ya karşı güçlü</span> · <span class="bad">${TYPES[BEATEN_BY[u.t]].name}'ya karşı zayıf</span>`;
+    return h;
+  }
+  function buildShop() {
+    const shop = $("shop"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    BUY.forEach((t, i) => {
+      const b = document.createElement("button"); b.className = "unit-btn"; b.type = "button";
+      b.title = TYPES[t].name + " satın al (" + (i + 1) + ")";
+      const cv = document.createElement("canvas"); cv.width = cv.height = Math.round(38 * dpr);
+      const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      drawSoldier(g, { t, lv: 1, team: 0, x: t === "atli" ? 17 : 19, y: 23, face: 1, walk: 0, r: 11 }, 1, false);
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = TYPES[t].name;
+      const pr = document.createElement("span"); pr.className = "pr";
+      b.append(cv, nm, pr);
+      b.addEventListener("click", () => buy(t));
+      shop.appendChild(b); shopBtns[t] = { b, pr };
+    });
+  }
+  function refresh() {
+    ui.level.textContent = S.level; ui.coins.textContent = S.coins;
+    const p = price();
+    for (const t of BUY) { shopBtns[t].pr.textContent = p + "🪙"; shopBtns[t].b.disabled = S.coins < p; }
+    if (S.open >= 15) { ui.slot.innerHTML = "Slotlar<small>hepsi açık</small>"; ui.slot.disabled = true; }
+    else { ui.slot.innerHTML = `Slot aç<small>${slotPrice()}🪙</small>`; ui.slot.disabled = S.coins < slotPrice(); }
+    ui.merge.disabled = !findPair();
+    if (selected != null && S.slots[selected]) { ui.sell.disabled = false; ui.sell.innerHTML = `Sat<small>+${sellPrice(S.slots[selected].lv)}🪙</small>`; }
+    else { ui.sell.disabled = true; ui.sell.innerHTML = "Sat<small>&nbsp;</small>"; selected = null; }
+    ui.fight.textContent = `Savaş! ⚔ Seviye ${S.level}`;
+  }
+  function firstEmpty(back) {
+    if (back) { for (let i = S.open - 1; i >= 0; i--) if (!S.slots[i]) return i; return -1; }
+    for (let i = 0; i < S.open; i++) if (!S.slots[i]) return i;
+    return -1;
+  }
+  function buy(t) {
+    if (mode !== "build") return; ac();
+    const p = price();
+    if (S.coins < p) { setInfo(`Yeterli altın yok (${p}🪙 gerekiyor). Savaşıp hasar vererek altın kazan.`); sfx.deny(); return; }
+    const i = firstEmpty(t === "okcu");
+    if (i < 0) { setInfo("Slotlar dolu! Aynı askerleri <b>birleştir</b>, birini <b>sat</b> ya da <b>yeni slot aç</b>."); sfx.deny(); return; }
+    S.coins -= p; S.buys++; S.slots[i] = { t, lv: 1 };
+    const [x, y] = slotPos(i, 0); burst(x, y, "#fde68a", 8);
+    sfx.buy(); saveState(); refresh();
+    setInfo(unitInfo(S.slots[i]) + (findPair() ? "<br>✨ Birleştirilebilecek askerlerin var!" : ""));
+  }
+  function findPair() {
+    for (let i = 0; i < S.open; i++) { const a = S.slots[i]; if (!a || a.lv >= MAX_LV) continue; for (let j = i + 1; j < S.open; j++) { const b = S.slots[j]; if (b && b.t === a.t && b.lv === a.lv) return [i, j]; } }
+    return null;
+  }
+  function mergeInto(from, to) {
+    const u = S.slots[to]; u.lv++; S.slots[from] = null;
+    const [x, y] = slotPos(to, 0); burst(x, y, "#facc15", 16); burst(x, y, "#fff", 6);
+    fxTexts.push({ x, y: y - 20, txt: "Seviye " + u.lv + "!", col: "#fde68a", life: 1 });
+    sfx.merge(u.lv);
+  }
+  function autoMerge() {
+    let n = 0, p;
+    while ((p = findPair())) {
+      // düşük seviyeleri önce birleştir
+      let best = p;
+      for (let i = 0; i < S.open; i++) for (let j = i + 1; j < S.open; j++) { const a = S.slots[i], b = S.slots[j]; if (a && b && a.t === b.t && a.lv === b.lv && a.lv < MAX_LV && a.lv < S.slots[best[0]].lv) best = [i, j]; }
+      mergeInto(best[1], best[0]); n++;
+    }
+    return n;
+  }
+  ui.merge.addEventListener("click", () => {
+    if (mode !== "build") return; ac();
+    const n = autoMerge();
+    if (n) { saveState(); refresh(); setInfo(`✨ ${n} birleştirme yapıldı.`); } else { sfx.deny(); setInfo("Birleştirilecek aynı tür ve seviyede iki asker yok."); }
+  });
+  ui.slot.addEventListener("click", () => {
+    if (mode !== "build" || S.open >= 15) return; const p = slotPrice();
+    if (S.coins < p) { sfx.deny(); return; }
+    S.coins -= p; S.open++; const [x, y] = slotPos(S.open - 1, 0); burst(x, y, "#86efac", 12);
+    sfx.buy(); saveState(); refresh(); setInfo(`Yeni slot açıldı: artık <b>${S.open}</b> slotun var.`);
+  });
+  ui.sell.addEventListener("click", () => {
+    if (mode !== "build" || selected == null || !S.slots[selected]) return;
+    const u = S.slots[selected], g = sellPrice(u.lv);
+    S.coins += g; S.slots[selected] = null; selected = null;
+    sfx.coin(); saveState(); refresh(); setInfo(`${TYPES[u.t].name} Sv.${u.lv} satıldı: +${g}🪙`);
+  });
+
+  // ---------- Sürükle-bırak ----------
+  function toLocal(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+  function slotAt(x, y, team) {
+    for (let i = 0; i < 15; i++) { const [sx, sy] = slotPos(i, team); if (Math.abs(x - sx) < CELL / 2 && Math.abs(y - sy) < CELL / 2) return i; }
+    return -1;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    if (mode !== "build" || anyOverlay()) return;
+    e.preventDefault(); ac();
+    const [x, y] = toLocal(e);
+    const i = slotAt(x, y, 0);
+    if (i >= 0 && i < S.open && S.slots[i]) {
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+      drag = { id: e.pointerId, from: i, x, y, sx: x, sy: y, moved: false };
+      return;
+    }
+    if (i >= S.open) { setInfo(i === S.open ? `Bu slot kilitli. <b>Slot aç</b> ile ${slotPrice()}🪙 karşılığında açabilirsin.` : "Bu slot kilitli. Önce öndeki slotları aç."); selected = null; refresh(); return; }
+    const j = slotAt(x, y, 1);
+    if (j >= 0 && enemy[j]) { setInfo(unitInfo(enemy[j], true)); selected = null; refresh(); return; }
+    selected = null; refresh();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    [drag.x, drag.y] = toLocal(e);
+    if (Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 6) drag.moved = true;
+  });
+  function endDrag(e, cancel) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const d = drag; drag = null;
+    if (cancel) return;
+    const a = S.slots[d.from];
+    if (!d.moved) { selected = d.from; refresh(); setInfo(unitInfo(a) + "<br><i>Sürükle: taşı / birleştir.</i>"); return; }
+    const to = slotAt(d.x, d.y, 0);
+    if (to < 0 || to === d.from) return;
+    if (to >= S.open) { sfx.deny(); setInfo("Bu slot kilitli."); return; }
+    const b = S.slots[to];
+    if (!b) { S.slots[to] = a; S.slots[d.from] = null; sfx.move(); selected = to; }
+    else if (b.t === a.t && b.lv === a.lv && a.lv < MAX_LV) { mergeInto(d.from, to); selected = to; setInfo(unitInfo(S.slots[to])); }
+    else { S.slots[to] = a; S.slots[d.from] = b; sfx.move(); selected = to; if (b.t === a.t && b.lv === a.lv) setInfo("Bu asker zaten en üst seviyede."); }
+    saveState(); refresh();
+  }
+  canvas.addEventListener("pointerup", (e) => endDrag(e, false));
+  canvas.addEventListener("pointercancel", (e) => endDrag(e, true));
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ---------- Savaş ----------
+  let B = null, paused = false, speed = 1, acc = 0;
+  function makeUnit(u, i, team) {
+    const [x, y] = slotPos(i, team), s = stat(u.t, u.lv), T = TYPES[u.t];
+    return { t: u.t, lv: u.lv, team, x, y, face: team === 0 ? 1 : -1, hp: s.hp, max: s.hp, dmg: s.dmg, rate: T.rate * rand(0.95, 1.05), range: T.range, sp: T.sp * rand(0.93, 1.07), r: unitR(u.t, u.lv), cd: rand(0.1, 0.5), tgt: null, retarget: 0, walk: Math.random() * 6, atk: 0, flash: 0, charge: u.t === "atli", dead: false, dying: 0, gone: false, popT: 0 };
+  }
+  function startBattle() {
+    if (mode !== "build") return;
+    const mine = S.slots.slice(0, S.open).map((u, i) => (u ? makeUnit(u, i, 0) : null)).filter(Boolean);
+    if (!mine.length) { setInfo("Ordunda hiç asker yok! Önce asker satın al."); sfx.deny(); return; }
+    const foes = enemy.map((u, i) => (u ? makeUnit(u, i, 1) : null)).filter(Boolean);
+    B = { units: mine.concat(foes), arrows: [], parts: [], texts: [], t: 0, raw: 0, earned: 0, dealt: 0, over: false, endT: 0, startEnemy: foes.length };
+    mode = "battle"; paused = false; acc = 0; selected = null; drag = null;
+    document.body.classList.add("battle");
+    ui.pause.disabled = false; ui.speed.classList.remove("hidden");
+    sfx.horn(); refresh();
+    setInfo("⚔ Savaş başladı! Verdiğin her hasar altın kazandırıyor.");
+  }
+  function burst(x, y, col, n, smoke) {
+    const list = B && mode === "battle" ? B.parts : fxParts;
+    const k = reducedMotion ? Math.ceil(n / 3) : n;
+    for (let i = 0; i < k && list.length < 400; i++) {
+      const a = rand(0, TAU), v = rand(30, smoke ? 50 : 110);
+      list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (smoke ? 20 : 0), life: rand(0.35, 0.7), max: 0.7, col, sz: smoke ? rand(4, 7) : rand(1.5, 3), smoke: !!smoke });
+    }
+  }
+  function damage(att, tgt, base) {
+    if (tgt.dead) return;
+    let d = base * mult(att.t, tgt.t);
+    if (att.charge) { d *= 2; att.charge = false; B.texts.push({ x: tgt.x, y: tgt.y - tgt.r * 2, txt: "Hücum!", col: "#fde68a", life: 0.8 }); }
+    tgt.hp -= d; tgt.flash = 0.12;
+    if (mult(att.t, tgt.t) > 1 && B.t - (att.popT || 0) > 1.2) { att.popT = B.t; B.texts.push({ x: tgt.x, y: tgt.y - tgt.r * 2.2, txt: "Etkili!", col: "#fb923c", life: 0.7 }); }
+    if (att.team === 0) {
+      const dd = Math.min(d, tgt.hp + d);
+      B.dealt += dd;
+      const before = Math.floor(B.raw); B.raw += dd * COIN;
+      const got = Math.floor(B.raw) - before;
+      if (got > 0) { S.coins += got; B.earned += got; ui.coins.textContent = S.coins; B.texts.push({ x: tgt.x + rand(-6, 6), y: tgt.y - tgt.r, txt: "+" + got, col: "#facc15", life: 0.7, coin: true }); sfx.coin(); }
+    }
+    if (tgt.hp <= 0) { tgt.hp = 0; tgt.dead = true; burst(tgt.x, tgt.y, "rgba(226,232,240,.8)", 8, true); burst(tgt.x, tgt.y - 6, "#fde68a", 5); sfx.down(); }
+  }
+  function nearestFoe(u) {
+    let best = null, bd = Infinity;
+    for (const o of B.units) { if (o.dead || o.team === u.team) continue; const d = (o.x - u.x) ** 2 + (o.y - u.y) ** 2; if (d < bd) { bd = d; best = o; } }
+    return best;
+  }
+  function step(dt) {
+    B.t += dt;
+    const live = B.units.filter((u) => !u.dead);
+    for (const u of live) {
+      u.flash = Math.max(0, u.flash - dt); u.atk = Math.max(0, u.atk - dt * 4); u.cd = Math.max(0, u.cd - dt);
+      u.retarget -= dt;
+      if (!u.tgt || u.tgt.dead || u.retarget <= 0) { u.tgt = nearestFoe(u); u.retarget = 0.4; }
+      const t = u.tgt; if (!t) continue;
+      const dx = t.x - u.x, dy = t.y - u.y, d = Math.hypot(dx, dy) || 1;
+      if (Math.abs(dx) > 2) u.face = dx > 0 ? 1 : -1;
+      const reach = u.range + u.r * 0.7 + t.r * 0.7;
+      if (d > reach) { u.x += dx / d * u.sp * dt; u.y += dy / d * u.sp * dt; u.walk += dt * (u.t === "atli" ? 12 : 9); }
+      else if (u.cd <= 0) {
+        u.cd = 1 / u.rate; u.atk = 1;
+        if (TYPES[u.t].ranged) { B.arrows.push({ x: u.x + u.face * 6, y: u.y - 4, tgt: t, att: u, dmg: u.dmg, sx: u.x, sy: u.y - 4, life: 1.5 }); sfx.arrow(); }
+        else { damage(u, t, u.dmg); sfx.clash(); }
+      }
+    }
+    // çarpışma: üst üste binmesinler
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], b = live[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = (a.r + b.r) * 0.75;
+      if (d > 0.01 && d < min) { const p = (min - d) / d * 0.5; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; }
+    }
+    for (const u of live) { u.x = clamp(u.x, 8, W - 8); u.y = clamp(u.y, V ? 30 : 70, H - (V ? 10 : 14)); }
+    for (const a of B.arrows) {
+      a.life -= dt;
+      const t = a.tgt; if (t.dead) { a.life = 0; continue; }
+      const dx = t.x - a.x, dy = (t.y - 4) - a.y, d = Math.hypot(dx, dy), v = 330 * dt;
+      if (d <= v + t.r * 0.5) { damage(a.att, t, a.dmg * (t.t === "kalkan" ? 0.6 : 1)); a.life = 0; }
+      else { a.x += dx / d * v; a.y += dy / d * v; a.ang = Math.atan2(dy, dx); }
+    }
+    B.arrows = B.arrows.filter((a) => a.life > 0);
+    for (const u of B.units) if (u.dead && !u.gone) { u.dying = Math.min(1, u.dying + dt * 2); if (u.dying >= 1) u.gone = true; }
+    stepFx(B.parts, B.texts, dt);
+    const mineAlive = B.units.some((u) => !u.dead && u.team === 0), foeAlive = B.units.some((u) => !u.dead && u.team === 1);
+    if (!B.over && (!mineAlive || !foeAlive || B.t > TIME_LIMIT)) { B.endT += dt; if (B.endT > 0.9 || B.t > TIME_LIMIT) endBattle(!foeAlive && mineAlive); }
+  }
+  function stepFx(parts, texts, dt) {
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.95; p.vy *= 0.95; p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
+    for (let i = texts.length - 1; i >= 0; i--) { const t = texts[i]; t.y -= 24 * dt; t.life -= dt; if (t.life <= 0) texts.splice(i, 1); }
+  }
+  function endBattle(win) {
+    B.over = true;
+    const L = S.level, counts = {};
+    enemy.forEach((u) => { if (u && u.t !== "dev") counts[u.t] = (counts[u.t] || 0) + 1; });
+    if (win) {
+      const bonus = 10 + L * 4;
+      S.coins += bonus; B.earned += bonus; S.best = Math.max(S.best, L); S.level++;
+      enemy = enemyArmy(S.level);
+      $("resTitle").textContent = "Zafer!"; $("resTitle").className = "title good";
+      $("resCoins").textContent = "+" + B.earned + " 🪙";
+      let txt = `Hasardan <b>${B.earned - bonus}🪙</b>, zafer ödülü <b>${bonus}🪙</b>.`;
+      if (NEW_ENEMY[S.level]) txt += "<br>" + NEW_ENEMY[S.level];
+      txt += "<br>Askerlerini birleştir, yeni asker al ve sıradaki rakibe hazırlan!";
+      $("resText").innerHTML = txt; sfx.win();
+    } else {
+      $("resTitle").textContent = B.t > TIME_LIMIT ? "Süre doldu!" : "Yenildin!"; $("resTitle").className = "title bad";
+      $("resCoins").textContent = "+" + B.earned + " 🪙";
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      let txt = `Verdiğin hasar sana <b>${B.earned}🪙</b> kazandırdı. Ordunu güçlendirip tekrar dene.`;
+      if (top) txt += `<br>💡 Rakipte en çok <b>${TYPES[top[0]].name}</b> var. <b>${TYPES[BEATEN_BY[top[0]]].name}</b> ona karşı güçlü!`;
+      if (enemy.some((u) => u && u.t === "dev")) txt += "<br>💡 Dev Muhafız'a karşı yüksek seviyeli askerler işe yarar: birleştir!";
+      $("resText").innerHTML = txt; sfx.lose();
+    }
+    saveState();
+    setTimeout(() => show("result"), 600);
+  }
+  function backToBuild() {
+    mode = "build"; B = null; paused = false;
+    document.body.classList.remove("battle");
+    ui.pause.disabled = true; ui.speed.classList.add("hidden");
+    show(null); resize(); refresh();
+    setInfo(`Seviye ${S.level} rakibi sağda: <b>${describeEnemy()}</b>. Rakip askerine dokunup inceleyebilirsin.`);
+  }
+  function describeEnemy() {
+    const c = {}; enemy.forEach((u) => { if (u) c[u.t] = (c[u.t] || 0) + 1; });
+    return Object.entries(c).map(([t, n]) => n + " " + TYPES[t].name).join(", ");
+  }
+  $("btnBack").addEventListener("click", backToBuild);
+  ui.fight.addEventListener("click", () => { ac(); startBattle(); });
+  function pauseGame() { if (mode !== "battle" || !B || B.over) return; paused = true; show("pause"); }
+  function resumeGame() { paused = false; show(null); }
+  ui.pause.addEventListener("click", () => (paused ? resumeGame() : pauseGame()));
+  $("btnResume").addEventListener("click", resumeGame);
+  ui.speed.addEventListener("click", () => { speed = speed === 1 ? 2 : 1; ui.speed.textContent = speed + "×"; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  function setMute(m) { muted = m; store("ordu.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+  $("btnMute").addEventListener("click", () => setMute(!muted));
+  setMute(muted);
+
+  // Kim kimi yener şeması
+  function drawChart() {
+    const cv = $("chartCanvas"), g = cv.getContext("2d");
+    g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 300, 300);
+    const order = ["kilic", "kalkan", "okcu", "mizrak", "atli"], R = 105, cx = 150, cy = 152;
+    const pos = order.map((_, i) => { const a = -Math.PI / 2 + i * TAU / 5; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; });
+    g.strokeStyle = "#facc15"; g.fillStyle = "#facc15"; g.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const [x1, y1] = pos[i], [x2, y2] = pos[(i + 1) % 5], a = Math.atan2(y2 - y1, x2 - x1), off = 34;
+      const sx = x1 + Math.cos(a) * off, sy = y1 + Math.sin(a) * off, ex = x2 - Math.cos(a) * off, ey = y2 - Math.sin(a) * off;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
+      g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - Math.cos(a - 0.45) * 11, ey - Math.sin(a - 0.45) * 11); g.lineTo(ex - Math.cos(a + 0.45) * 11, ey - Math.sin(a + 0.45) * 11); g.closePath(); g.fill();
+    }
+    order.forEach((t, i) => {
+      const [x, y] = pos[i];
+      g.fillStyle = "rgba(255,255,255,.08)"; g.beginPath(); g.arc(x, y, 30, 0, TAU); g.fill();
+      drawSoldier(g, { t, lv: 1, team: 0, x: t === "atli" ? x - 3 : x, y: y - 2, face: 1, walk: 0, r: 12 }, 1, false);
+      g.fillStyle = "#f3f6ef"; g.font = "bold 13px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "top"; g.fillText(TYPES[t].name, x, y + 22);
+    });
+  }
+  $("btnChart").addEventListener("click", () => { drawChart(); show("chart"); });
+  $("btnChartClose").addEventListener("click", () => show(null));
+
+  // Menü
+  if (saved && (S.level > 1 || S.buys > 0)) { $("btnPlay").textContent = `Devam Et (Seviye ${S.level})`; $("btnNew").classList.remove("hidden"); }
+  $("btnPlay").addEventListener("click", () => { ac(); backToBuild(); });
+  $("btnNew").addEventListener("click", () => {
+    if (Date.now() - newArm > 3000) { newArm = Date.now(); $("btnNew").textContent = "Emin misin? Tüm ilerleme silinir"; return; }
+    S = fresh(); enemy = enemyArmy(1); saveState(); backToBuild();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "m" || e.key === "M") { setMute(!muted); return; }
+    if (e.key === "p" || e.key === "P" || e.key === "Escape") { if (mode === "battle") (paused ? resumeGame() : pauseGame()); else if (!screens.chart.classList.contains("hidden")) show(null); return; }
+    if (e.key === "Enter") {
+      if (!screens.menu.classList.contains("hidden")) { $("btnPlay").click(); e.preventDefault(); }
+      else if (!screens.result.classList.contains("hidden")) { backToBuild(); e.preventDefault(); }
+      else if (mode === "build" && !anyOverlay()) { startBattle(); e.preventDefault(); }
+      return;
+    }
+    if (mode === "build" && !anyOverlay() && /^[1-5]$/.test(e.key)) buy(BUY[Number(e.key) - 1]);
+    if (mode === "build" && !anyOverlay() && (e.key === "b" || e.key === "B")) ui.merge.click();
+  });
+
+  // ---------- Çizim ----------
+  function drawField() {
+    const g = ctx;
+    if (V) {
+      const sky = g.createLinearGradient(0, 0, 0, 26); sky.addColorStop(0, "#7dd3fc"); sky.addColorStop(1, "#d9f99d");
+      g.fillStyle = sky; g.fillRect(0, 0, W, 26);
+      g.fillStyle = "#86c06c"; g.beginPath(); g.moveTo(0, 22);
+      for (let x = 0; x <= W; x += 30) g.quadraticCurveTo(x + 15, 10 + (x % 60 ? 4 : -2), x + 30, 20);
+      g.lineTo(W, 30); g.lineTo(0, 30); g.fill();
+      const gr = g.createLinearGradient(0, 24, 0, H); gr.addColorStop(0, "#5fa548"); gr.addColorStop(1, "#3f7f34");
+      g.fillStyle = gr; g.fillRect(0, 24, W, H - 24);
+      g.fillStyle = "rgba(255,255,255,.05)";
+      for (let i = 0; i < 26; i++) { const x = (i * 97) % W, y = 30 + (i * 53) % (H - 40); g.fillRect(x, y, 2, 4); g.fillRect(x + 3, y + 1, 2, 3); }
+      g.strokeStyle = "rgba(255,255,255,.18)"; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(6, 224); g.lineTo(W - 6, 224); g.stroke(); g.setLineDash([]);
+      return;
+    }
+    const sky = g.createLinearGradient(0, 0, 0, 70); sky.addColorStop(0, "#7dd3fc"); sky.addColorStop(1, "#d9f99d");
+    g.fillStyle = sky; g.fillRect(0, 0, W, 70);
+    g.fillStyle = "#86c06c"; g.beginPath(); g.moveTo(0, 62);
+    for (let x = 0; x <= W; x += 40) g.quadraticCurveTo(x + 20, 44 + (x % 80 ? 6 : -4), x + 40, 60);
+    g.lineTo(W, 80); g.lineTo(0, 80); g.fill();
+    const gr = g.createLinearGradient(0, 60, 0, H); gr.addColorStop(0, "#5fa548"); gr.addColorStop(1, "#3f7f34");
+    g.fillStyle = gr; g.fillRect(0, 64, W, H - 64);
+    g.fillStyle = "rgba(255,255,255,.05)";
+    for (let i = 0; i < 26; i++) { const x = (i * 97) % W, y = 80 + (i * 53) % (H - 90); g.fillRect(x, y, 2, 4); g.fillRect(x + 3, y + 1, 2, 3); }
+    // bayraklar
+    const flag = (x, col) => { g.fillStyle = "#5b3a1e"; g.fillRect(x - 1, 24, 2.5, 46); g.fillStyle = col; g.beginPath(); const w = reducedMotion ? 0 : Math.sin(time * 4 + x) * 2; g.moveTo(x + 1, 25); g.quadraticCurveTo(x + 9, 27 + w, x + 17, 29); g.lineTo(x + 1, 37); g.fill(); };
+    flag(14, TEAM[0].body); flag(W - 30, TEAM[1].body);
+    g.strokeStyle = "rgba(255,255,255,.18)"; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2, 74); g.lineTo(W / 2, H - 6); g.stroke(); g.setLineDash([]);
+  }
+  function drawSlots() {
+    const g = ctx;
+    for (let team = 0; team < 2; team++) for (let i = 0; i < 15; i++) {
+      const [x, y] = slotPos(i, team), open = team === 1 || i < S.open;
+      if (team === 1 && !enemy[i]) continue;
+      rr(g, x - CELL / 2 + 2, y - CELL / 2 + 2, CELL - 4, CELL - 4, 8);
+      if (team === 0) {
+        g.fillStyle = open ? (selected === i ? "rgba(250,204,21,.32)" : "rgba(255,255,255,.14)") : "rgba(0,0,0,.18)"; g.fill();
+        if (open) { g.strokeStyle = selected === i ? "#facc15" : "rgba(255,255,255,.25)"; g.lineWidth = selected === i ? 2.5 : 1; g.stroke(); }
+        if (!open) {
+          g.fillStyle = "rgba(255,255,255,.45)"; g.font = "13px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText("🔒", x, y - (i === S.open ? 5 : 0));
+          if (i === S.open) { g.font = "bold 10px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.fillStyle = "#fde68a"; g.fillText(slotPrice() + "🪙", x, y + 10); }
+        }
+      } else { g.fillStyle = "rgba(127,29,29,.22)"; g.fill(); }
+    }
+    // birleştirme ipucu
+    const dragU = drag && drag.moved ? S.slots[drag.from] : null;
+    for (let i = 0; i < S.open; i++) {
+      const u = S.slots[i]; if (!u) continue;
+      const [x, y] = slotPos(i, 0);
+      if (dragU && i !== drag.from && u.t === dragU.t && u.lv === dragU.lv && u.lv < MAX_LV) {
+        g.strokeStyle = `rgba(250,204,21,${0.6 + 0.4 * Math.sin(time * 10)})`; g.lineWidth = 3; rr(g, x - CELL / 2 + 2, y - CELL / 2 + 2, CELL - 4, CELL - 4, 8); g.stroke();
+      }
+      const bob = reducedMotion ? 0 : Math.sin(time * 3 + i) * 0.8;
+      drawSoldier(g, { t: u.t, lv: u.lv, team: 0, x: x - (u.t === "atli" ? 3 : 0), y: y + 2 + bob, face: 1, walk: 0 }, drag && drag.from === i && drag.moved ? 0.35 : 1);
+    }
+    for (let i = 0; i < 15; i++) {
+      const u = enemy[i]; if (!u) continue;
+      const [x, y] = slotPos(i, 1), bob = reducedMotion ? 0 : Math.sin(time * 3 + i * 1.7) * 0.8;
+      drawSoldier(g, { t: u.t, lv: u.lv, team: 1, x: x + (u.t === "atli" ? 3 : 0), y: y + 2 + bob, face: -1, walk: 0 });
+    }
+    if (dragU) drawSoldier(g, { t: dragU.t, lv: dragU.lv, team: 0, x: drag.x, y: drag.y, face: 1, walk: time * 8 });
+    // başlıklar
+    g.font = "bold 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textBaseline = "middle";
+    const mine = S.slots.slice(0, S.open);
+    if (V) {
+      g.textAlign = "center"; g.fillStyle = "#7f1d1d"; g.fillText(`Rakip · Güç ${armyPower(enemy)}`, W / 2, 37);
+      g.fillStyle = "#1e3a8a"; g.fillText(`Senin ordun · Güç ${armyPower(mine)}`, W / 2, H - 13);
+    } else {
+      g.textAlign = "left"; g.fillStyle = "#1e3a8a"; g.fillText(`Senin ordun · Güç ${armyPower(mine)}`, 36, 78);
+      g.textAlign = "right"; g.fillStyle = "#7f1d1d"; g.fillText(`Rakip · Güç ${armyPower(enemy)}`, W - 36, 78);
+    }
+  }
+  function drawBattle() {
+    const g = ctx;
+    const order = B.units.filter((u) => !u.gone).sort((a, b) => a.y - b.y);
+    for (const u of order) {
+      drawSoldier(g, u, u.dead ? 1 - u.dying : 1);
+      if (!u.dead && u.hp < u.max) {
+        const bw = Math.max(16, u.r * 1.8), bx = u.x - bw / 2, by = u.y - u.r * 2.15 - (u.t === "atli" ? 2 : 0);
+        g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(bx, by, bw, 3.5);
+        g.fillStyle = u.team === 0 ? "#60a5fa" : "#f87171"; g.fillRect(bx, by, bw * u.hp / u.max, 3.5);
+      }
+    }
+    for (const a of B.arrows) {
+      g.save(); g.translate(a.x, a.y); g.rotate(a.ang || (a.att.face > 0 ? 0 : Math.PI));
+      g.strokeStyle = "#78350f"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-7, 0); g.lineTo(4, 0); g.stroke();
+      g.fillStyle = "#e5e7eb"; g.beginPath(); g.moveTo(6, 0); g.lineTo(3, -2); g.lineTo(3, 2); g.fill();
+      g.fillStyle = "#f8fafc"; g.fillRect(-8, -1.5, 2.5, 3);
+      g.restore();
+    }
+    drawFx(B.parts, B.texts);
+    const mine = B.units.filter((u) => !u.dead && u.team === 0).length, foes = B.units.filter((u) => !u.dead && u.team === 1).length;
+    g.font = "bold 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textBaseline = "middle";
+    if (V) {
+      g.textAlign = "left"; g.fillStyle = "#7f1d1d"; g.fillText(`Rakip: ${foes}`, 10, 37);
+      g.fillStyle = "#1e3a8a"; g.fillText(`Asker: ${mine}`, 10, H - 13);
+    } else {
+      g.textAlign = "left"; g.fillStyle = "#1e3a8a"; g.fillText(`Asker: ${mine}`, 36, 78);
+      g.textAlign = "right"; g.fillStyle = "#7f1d1d"; g.fillText(`Rakip: ${foes}`, W - 36, 78);
+    }
+    g.textAlign = "center"; g.fillStyle = "rgba(0,0,0,.35)"; rr(g, W / 2 - 46, 6, 92, 22, 11); g.fill();
+    g.fillStyle = "#facc15"; g.font = "bold 13px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.fillText(`+${B.earned} 🪙`, W / 2, 17.5);
+  }
+  function drawFx(parts, texts) {
+    const g = ctx;
+    for (const p of parts) {
+      g.globalAlpha = clamp(p.life / p.max, 0, 1) * (p.smoke ? 0.7 : 1); g.fillStyle = p.col;
+      g.beginPath(); g.arc(p.x, p.y, p.sz * (p.smoke ? 1 + (1 - p.life / p.max) : 1), 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1; g.textAlign = "center"; g.textBaseline = "middle";
+    for (const t of texts) {
+      g.globalAlpha = clamp(t.life / 0.5, 0, 1);
+      g.font = t.coin ? "bold 11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif" : "bold 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+      g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.45)"; g.strokeText(t.txt, t.x, t.y);
+      g.fillStyle = t.col || "#fde68a"; g.fillText(t.txt, t.x, t.y);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ---------- Boyut ve döngü ----------
+  function resize() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (mode !== "battle") { V = h > w * 1.1 || (window.innerWidth < 600 && h > w * 0.75); W = V ? 300 : 480; H = V ? 430 : 250; CELL = V ? 56 : 44; }
+    const sc = Math.max(0.3, Math.min(w / W, h / H));
+    const cw = Math.floor(W * sc), ch = Math.floor(H * sc), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.style.width = cw + "px"; canvas.style.height = ch + "px";
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    drawField();
+    if (mode === "battle" && B) {
+      if (!paused && !B.over) { acc += dt * speed; while (acc >= STEP) { step(STEP); acc -= STEP; if (B.over) break; } }
+      else if (B.over) stepFx(B.parts, B.texts, dt);
+      drawBattle();
+    } else {
+      stepFx(fxParts, fxTexts, dt);
+      drawSlots();
+      drawFx(fxParts, fxTexts);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  buildShop();
+  refresh();
+  setInfo(`Seviye ${S.level} rakibi sağda: <b>${describeEnemy()}</b>.`);
+  resize();
+  requestAnimationFrame(frame);
+  if (location.hash === "#dbg") window.__dbg = { get S() { return S; }, set S(v) { S = v; }, get enemy() { return enemy; }, set enemy(v) { enemy = v; }, enemyArmy, buy, autoMerge, startBattle, backToBuild, show, refresh, price, slotPrice, slotBuy: () => ui.slot.click(), step: (n) => { for (let i = 0; i < n && B && !B.over; i++) step(STEP); return B; }, get B() { return B; }, BEATEN_BY };
+})();
+</script>
+</body>
+</html>

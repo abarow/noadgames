@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1420">
+  <title>Silah Atölyesi</title>
+  <meta name="description" content="Borularla çekirdeğe bağla, namlu, roket, lazer ve alevi birleştir. Kendi süper silahını kur, robot dalgalarını durdur.">
+  <link rel="canonical" href="https://abarow.com/noadgames/silah-atolyesi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Silah Atölyesi · Mini Oyunlar">
+  <meta property="og:description" content="Borularla çekirdeğe bağla, namlu, roket, lazer ve alevi birleştir. Kendi süper silahını kur, robot dalgalarını durdur.">
+  <meta property="og:url" content="https://abarow.com/noadgames/silah-atolyesi/">
+  <style>
+    :root { --bg:#0d1420; --panel:rgba(255,255,255,.07); --panel-hover:rgba(255,255,255,.14); --text:#eef3fb; --muted:#9fb0c8; --accent:#38bdf8; --danger:#ef4444; --gold:#fbbf24; --ok:#4ade80; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; touch-action:none; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(ellipse at top,#1b2a44 0%,var(--bg) 65%); background-color:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+    #app { position:fixed; inset:0; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
+    .hud { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; height:42px; }
+    .stats { display:flex; gap:14px; font-size:14px; color:var(--muted); white-space:nowrap; align-items:baseline; }
+    .stats b { color:var(--text); font-size:17px; font-variant-numeric:tabular-nums; }
+    .stats .gear b { color:var(--gold); }
+    .hidden { display:none !important; }
+    .actions { display:flex; gap:6px; }
+    .icon-btn { width:38px; height:38px; display:grid; place-items:center; background:var(--panel); border:0; border-radius:10px; color:var(--text); cursor:pointer; text-decoration:none; font:inherit; font-weight:800; font-size:14px; }
+    .icon-btn:hover { background:var(--panel-hover); }
+    .icon-btn:disabled { opacity:.35; cursor:default; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #main { flex:1; min-height:0; width:100%; max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+    #stageWrap { flex:1 1 0; min-height:150px; min-width:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    #stage { border-radius:12px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.55); }
+    canvas#cv { display:block; touch-action:none; }
+    #panel { flex:none; width:100%; max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:7px; }
+    @media (min-aspect-ratio: 1/1) {
+      #main { flex-direction:row; }
+      #panel { width:340px; max-width:none; margin:0; overflow-y:auto; touch-action:pan-y; }
+      #panel > :first-child { margin-top:auto; } #panel > :last-child { margin-bottom:auto; }
+    }
+    body.battle #panel { display:none; }
+    .meter { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+    .meter .bar { flex:1; height:10px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+    .meter .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#22d3ee,#38bdf8); border-radius:99px; transition:width .2s; }
+    .meter.over .bar i { background:linear-gradient(90deg,#f97316,#ef4444); }
+    .meter b { color:var(--text); font-variant-numeric:tabular-nums; }
+    .statline { font-size:12.5px; color:var(--muted); line-height:1.35; }
+    .statline b { color:var(--text); }
+    .palette { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .tool { position:relative; aspect-ratio:1; max-height:58px; border-radius:10px; border:2px solid transparent; background:var(--panel); padding:0; cursor:pointer; display:grid; place-items:center; color:var(--text); font:inherit; }
+    .tool:hover { background:var(--panel-hover); }
+    .tool canvas { width:80%; height:80%; pointer-events:none; }
+    .tool.sel { border-color:var(--accent); background:rgba(56,189,248,.18); }
+    .tool.locked canvas { opacity:.28; filter:grayscale(1); }
+    .tool .price { position:absolute; left:0; right:0; bottom:1px; font-size:10px; font-weight:800; color:var(--gold); text-align:center; pointer-events:none; }
+    .tool .lock { position:absolute; top:1px; right:3px; font-size:10px; pointer-events:none; }
+    .info { margin:0; min-height:2.7em; font-size:13px; color:var(--muted); line-height:1.35; }
+    .info b { color:var(--text); }
+    .combos { display:flex; flex-wrap:wrap; gap:5px; min-height:22px; }
+    .chip { font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; background:rgba(251,191,36,.16); color:#fde68a; }
+    .chip.warn { background:rgba(239,68,68,.16); color:#fca5a5; }
+    .chip.none { background:transparent; color:var(--muted); font-weight:400; padding-left:0; }
+    .srow { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .sbtn { border:0; border-radius:10px; padding:8px 4px; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.2; }
+    .sbtn:hover { background:var(--panel-hover); }
+    .sbtn:disabled { opacity:.38; cursor:default; }
+    .sbtn small { display:block; color:var(--gold); font-size:11px; }
+    .btn { border:0; border-radius:999px; padding:.7em 2em; font:inherit; font-weight:800; font-size:1.05em; color:#04202b; background:var(--accent); cursor:pointer; }
+    .btn.secondary { background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.25); font-size:.95em; }
+    #btnFight { width:100%; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(6,10,20,.78); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:fade .2s ease-out; touch-action:pan-y; overflow-y:auto; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:470px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; }
+    .title { margin:0; font-size:36px; font-weight:800; line-height:1.1; }
+    .title .accent { color:var(--accent); }
+    .title.bad { color:var(--danger); }
+    .title.good { color:var(--ok); }
+    .help { list-style:none; margin:0; padding:0; display:grid; gap:7px; color:var(--muted); line-height:1.4; font-size:14.5px; text-align:left; }
+    .help strong, .help b { color:var(--text); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .hint { color:var(--muted); font-size:13.5px; margin:0; line-height:1.4; }
+    .hint b { color:var(--text); }
+    .big { font-size:44px; font-weight:800; color:var(--gold); line-height:1; font-variant-numeric:tabular-nums; }
+    .recipes { list-style:none; margin:0; padding:0; display:grid; gap:8px; text-align:left; font-size:14px; color:var(--muted); line-height:1.35; }
+    .recipes li { background:var(--panel); border-radius:10px; padding:8px 10px; }
+    .recipes b { color:#fde68a; }
+    .recipes li.found b::after { content:" ✓"; color:var(--ok); }
+    @media (max-height:640px) and (max-aspect-ratio: 1/1) {
+      .info { min-height:0; font-size:12px; }
+      .statline { font-size:11.5px; }
+      .tool { max-height:46px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } .meter .bar i { transition:none; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="stats">
+      <span>Dalga <b id="hudWave">1</b></span>
+      <span class="gear">⚙ <b id="hudGears">0</b></span>
+      <span id="hudLeftWrap" class="hidden">Kalan <b id="hudLeft">0</b></span>
+    </div>
+    <div class="actions">
+      <a class="icon-btn" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></a>
+      <button class="icon-btn hidden" id="btnSpeed" title="Hız" aria-label="Oyun hızı">1×</button>
+      <button class="icon-btn" id="btnPause" title="Duraklat (P)" aria-label="Duraklat" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMute" title="Ses (M)" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="stageWrap"><div id="stage"><canvas id="cv" aria-label="Atölye ızgarası"></canvas></div></div>
+    <aside id="panel">
+      <div class="meter" id="meter"><span>⚡ Enerji</span><div class="bar"><i id="enBar"></i></div><b id="enTxt">0/6</b></div>
+      <div class="statline" id="statLine"></div>
+      <div class="palette" id="palette"></div>
+      <p class="info" id="info"></p>
+      <div class="combos" id="combos"></div>
+      <div class="srow">
+        <button class="sbtn" id="btnCore"></button>
+        <button class="sbtn" id="btnGrow"></button>
+        <button class="sbtn" id="btnRecipes">Tarifler<small>birleşimler</small></button>
+        <button class="sbtn" id="btnClear">Temizle<small>&nbsp;</small></button>
+      </div>
+      <button class="btn" id="btnFight">Dalga 1 ▶</button>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay" id="menuScreen">
+  <div class="card">
+    <h1 class="title">Silah <span class="accent">Atölyesi</span></h1>
+    <ul class="help">
+      <li>🔧 Alttan bir <b>parça seç</b>, ızgaraya dokun: yerleşir. Aynı parçaya tekrar dokun: <b>döner</b>.</li>
+      <li>🔌 Silahlar ancak <b>borularla çekirdeğe bağlıysa</b> çalışır (borularda mavi akış görünür).</li>
+      <li>🧩 Yan yana silahlar <b>birleşik silah</b> olur: çift namlu, napalm roketi, ray tüfeği…</li>
+      <li>🤖 Dalgayı başlat: makinen robotlara kendisi ateş eder. <b>Dişli ⚙</b> kazan, yeni parça aç.</li>
+    </ul>
+    <div class="row" id="menuButtons">
+      <button class="btn" id="btnPlay">Atölyeye Gir</button>
+      <button class="btn secondary hidden" id="btnNew">Yeni Oyun</button>
+    </div>
+    <p class="hint">Bilgisayarda: sağ tık siler, <b>R</b> döndürür, <b>Enter</b> dalgayı başlatır.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="card">
+    <h2 class="title">Duraklatıldı</h2>
+    <div class="row"><button class="btn" id="btnResume">Devam Et</button><button class="btn secondary" id="btnQuit">Atölyeye Dön</button></div>
+    <p class="hint">Atölyeye dönersen bu dalga baştan başlar; topladığın dişliler sende kalır.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultScreen">
+  <div class="card">
+    <h2 class="title" id="resTitle"></h2>
+    <div class="big" id="resGears"></div>
+    <p class="hint" id="resText"></p>
+    <button class="btn" id="btnBack">Atölyeye Dön</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="recipeScreen">
+  <div class="card">
+    <h2 class="title">Birleşim <span class="accent">Tarifleri</span></h2>
+    <ul class="recipes" id="recipeList"></ul>
+    <button class="btn" id="btnRecipeClose">Tamam</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const W = 480, N = 9, C = 4, CS = 16, BM = 24, BS = 48, MID = W / 2, STEP = 1 / 60, MAX_CORE = 8;
+  const ZOOM = 1.4, VIEW = MID / ZOOM; // savaş kamerası: makineyi büyük göster
+  const canvas = $("cv"), ctx = canvas.getContext("2d"), wrap = $("stageWrap");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const store = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* yoksay */ } };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
+  const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return Math.abs(d); };
+  function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  // Yönler: 0 doğu (sağ), 1 güney (alt), 2 batı (sol), 3 kuzey (üst)
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const FROM = ["sağdan", "alttan", "soldan", "üstten"];
+
+  const PARTS = {
+    core:   { name: "Çekirdek", ports: [0, 1, 2, 3], en: 0, cost: 0, desc: "Enerji kaynağı. Yükselttikçe daha çok enerji ve can verir." },
+    pipe:   { name: "Düz boru", ports: [0, 2], en: 0, cost: 0, desc: "Enerjiyi düz iletir. Parmağını sürükleyerek boru döşeyebilirsin." },
+    elbow:  { name: "Köşe boru", ports: [0, 1], en: 0, cost: 0, desc: "Enerjiyi 90° döndürür." },
+    tee:    { name: "T boru", ports: [0, 1, 2], en: 0, cost: 15, desc: "Enerjiyi üç yöne ayırır." },
+    cross:  { name: "Artı boru", ports: [0, 1, 2, 3], en: 0, cost: 25, sym: true, desc: "Dört yöne birden bağlanır." },
+    gun:    { name: "Namlu", weapon: true, en: 1, cost: 0, desc: "Bakan yöne hızlı mermi atar. Zırhlı robotlara az işler." },
+    rocket: { name: "Roket", weapon: true, en: 2, cost: 40, desc: "Yavaş ama güdümlü; patlayınca etraftaki robotlara da vurur." },
+    laser:  { name: "Lazer", weapon: true, en: 2, cost: 60, desc: "Sürekli ışın. Zırhı deler." },
+    flame:  { name: "Alev", weapon: true, en: 2, cost: 55, desc: "Kısa menzil; önündeki tüm robotları yakar." },
+    shock:  { name: "Şok bobini", ports: [0, 1, 2, 3], en: 2, cost: 75, sym: true, desc: "Her yöne: yakındaki robota yıldırım atar, 3 robota sıçrar. Boru gibi enerji de iletir." },
+    shield: { name: "Kalkan", ports: [0, 1, 2, 3], en: 1, cost: 40, sym: true, desc: "+40 kalkan. Hasar almayınca kendini doldurur. Enerji iletir." },
+    magnet: { name: "Mıknatıs", ports: [0, 1, 2, 3], en: 1, cost: 45, sym: true, desc: "Yakındaki robotları yavaşlatır, yakında yok olanlardan +%50 dişli. Enerji iletir." },
+    boost:  { name: "Güçlendirici", ports: [0, 2], en: 1, cost: 90, desc: "İçinden geçen enerjiyle beslenen her silah %35 daha çok hasar verir." },
+    erase:  { name: "Sil", cost: 0, desc: "Dokunduğun parçayı kaldırır (bilgisayarda sağ tık da siler)." },
+  };
+  const PALETTE = ["pipe", "elbow", "tee", "cross", "gun", "rocket", "laser", "flame", "shock", "shield", "magnet", "boost", "erase"];
+  const BASE_UNLOCK = ["pipe", "elbow", "gun", "erase"];
+  const WNAME = { gun: "Namlu", rocket: "Roket", laser: "Lazer", flame: "Alev" };
+  const PAIRS = [
+    { a: "rocket", b: "flame", flag: "napalm", name: "Napalm Roketi", txt: "Roket + Alev yan yana: patlama yere yanan ateş bırakır." },
+    { a: "gun", b: "magnet", flag: "rail", name: "Ray Tüfeği", txt: "Namlu + Mıknatıs yan yana: mermi 3 robotu deler, zırhı geçer." },
+    { a: "laser", b: "shock", flag: "plasma", name: "Plazma Lazer", txt: "Lazer + Şok yan yana: ışın yanındaki robota da sıçrar." },
+    { a: "shield", b: "shock", flag: "electro", name: "Elektro Kalkan", txt: "Kalkan + Şok yan yana: makineye değen robotlar çarpılır." },
+  ];
+  const STATS = {
+    gun: { rate: 2.4, dmg: 9, range: 215, cone: 0.75, spd: 380 },
+    rocket: { rate: 0.55, dmg: 26, range: 250, cone: 1.2, spd: 170, splash: 38 },
+    laser: { dps: 26, range: 185, cone: 0.65 },
+    flame: { dps: 34, range: 82, cone: 0.55 },
+    shock: { rate: 0.9, dmg: 16, range: 115, jump: 75 },
+  };
+  const BASE_DPS = { gun: 21.6, rocket: 21, laser: 26, flame: 30, shock: 30 };
+  const ROBOTS = {
+    bot:    { hp: 30, sp: 30, r: 9, dmg: 5, gear: 2, col: "#94a3b8" },
+    fast:   { hp: 14, sp: 62, r: 7, dmg: 3, gear: 1, col: "#fbbf24" },
+    bomber: { hp: 24, sp: 42, r: 9, dmg: 0, boom: 22, gear: 2, col: "#f87171" },
+    tank:   { hp: 100, sp: 16, r: 13, dmg: 8, gear: 5, armor: true, col: "#64748b" },
+    boss:   { hp: 380, sp: 12, r: 24, dmg: 22, gear: 40, armor: true, col: "#a855f7" },
+  };
+  const NEW_ROBOT = {
+    2: "Yeni robot: <b>Fırfır</b>. Küçük ve çok hızlı.",
+    3: "Yeni robot: <b>Bombacı</b>. Makineye değince patlar.",
+    4: "Yeni robot: <b>Zırhlı</b>. Mermi ve rokete dayanıklı; lazer, alev ve şok tam vurur.",
+    5: "Dikkat: <b>Dev Robot</b> geliyor! Zırhlı ve çok dayanıklı.",
+  };
+
+  // ---------- Kalıcı durum ----------
+  function emptyGrid() { return Array.from({ length: N }, () => Array(N).fill(null)); }
+  function fresh() {
+    const grid = emptyGrid();
+    grid[C][C] = { t: "core", r: 0 };
+    grid[C][C + 1] = { t: "pipe", r: 0 };
+    grid[C][C + 2] = { t: "gun", r: 0 };
+    return { v: 1, grid, size: 5, coreLvl: 1, gears: 0, wave: 1, best: 0, unlocked: BASE_UNLOCK.slice(), found: [] };
+  }
+  function loadState() {
+    try {
+      const o = JSON.parse(load("silah.state"));
+      if (!o || o.v !== 1 || !Array.isArray(o.grid)) return null;
+      const grid = emptyGrid();
+      o.grid.forEach((s, i) => {
+        if (!s || i >= N * N) return;
+        const [t, r] = String(s).split(":");
+        if (PARTS[t] && t !== "core" && t !== "erase") grid[Math.floor(i / N)][i % N] = { t, r: (Number(r) || 0) & 3 };
+      });
+      grid[C][C] = { t: "core", r: 0 };
+      const unlocked = [...new Set([...BASE_UNLOCK, ...(o.unlocked || []).filter((t) => PARTS[t])])];
+      return { v: 1, grid, size: [5, 7, 9].includes(o.size) ? o.size : 5, coreLvl: clamp(o.coreLvl | 0, 1, MAX_CORE), gears: Math.max(0, o.gears | 0), wave: Math.max(1, o.wave | 0), best: Math.max(0, o.best | 0), unlocked, found: Array.isArray(o.found) ? o.found.filter((x) => typeof x === "string") : [] };
+    } catch { return null; }
+  }
+  function saveState() {
+    const g = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = S.grid[y][x]; g.push(c && c.t !== "core" ? c.t + ":" + c.r : ""); }
+    store("silah.state", JSON.stringify({ ...S, grid: g }));
+    store("silah.best", S.best);
+  }
+  const saved = loadState();
+  let S = saved || fresh();
+
+  // ---------- Bağlantı ve analiz ----------
+  const key = (x, y) => y * N + x;
+  function portsOf(t, r) { const P = PARTS[t]; if (P.weapon) return [(r + 2) % 4]; return P.ports.map((p) => (p + r) % 4); }
+  function usable(x, y) { const h = (S.size - 1) / 2; return x >= 0 && y >= 0 && x < N && y < N && Math.abs(x - C) <= h && Math.abs(y - C) <= h; }
+  function cellAt(x, y) { return usable(x, y) ? S.grid[y][x] : null; }
+  function linked(x, y, d) {
+    const a = cellAt(x, y), b = cellAt(x + DIRS[d][0], y + DIRS[d][1]);
+    return !!(a && b && portsOf(a.t, a.r).includes(d) && portsOf(b.t, b.r).includes((d + 2) % 4));
+  }
+  const coreCap = () => 4 + 2 * S.coreLvl;
+  const coreHp = () => 120 + 20 * (S.coreLvl - 1);
+
+  function analyze() {
+    const on = new Set([key(C, C)]), boost = new Map([[key(C, C), 0]]), q = [[C, C]];
+    while (q.length) {
+      const [x, y] = q.shift(), b = boost.get(key(x, y));
+      for (let d = 0; d < 4; d++) {
+        if (!linked(x, y, d)) continue;
+        const nx = x + DIRS[d][0], ny = y + DIRS[d][1], k = key(nx, ny);
+        if (on.has(k)) continue;
+        on.add(k); boost.set(k, b + (S.grid[ny][nx].t === "boost" ? 1 : 0)); q.push([nx, ny]);
+      }
+    }
+    const cells = [];
+    let used = 0, unpowered = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const c = cellAt(x, y); if (!c) continue;
+      const p = on.has(key(x, y));
+      cells.push({ x, y, t: c.t, r: c.r, on: p });
+      if (p) used += PARTS[c.t].en || 0;
+      else if (PARTS[c.t].en) unpowered++;
+    }
+    const cap = coreCap(), eff = used > cap ? cap / used : 1;
+    const onCell = (x, y, t) => { const c = cellAt(x, y); return c && on.has(key(x, y)) && (!t || c.t === t) ? c : null; };
+    // Bataryalar: aynı tür, aynı yöne bakan, yan yana silahlar
+    const batt = new Map(), combos = [];
+    for (const c of cells) {
+      if (!c.on || !WNAME[c.t] || batt.has(key(c.x, c.y))) continue;
+      const comp = [c], seen = new Set([key(c.x, c.y)]);
+      for (let i = 0; i < comp.length; i++) {
+        for (const [dx, dy] of DIRS) {
+          const nx = comp[i].x + dx, ny = comp[i].y + dy, n = onCell(nx, ny, c.t);
+          if (n && n.r === c.r && !seen.has(key(nx, ny))) { seen.add(key(nx, ny)); comp.push({ x: nx, y: ny }); }
+        }
+      }
+      for (const m of comp) batt.set(key(m.x, m.y), comp.length);
+      if (comp.length >= 2) {
+        const nm = WNAME[c.t];
+        combos.push(comp.length === 2 ? "Çift " + nm : comp.length === 3 ? "Üçlü " + nm : nm + " Bataryası ×" + comp.length);
+      }
+    }
+    // Farklı parçaların birleşimi
+    const flags = new Map();
+    let electro = 0;
+    for (const pr of PAIRS) {
+      let any = false;
+      for (const c of cells) {
+        if (!c.on || c.t !== pr.a) continue;
+        const touch = DIRS.some(([dx, dy]) => onCell(c.x + dx, c.y + dy, pr.b));
+        if (!touch) continue;
+        any = true;
+        if (pr.flag === "electro") electro++;
+        else { const f = flags.get(key(c.x, c.y)) || {}; f[pr.flag] = true; flags.set(key(c.x, c.y), f); }
+      }
+      if (any) combos.push(pr.name);
+    }
+    const weapons = [], magnets = [];
+    let shields = 0, power = 0;
+    for (const c of cells) {
+      if (!c.on) continue;
+      if (c.t === "shield") shields++;
+      if (c.t === "magnet") magnets.push(c);
+      if (!STATS[c.t]) continue;
+      const k = key(c.x, c.y), size = batt.get(k) || 1, f = flags.get(k) || {};
+      const w = { t: c.t, gx: c.x, gy: c.y, r: c.r, dmgMul: 1 + 0.35 * (boost.get(k) || 0), rateMul: eff * Math.min(1.6, 1 + 0.15 * (size - 1)), flags: f };
+      weapons.push(w);
+      power += BASE_DPS[c.t] * w.dmgMul * w.rateMul * (f.napalm || f.rail || f.plasma ? 1.3 : 1);
+    }
+    return { on, cells, used, cap, eff, unpowered, combos, weapons, magnets, shields, electro, power };
+  }
+
+  // ---------- Dalgalar ----------
+  function waveDirs(w) { if (w <= 2) return [0]; if (w <= 5) return [0, 3]; if (w <= 8) return [0, 1, 3]; return [0, 1, 2, 3]; }
+  function wavePlan(w) {
+    const rng = mulberry32(Math.imul(w + 11, 2654435761) ^ 0x5bd1e995), dirs = waveDirs(w);
+    rng(); rng();
+    const n = 4 + Math.round(w * 1.8), gap = Math.max(0.4, 1.5 - w * 0.05), out = [];
+    let t = 1;
+    for (let i = 0; i < n; i++) {
+      const r = rng();
+      let type = "bot";
+      if (w >= 4 && r < Math.min(0.22, 0.04 + w * 0.015)) type = "tank";
+      else if (w >= 2 && r < 0.45) type = "fast";
+      else if (w >= 3 && r < 0.62) type = "bomber";
+      const dr = dirs[Math.floor(rng() * dirs.length)];
+      out.push({ t, type, dir: type === "tank" && w < 9 ? 0 : dr, off: rng() * 2 - 1 });
+      t += gap * (0.6 + rng() * 0.8);
+      if (w >= 6 && rng() < 0.15) t -= gap * 0.5;
+    }
+    if (w % 5 === 0) out.push({ t: t + 1.5, type: "boss", dir: w <= 10 ? 0 : dirs[(w / 5) % dirs.length], off: 0 });
+    return out;
+  }
+
+  // ---------- Ses ----------
+  let AC = null, muted = load("silah.muted") === "1";
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, type = "square", v = 0.04, f2 = null, delay = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  let noiseBuf = null;
+  function noise(d, v = 0.08, freq = 900) {
+    if (muted) return; const a = ac(); if (!a) return;
+    if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    s.buffer = noiseBuf; f.type = "lowpass"; f.frequency.value = freq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  const lastS = {};
+  const thr = (n, gap) => { const now = performance.now(); if ((lastS[n] || 0) + gap > now) return false; lastS[n] = now; return true; };
+  const sfx = {
+    place: () => tone(520, 0.07, "triangle", 0.06, 720),
+    rotate: () => tone(380, 0.05, "triangle", 0.05, 470),
+    erase: () => tone(300, 0.09, "sawtooth", 0.035, 140),
+    deny: () => tone(150, 0.14, "square", 0.04),
+    buy: () => { tone(660, 0.1, "triangle", 0.06); tone(990, 0.18, "triangle", 0.06, null, 0.09); },
+    gun: () => thr("gun", 70) && tone(900, 0.05, "square", 0.016, 500),
+    rocket: () => thr("rk", 120) && noise(0.18, 0.04, 1600),
+    boom: () => thr("boom", 80) && noise(0.35, 0.11, 500),
+    zap: () => thr("zap", 90) && tone(1400, 0.08, "sawtooth", 0.022, 300),
+    pop: () => thr("pop", 50) && tone(240, 0.08, "square", 0.035, 90),
+    hit: () => thr("hit", 160) && tone(110, 0.15, "sawtooth", 0.05, 60),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.06, null, i * 0.1)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.22, "sawtooth", 0.035, null, i * 0.14)),
+  };
+
+  // ---------- Çizim yardımcıları ----------
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function arm(g, x1, y1, x2, y2, s, on, tm) {
+    g.lineCap = "butt";
+    g.strokeStyle = "#162032"; g.lineWidth = s * 0.36; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    g.strokeStyle = "#7c8ba1"; g.lineWidth = s * 0.25; g.stroke();
+    g.strokeStyle = on ? "#38bdf8" : "#334155"; g.lineWidth = s * 0.09;
+    if (on && !reducedMotion) { g.setLineDash([s * 0.12, s * 0.1]); g.lineDashOffset = -tm * s * 0.7; }
+    g.stroke(); g.setLineDash([]);
+  }
+  function drawPart(g, t, r, cx, cy, s, on, tm) {
+    const P = PARTS[t];
+    g.save(); g.translate(cx, cy);
+    if (t === "core") {
+      for (let d = 0; d < 4; d++) arm(g, 0, 0, DIRS[d][0] * s / 2, DIRS[d][1] * s / 2, s, true, tm);
+      const pulse = reducedMotion ? 1 : 0.85 + 0.15 * Math.sin(tm * 4);
+      g.fillStyle = "#0f172a"; g.strokeStyle = "#38bdf8"; g.lineWidth = s * 0.06;
+      g.beginPath(); g.arc(0, 0, s * 0.4, 0, TAU); g.fill(); g.stroke();
+      const gr = g.createRadialGradient(0, 0, 1, 0, 0, s * 0.3);
+      gr.addColorStop(0, "#f0f9ff"); gr.addColorStop(0.45, "#38bdf8"); gr.addColorStop(1, "rgba(56,189,248,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, s * 0.3 * pulse, 0, TAU); g.fill();
+      g.restore(); return;
+    }
+    if (P.weapon) {
+      g.rotate(r * Math.PI / 2);
+      arm(g, -s / 2, 0, -s * 0.15, 0, s, on, tm);
+      if (!on) g.globalAlpha *= 0.55;
+      g.lineWidth = s * 0.05; g.strokeStyle = "#0b1220";
+      if (t === "gun") {
+        rr(g, -s * 0.3, -s * 0.27, s * 0.48, s * 0.54, s * 0.1); g.fillStyle = "#2563eb"; g.fill(); g.stroke();
+        g.fillStyle = "#cbd5e1"; g.fillRect(s * 0.1, -s * 0.09, s * 0.34, s * 0.18); g.strokeRect(s * 0.1, -s * 0.09, s * 0.34, s * 0.18);
+        g.fillStyle = "#64748b"; g.fillRect(s * 0.4, -s * 0.12, s * 0.09, s * 0.24);
+        g.fillStyle = "#93c5fd"; g.beginPath(); g.arc(-s * 0.08, 0, s * 0.08, 0, TAU); g.fill();
+      } else if (t === "rocket") {
+        rr(g, -s * 0.3, -s * 0.3, s * 0.44, s * 0.6, s * 0.1); g.fillStyle = "#15803d"; g.fill(); g.stroke();
+        for (const yy of [-0.15, 0.15]) {
+          g.fillStyle = "#a3e635"; g.fillRect(s * 0.04, (yy - 0.08) * s, s * 0.36, s * 0.16); g.strokeRect(s * 0.04, (yy - 0.08) * s, s * 0.36, s * 0.16);
+          g.fillStyle = "#ef4444"; g.beginPath(); g.moveTo(s * 0.4, (yy - 0.08) * s); g.lineTo(s * 0.5, yy * s); g.lineTo(s * 0.4, (yy + 0.08) * s); g.closePath(); g.fill();
+        }
+      } else if (t === "laser") {
+        g.fillStyle = "#7c3aed"; g.beginPath(); g.arc(-s * 0.05, 0, s * 0.27, 0, TAU); g.fill(); g.stroke();
+        g.fillStyle = "#e2e8f0"; g.fillRect(s * 0.1, -s * 0.06, s * 0.3, s * 0.12); g.strokeRect(s * 0.1, -s * 0.06, s * 0.3, s * 0.12);
+        g.fillStyle = on ? "#f0abfc" : "#64748b"; g.beginPath(); g.arc(s * 0.42, 0, s * 0.08, 0, TAU); g.fill();
+        g.fillStyle = "#c4b5fd"; g.beginPath(); g.arc(-s * 0.05, 0, s * 0.1, 0, TAU); g.fill();
+      } else if (t === "flame") {
+        rr(g, -s * 0.3, -s * 0.26, s * 0.42, s * 0.52, s * 0.1); g.fillStyle = "#ea580c"; g.fill(); g.stroke();
+        g.fillStyle = "#fdba74"; g.beginPath(); g.arc(-s * 0.1, 0, s * 0.12, 0, TAU); g.fill();
+        g.fillStyle = "#94a3b8"; g.beginPath(); g.moveTo(s * 0.1, -s * 0.1); g.lineTo(s * 0.48, -s * 0.2); g.lineTo(s * 0.48, s * 0.2); g.lineTo(s * 0.1, s * 0.1); g.closePath(); g.fill(); g.stroke();
+        if (on) { g.fillStyle = "#facc15"; g.beginPath(); g.arc(s * 0.46, 0, s * (0.06 + (reducedMotion ? 0 : 0.03 * Math.sin(tm * 20))), 0, TAU); g.fill(); }
+      }
+      g.restore(); return;
+    }
+    const ports = portsOf(t, r);
+    for (const d of ports) arm(g, 0, 0, DIRS[d][0] * s / 2, DIRS[d][1] * s / 2, s, on, tm);
+    if (!on && P.en) g.globalAlpha *= 0.55;
+    g.lineWidth = s * 0.05; g.strokeStyle = "#0b1220";
+    if (t === "shock") {
+      g.fillStyle = "#422006"; g.beginPath(); g.arc(0, 0, s * 0.31, 0, TAU); g.fill();
+      g.fillStyle = on ? "#facc15" : "#a3a3a3"; g.beginPath(); g.arc(0, 0, s * 0.25, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#78350f"; g.beginPath(); g.moveTo(s * 0.04, -s * 0.2); g.lineTo(-s * 0.11, s * 0.03); g.lineTo(0, s * 0.03); g.lineTo(-s * 0.05, s * 0.2); g.lineTo(s * 0.11, -s * 0.04); g.lineTo(0, -s * 0.04); g.closePath(); g.fill();
+    } else if (t === "shield") {
+      const hex = (rad) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } g.closePath(); };
+      hex(s * 0.33); g.fillStyle = "#075985"; g.fill(); g.strokeStyle = "#7dd3fc"; g.stroke();
+      hex(s * 0.19); g.fillStyle = on ? "#38bdf8" : "#475569"; g.fill();
+    } else if (t === "magnet") {
+      g.fillStyle = "#1e293b"; g.beginPath(); g.arc(0, 0, s * 0.31, 0, TAU); g.fill(); g.stroke();
+      g.lineCap = "butt"; g.lineWidth = s * 0.12; g.strokeStyle = "#dc2626";
+      g.beginPath(); g.moveTo(-s * 0.14, -s * 0.18); g.lineTo(-s * 0.14, 0); g.arc(0, 0, s * 0.14, Math.PI, 0, true); g.lineTo(s * 0.14, -s * 0.18); g.stroke();
+      g.strokeStyle = "#e5e7eb"; g.beginPath(); g.moveTo(-s * 0.14, -s * 0.24); g.lineTo(-s * 0.14, -s * 0.15); g.moveTo(s * 0.14, -s * 0.24); g.lineTo(s * 0.14, -s * 0.15); g.stroke();
+    } else if (t === "boost") {
+      rr(g, -s * 0.24, -s * 0.24, s * 0.48, s * 0.48, s * 0.08); g.fillStyle = "#a16207"; g.fill(); g.stroke();
+      g.rotate(r * Math.PI / 2); g.strokeStyle = on ? "#fde047" : "#78716c"; g.lineWidth = s * 0.07; g.lineCap = "round"; g.lineJoin = "round";
+      for (const ox of [-0.08, 0.06]) { g.beginPath(); g.moveTo((ox - 0.05) * s, -s * 0.12); g.lineTo((ox + 0.06) * s, 0); g.lineTo((ox - 0.05) * s, s * 0.12); g.stroke(); }
+    } else {
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(0, 0, s * 0.16, 0, TAU); g.fill(); g.strokeStyle = "#162032"; g.stroke();
+    }
+    g.restore();
+  }
+
+  // ---------- Arayüz ----------
+  const ui = {
+    wave: $("hudWave"), gears: $("hudGears"), leftWrap: $("hudLeftWrap"), left: $("hudLeft"),
+    enBar: $("enBar"), enTxt: $("enTxt"), meter: $("meter"), stat: $("statLine"), info: $("info"), combos: $("combos"),
+    core: $("btnCore"), grow: $("btnGrow"), clear: $("btnClear"), fight: $("btnFight"), pause: $("btnPause"), speed: $("btnSpeed"),
+  };
+  const screens = { menu: $("menuScreen"), pause: $("pauseScreen"), result: $("resultScreen"), recipe: $("recipeScreen") };
+  const anyOverlay = () => Object.values(screens).some((s) => !s.classList.contains("hidden"));
+  function show(name) { for (const [k, el] of Object.entries(screens)) el.classList.toggle("hidden", k !== name); }
+
+  let mode = "build", tool = "pipe", A = analyze(), hover = null, drag = null, pendingBuy = null, clearArm = 0, newArm = 0;
+  const rotMem = {};
+  const toolBtns = {};
+
+  function buildPalette() {
+    const pal = $("palette"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (const t of PALETTE) {
+      const b = document.createElement("button");
+      b.className = "tool"; b.type = "button"; b.title = PARTS[t].name; b.setAttribute("aria-label", PARTS[t].name);
+      const cv = document.createElement("canvas"); cv.width = cv.height = Math.round(40 * dpr);
+      const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      if (t === "erase") {
+        g.fillStyle = "#7f1d1d"; g.beginPath(); g.arc(20, 20, 15, 0, TAU); g.fill();
+        g.strokeStyle = "#fecaca"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(13, 13); g.lineTo(27, 27); g.moveTo(27, 13); g.lineTo(13, 27); g.stroke();
+      } else drawPart(g, t, 0, 20, 20, 34, true, 0.3);
+      const price = document.createElement("span"); price.className = "price";
+      const lock = document.createElement("span"); lock.className = "lock"; lock.textContent = "🔒";
+      b.append(cv, price, lock);
+      b.addEventListener("click", () => pickTool(t));
+      pal.appendChild(b); toolBtns[t] = { b, price, lock };
+    }
+  }
+  function refreshPalette() {
+    for (const t of PALETTE) {
+      const { b, price, lock } = toolBtns[t], locked = !S.unlocked.includes(t);
+      b.classList.toggle("locked", locked); b.classList.toggle("sel", t === tool);
+      price.textContent = locked ? PARTS[t].cost + "⚙" : ""; lock.style.display = locked ? "" : "none";
+    }
+  }
+  function partInfo(t) {
+    const P = PARTS[t];
+    return `<b>${P.name}</b>${P.en ? " · ⚡" + P.en : ""} — ${P.desc}`;
+  }
+  function setInfo(html) { ui.info.innerHTML = html; }
+  function pickTool(t) {
+    ac();
+    if (!S.unlocked.includes(t)) {
+      const cost = PARTS[t].cost;
+      if (S.gears < cost) { setInfo(`🔒 <b>${PARTS[t].name}</b> kilitli: ${cost}⚙ gerekiyor (sende ${S.gears}). Dalgaları geçerek dişli topla.<br>${PARTS[t].desc}`); sfx.deny(); pendingBuy = null; return; }
+      if (pendingBuy !== t) { pendingBuy = t; setInfo(`🔓 <b>${PARTS[t].name}</b>: ${PARTS[t].desc}<br><b>Kilidi açmak için tekrar dokun (${cost}⚙).</b>`); tone(600, 0.05, "triangle", 0.04); return; }
+      S.gears -= cost; S.unlocked.push(t); pendingBuy = null; sfx.buy();
+      tool = t; saveState(); refreshAll(); setInfo("✅ Açıldı! " + partInfo(t)); return;
+    }
+    pendingBuy = null; tool = t; refreshPalette(); setInfo(partInfo(t));
+  }
+
+  function nextDirsText(w) { return waveDirs(w).map((d) => FROM[d]).join(", "); }
+  function refreshAll() {
+    A = analyze();
+    ui.wave.textContent = S.wave; ui.gears.textContent = S.gears;
+    ui.enBar.style.width = Math.min(100, A.used / A.cap * 100) + "%";
+    ui.enTxt.textContent = A.used + "/" + A.cap;
+    ui.meter.classList.toggle("over", A.used > A.cap);
+    let st = `Ateş gücü <b>${Math.round(A.power)}</b> · Can <b>${coreHp()}</b>` + (A.shields ? ` · Kalkan <b>${A.shields * 40}</b>` : "") + ` · Robotlar <b>${nextDirsText(S.wave)}</b>`;
+    if (A.used > A.cap) st += ` <br><span style="color:#fca5a5">Aşırı yük! Silahlar %${Math.round(A.eff * 100)} hızda. Çekirdeği yükselt ya da parça azalt.</span>`;
+    ui.stat.innerHTML = st;
+    ui.combos.innerHTML = "";
+    const chip = (txt, cls) => { const s = document.createElement("span"); s.className = "chip" + (cls ? " " + cls : ""); s.textContent = txt; ui.combos.appendChild(s); };
+    if (A.unpowered) chip(`⚠ ${A.unpowered} parça bağlı değil`, "warn");
+    if (A.combos.length) A.combos.forEach((n) => chip("🧩 " + n));
+    else if (!A.unpowered) chip("Birleşik silah yok. Silahları yan yana koymayı dene!", "none");
+    let foundNew = false;
+    for (const n of A.combos) {
+      const id = PAIRS.find((p) => p.name === n) ? n : "batarya";
+      if (!S.found.includes(id)) { S.found.push(id); foundNew = true; }
+    }
+    if (foundNew) { saveState(); tone(880, 0.12, "triangle", 0.05); tone(1320, 0.16, "triangle", 0.05, null, 0.1); }
+    const coreCost = 30 * S.coreLvl;
+    if (S.coreLvl >= MAX_CORE) { ui.core.innerHTML = "Çekirdek<small>en üst</small>"; ui.core.disabled = true; }
+    else { ui.core.innerHTML = `Çekirdek ⬆<small>${coreCost}⚙</small>`; ui.core.disabled = S.gears < coreCost; }
+    if (S.size >= 9) { ui.grow.innerHTML = "Genişlet<small>en büyük</small>"; ui.grow.disabled = true; }
+    else { const gc = S.size === 5 ? 60 : 150; ui.grow.innerHTML = `Genişlet<small>${gc}⚙</small>`; ui.grow.disabled = S.gears < gc; }
+    ui.fight.textContent = `Dalga ${S.wave} ▶`;
+    refreshPalette();
+  }
+
+  function changed(silent) { saveState(); refreshAll(); if (!silent) { /* çizim her karede güncellenir */ } }
+
+  function autoRot(t, x, y, fromDir) {
+    if (PARTS[t].sym) return 0;
+    const start = rotMem[t] || 0;
+    let best = start, bestScore = -1;
+    for (let i = 0; i < 4; i++) {
+      const r = (start + i) % 4, ports = portsOf(t, r);
+      let sc = 0;
+      for (const d of ports) {
+        const nx = x + DIRS[d][0], ny = y + DIRS[d][1], n = cellAt(nx, ny);
+        if (n && portsOf(n.t, n.r).includes((d + 2) % 4)) sc += A.on.has(key(nx, ny)) ? 3 : 1;
+        if (fromDir != null && d === (fromDir + 2) % 4) sc += 4;
+      }
+      if (PARTS[t].weapon) { const [fx, fy] = DIRS[r]; if (fx * (x - C) + fy * (y - C) > 0) sc += 0.5; }
+      if (sc > bestScore) { bestScore = sc; best = r; }
+    }
+    return best;
+  }
+  function place(x, y, t, fromDir) {
+    S.grid[y][x] = { t, r: autoRot(t, x, y, fromDir) };
+    sfx.place(); changed();
+    setInfo(partInfo(t) + (PARTS[t].sym ? "" : " <i>(Döndürmek için tekrar dokun.)</i>"));
+  }
+  function act(x, y, initial, fromDir, forceErase) {
+    if (x === C && y === C) { if (initial) setInfo(partInfo("core")); return; }
+    if (!usable(x, y)) { if (initial) { setInfo("Bu alan kilitli. <b>Genişlet</b> ile atölyeyi büyüt."); sfx.deny(); } return; }
+    const cell = S.grid[y][x];
+    if (tool === "erase" || forceErase) { if (cell) { S.grid[y][x] = null; sfx.erase(); changed(); } return; }
+    if (!cell) { place(x, y, tool, fromDir); return; }
+    if (!initial) return;
+    if (cell.t === tool) {
+      if (PARTS[tool].sym) { setInfo(partInfo(tool)); return; }
+      cell.r = (cell.r + 1) % 4; rotMem[tool] = cell.r; sfx.rotate(); changed(); return;
+    }
+    S.grid[y][x] = { t: tool, r: autoRot(tool, x, y) }; sfx.place(); changed(); setInfo(partInfo(tool));
+  }
+  function cellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const lx = (e.clientX - rect.left) / rect.width * W, ly = (e.clientY - rect.top) / rect.height * W;
+    const x = Math.floor((lx - BM) / BS), y = Math.floor((ly - BM) / BS);
+    return x >= 0 && y >= 0 && x < N && y < N ? { x, y } : null;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    if (mode !== "build" || anyOverlay()) return;
+    e.preventDefault(); ac();
+    const c = cellFromEvent(e); if (!c) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* yoksay */ }
+    drag = { id: e.pointerId, last: c, erase: e.button === 2 };
+    act(c.x, c.y, true, null, drag.erase);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (mode !== "build") return;
+    const c = cellFromEvent(e);
+    hover = e.pointerType === "mouse" ? c : null;
+    if (!drag || drag.id !== e.pointerId || !c || (c.x === drag.last.x && c.y === drag.last.y)) return;
+    const dx = c.x - drag.last.x, dy = c.y - drag.last.y;
+    const dir = Math.abs(dx) + Math.abs(dy) === 1 ? DIRS.findIndex(([a, b]) => a === dx && b === dy) : null;
+    drag.last = c;
+    act(c.x, c.y, false, dir, drag.erase);
+  });
+  const endDrag = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => { hover = null; });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  ui.core.addEventListener("click", () => {
+    const cost = 30 * S.coreLvl; if (S.coreLvl >= MAX_CORE || S.gears < cost) return;
+    S.gears -= cost; S.coreLvl++; sfx.buy(); changed();
+    setInfo(`⚡ Çekirdek seviye <b>${S.coreLvl}</b>: enerji ${coreCap()}, can ${coreHp()}.`);
+  });
+  ui.grow.addEventListener("click", () => {
+    if (S.size >= 9) return; const cost = S.size === 5 ? 60 : 150; if (S.gears < cost) return;
+    S.gears -= cost; S.size += 2; sfx.buy(); changed();
+    setInfo(`📐 Atölye büyüdü: <b>${S.size}×${S.size}</b>.`);
+  });
+  ui.clear.addEventListener("click", () => {
+    if (Date.now() - clearArm > 2500) { clearArm = Date.now(); ui.clear.innerHTML = "Emin misin?<small>tekrar dokun</small>"; setTimeout(() => { if (Date.now() - clearArm >= 2500) ui.clear.innerHTML = "Temizle<small>&nbsp;</small>"; }, 2600); return; }
+    clearArm = 0; ui.clear.innerHTML = "Temizle<small>&nbsp;</small>";
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!(x === C && y === C)) S.grid[y][x] = null;
+    sfx.erase(); changed(); setInfo("Atölye temizlendi. Çekirdekten başlayarak yeniden kur.");
+  });
+  $("btnRecipes").addEventListener("click", () => {
+    const list = $("recipeList"); list.innerHTML = "";
+    const items = [{ id: "batarya", name: "Batarya", txt: "Aynı silahtan 2 veya daha fazlası yan yana ve aynı yöne bakıyorsa: her biri %15 daha hızlı (en çok %60)." }, ...PAIRS.map((p) => ({ id: p.name, name: p.name, txt: p.txt })),
+      { id: "-", name: "Güçlendirici", txt: "Enerji güçlendiriciden geçip bir silaha ulaşırsa o silah %35 daha çok vurur. Arka arkaya koyarsan etkisi toplanır." }];
+    for (const it of items) { const li = document.createElement("li"); if (S.found.includes(it.id)) li.className = "found"; li.innerHTML = `<b>${it.name}</b><br>${it.txt}`; list.appendChild(li); }
+    show("recipe");
+  });
+  $("btnRecipeClose").addEventListener("click", () => show(null));
+
+  // ---------- Savaş ----------
+  let B = null, paused = false, speed = 1, acc = 0, time = 0, shake = 0;
+  const wx = (gx) => MID + (gx - C) * CS;
+
+  function startWave() {
+    A = analyze();
+    if (!A.weapons.length) { setInfo("⚠ Çekirdeğe bağlı hiç silah yok! Bir silahı borularla çekirdeğe bağla."); sfx.deny(); return; }
+    const m = 1 + 0.12 * (S.wave - 1);
+    const machine = A.cells.map((c) => ({ ...c, wx: wx(c.x), wy: wx(c.y) }));
+    let ext = 0; for (const c of machine) ext = Math.max(ext, Math.hypot(c.wx - MID, c.wy - MID) + CS * 0.75);
+    B = {
+      t: 0, queue: wavePlan(S.wave), robots: [], bullets: [], rockets: [], fires: [], bolts: [], parts: [], texts: [],
+      hp: coreHp(), maxHp: coreHp(), shield: A.shields * 40, shieldMax: A.shields * 40, lastHit: -9, earned: 0, dmgDir: [0, 0, 0, 0], dmgBy: {},
+      machine, ext, mult: m, over: false, endT: 0, hitFlash: 0,
+      weapons: A.weapons.map((w) => ({ ...w, x: wx(w.gx), y: wx(w.gy), a: w.r * Math.PI / 2, cd: Math.random() * 0.5, beam: null, firing: false, tgt: null })),
+      magnets: A.magnets.map((c) => ({ x: wx(c.x), y: wx(c.y) })), electro: A.electro,
+    };
+    B.total = B.queue.length;
+    mode = "battle"; paused = false; acc = 0; hover = null; drag = null;
+    document.body.classList.add("battle");
+    ui.pause.disabled = false; ui.speed.classList.remove("hidden"); ui.leftWrap.classList.remove("hidden");
+    ui.left.textContent = B.total;
+    requestAnimationFrame(resize);
+    tone(330, 0.1, "triangle", 0.05); tone(495, 0.14, "triangle", 0.05, null, 0.1);
+  }
+  function spawn(sp) {
+    const R = ROBOTS[sp.type], m = sp.type === "boss" ? B.mult * 1.0 : B.mult;
+    const o = sp.off * (S.wave <= 2 ? 65 : 110), e = VIEW + 16;
+    const pos = [[MID + e, MID + o], [MID + o, MID + e], [MID - e, MID + o], [MID + o, MID - e]][sp.dir];
+    B.robots.push({ type: sp.type, x: pos[0], y: pos[1], dir: sp.dir, hp: R.hp * m, max: R.hp * m, sp: R.sp * 0.8 * rand(0.92, 1.08), r: R.r, dmg: R.dmg * (1 + 0.05 * (S.wave - 1)), boom: (R.boom || 0) * (1 + 0.05 * (S.wave - 1)), gear: R.gear, armor: !!R.armor, col: R.col, tx: MID, ty: MID, retarget: 0, atk: 0.3, flash: 0, contact: false, bob: Math.random() * TAU, slow: false, dead: false });
+  }
+  function touchesMachine(r) {
+    const dc = Math.hypot(r.x - MID, r.y - MID);
+    if (dc > B.ext + r.r + 2) return false;
+    for (const c of B.machine) {
+      const nx = clamp(r.x, c.wx - CS / 2, c.wx + CS / 2), ny = clamp(r.y, c.wy - CS / 2, c.wy + CS / 2);
+      if ((r.x - nx) ** 2 + (r.y - ny) ** 2 < (r.r + 1) ** 2) return true;
+    }
+    return false;
+  }
+  function aimAt(r) {
+    let bd = Infinity;
+    for (const c of B.machine) { const d = (c.wx - r.x) ** 2 + (c.wy - r.y) ** 2; if (d < bd) { bd = d; r.tx = c.wx; r.ty = c.wy; } }
+  }
+  function nearMagnet(x, y) { return B.magnets.some((m) => (m.x - x) ** 2 + (m.y - y) ** 2 < 110 * 110); }
+  function hurt(r, amt, kind) {
+    if (r.dead) return;
+    if (r.armor) { if (kind === "gun") amt *= 0.4; else if (kind === "rocket") amt *= 0.7; }
+    r.hp -= amt; r.flash = 0.07;
+    if (r.hp <= 0) kill(r, false);
+  }
+  function burst(x, y, col, n, spd) {
+    const k = reducedMotion ? Math.ceil(n / 3) : n;
+    for (let i = 0; i < k && B.parts.length < 450; i++) {
+      const a = rand(0, TAU), v = rand(spd * 0.3, spd);
+      B.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.3, 0.7), max: 0.7, col, sz: rand(1.5, 3.5), sq: Math.random() < 0.5 });
+    }
+  }
+  function kill(r, noGear) {
+    r.dead = true;
+    burst(r.x, r.y, r.col, r.type === "boss" ? 40 : 12, r.type === "boss" ? 160 : 110);
+    burst(r.x, r.y, "#e2e8f0", 5, 90);
+    if (!noGear) {
+      const g = Math.round(r.gear * (nearMagnet(r.x, r.y) ? 1.5 : 1));
+      B.earned += g; S.gears += g; ui.gears.textContent = S.gears;
+      B.texts.push({ x: r.x, y: r.y - r.r, txt: "+" + g + "⚙", life: 0.9 });
+    }
+    if (r.type === "boss") { shake = 0.5; noise(0.6, 0.14, 300); } else sfx.pop();
+  }
+  function hitMachine(d, dir, type) {
+    if (B.over) return;
+    B.lastHit = B.t; B.dmgDir[dir] += d; B.dmgBy[type] = (B.dmgBy[type] || 0) + d;
+    const s = Math.min(B.shield, d); B.shield -= s; d -= s;
+    B.hp -= d; B.hitFlash = 0.15; if (!reducedMotion) shake = Math.max(shake, 0.12);
+    sfx.hit();
+    if (B.hp <= 0) { B.hp = 0; endBattle(false); }
+  }
+  function findInCone(w, range, cone) {
+    let best = null, bd = Infinity;
+    for (const r of B.robots) {
+      if (r.dead) continue;
+      const dx = r.x - w.x, dy = r.y - w.y, d = Math.hypot(dx, dy);
+      if (d > range + r.r || d >= bd) continue;
+      if (d > 4 && angDiff(Math.atan2(dy, dx), w.a) > cone + Math.asin(Math.min(1, r.r / Math.max(d, r.r)))) continue;
+      best = r; bd = d;
+    }
+    return best;
+  }
+  function nearest(x, y, range, skip) {
+    let best = null, bd = range;
+    for (const r of B.robots) { if (r.dead || (skip && skip.includes(r))) continue; const d = Math.hypot(r.x - x, r.y - y) - r.r; if (d < bd) { bd = d; best = r; } }
+    return best;
+  }
+  function explode(x, y, dmg, splash, napalm) {
+    for (const r of B.robots) { const d = Math.hypot(r.x - x, r.y - y); if (d < splash + r.r) hurt(r, dmg * (1 - 0.5 * clamp(d / (splash + r.r), 0, 1)), "rocket"); }
+    burst(x, y, "#fb923c", 14, 140); burst(x, y, "#fde047", 8, 90);
+    B.fires.push({ x, y, r: splash, life: 0.25, flashOnly: true });
+    if (napalm) B.fires.push({ x, y, r: 30, life: 2.5 });
+    sfx.boom();
+  }
+
+  function step(dt) {
+    B.t += dt;
+    while (B.queue.length && B.queue[0].t <= B.t) spawn(B.queue.shift());
+    if (B.shieldMax && B.t - B.lastHit > 2) B.shield = Math.min(B.shieldMax, B.shield + 7 * (B.shieldMax / 40) * dt);
+    B.hitFlash = Math.max(0, B.hitFlash - dt);
+    // Robotlar
+    for (const r of B.robots) {
+      if (r.dead) continue;
+      r.flash = Math.max(0, r.flash - dt); r.bob += dt * (r.type === "fast" ? 14 : 7);
+      r.slow = nearMagnet(r.x, r.y);
+      r.retarget -= dt;
+      if (r.retarget <= 0) { aimAt(r); r.retarget = 0.5; }
+      if (!r.contact) {
+        const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy) || 1, sp = r.sp * (r.slow ? 0.55 : 1);
+        r.x += dx / d * sp * dt; r.y += dy / d * sp * dt;
+      }
+      r.contact = touchesMachine(r);
+      if (r.contact) {
+        if (B.electro) { hurt(r, 8 * B.electro * dt, "shock"); if (Math.random() < dt * 6) B.bolts.push(boltPath(MID + (r.x - MID) * 0.8, MID + (r.y - MID) * 0.8, r.x, r.y)); }
+        if (r.dead) continue;
+        r.atk -= dt;
+        if (r.atk <= 0) {
+          if (r.type === "bomber") { hitMachine(r.boom, r.dir, r.type); kill(r, true); burst(r.x, r.y, "#fde047", 10, 120); noise(0.3, 0.1, 600); continue; }
+          hitMachine(r.dmg, r.dir, r.type); r.atk = 1;
+        }
+      }
+    }
+    // Birbirine binmesinler
+    const rs = B.robots;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      const a = rs[i], b = rs[j]; if (a.dead || b.dead) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
+      if (d > 0 && d < min) { const p = (min - d) / 2 / d; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; }
+    }
+    // Silahlar
+    for (const w of B.weapons) {
+      const P = STATS[w.t];
+      w.beam = null; w.firing = false;
+      if (w.t === "laser" || w.t === "flame") {
+        if (w.t === "laser") {
+          let tg = w.tgt && !w.tgt.dead && Math.hypot(w.tgt.x - w.x, w.tgt.y - w.y) < P.range + w.tgt.r && angDiff(Math.atan2(w.tgt.y - w.y, w.tgt.x - w.x), w.a) < P.cone + 0.15 ? w.tgt : findInCone(w, P.range, P.cone);
+          w.tgt = tg;
+          if (tg) {
+            const dps = P.dps * w.dmgMul * w.rateMul;
+            hurt(tg, dps * dt, "laser"); w.beam = { x: tg.x, y: tg.y };
+            if (w.flags.plasma) { const t2 = nearest(tg.x, tg.y, 70, [tg]); if (t2) { hurt(t2, dps * 0.5 * dt, "laser"); w.beam.x2 = t2.x; w.beam.y2 = t2.y; } }
+          }
+        } else {
+          const dps = P.dps * w.dmgMul * w.rateMul;
+          for (const r of B.robots) {
+            if (r.dead) continue;
+            const dx = r.x - w.x, dy = r.y - w.y, d = Math.hypot(dx, dy);
+            if (d < P.range + r.r && (d < 6 || angDiff(Math.atan2(dy, dx), w.a) < P.cone + r.r / Math.max(d, 1) * 0.6)) { hurt(r, dps * dt, "flame"); w.firing = true; }
+          }
+          if (w.firing && B.parts.length < 450 && Math.random() < (reducedMotion ? 0.3 : 0.9)) {
+            const a = w.a + rand(-P.cone, P.cone) * 0.8, v = rand(120, 190);
+            B.parts.push({ x: w.x + Math.cos(w.a) * 7, y: w.y + Math.sin(w.a) * 7, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: P.range / 160, max: P.range / 160, col: "flame", sz: rand(3, 5), flame: true });
+          }
+        }
+        continue;
+      }
+      w.cd -= dt * P.rate * w.rateMul;
+      if (w.cd > 0) continue;
+      const tg = w.t === "shock" ? nearest(w.x, w.y, P.range) : findInCone(w, P.range, P.cone);
+      if (!tg) { w.cd = 0; continue; }
+      w.cd += 1;
+      const mx = w.x + Math.cos(w.a) * CS * 0.5, my = w.y + Math.sin(w.a) * CS * 0.5;
+      if (w.t === "gun") {
+        const a = Math.atan2(tg.y - my, tg.x - mx) + rand(-0.03, 0.03), rail = !!w.flags.rail, v = rail ? 520 : P.spd;
+        B.bullets.push({ x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: P.dmg * w.dmgMul, pierce: rail ? 3 : 1, rail, life: 0.9, hit: [] });
+        sfx.gun();
+      } else if (w.t === "rocket") {
+        B.rockets.push({ x: mx, y: my, a: w.a + rand(-0.25, 0.25), v: P.spd, tg, dmg: P.dmg * w.dmgMul, splash: P.splash, napalm: !!w.flags.napalm, life: 3 });
+        sfx.rocket();
+      } else if (w.t === "shock") {
+        const hit = [tg]; let last = tg;
+        while (hit.length < 3) { const n = nearest(last.x, last.y, P.jump, hit); if (!n) break; hit.push(n); last = n; }
+        let px = w.x, py = w.y;
+        hit.forEach((r, i) => { B.bolts.push(boltPath(px, py, r.x, r.y)); px = r.x; py = r.y; hurt(r, P.dmg * w.dmgMul * Math.pow(0.8, i), "shock"); });
+        sfx.zap();
+      }
+    }
+    // Mermiler
+    for (const b of B.bullets) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      for (const r of B.robots) {
+        if (r.dead || b.hit.includes(r)) continue;
+        if ((r.x - b.x) ** 2 + (r.y - b.y) ** 2 < (r.r + 2.5) ** 2) {
+          b.hit.push(r); hurt(r, b.dmg, b.rail ? "rail" : "gun"); burst(b.x, b.y, b.rail ? "#67e8f9" : "#fde047", 3, 60);
+          if (--b.pierce <= 0) { b.life = 0; break; }
+        }
+      }
+    }
+    B.bullets = B.bullets.filter((b) => b.life > 0 && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < W + 20);
+    for (const k of B.rockets) {
+      if (!k.tg || k.tg.dead) {
+        let best = null, bd = 260;
+        for (const r of B.robots) { if (r.dead) continue; const d = Math.hypot(r.x - k.x, r.y - k.y); if (d < bd && angDiff(Math.atan2(r.y - k.y, r.x - k.x), k.a) < 1.3) { bd = d; best = r; } }
+        k.tg = best;
+      }
+      if (k.tg) {
+        const want = Math.atan2(k.tg.y - k.y, k.tg.x - k.x);
+        let d = (want - k.a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+        k.a += clamp(d, -3.5 * dt, 3.5 * dt);
+      }
+      k.v = Math.min(260, k.v + 90 * dt);
+      k.x += Math.cos(k.a) * k.v * dt; k.y += Math.sin(k.a) * k.v * dt; k.life -= dt;
+      if (!reducedMotion && B.parts.length < 450 && Math.random() < 0.7) B.parts.push({ x: k.x - Math.cos(k.a) * 5, y: k.y - Math.sin(k.a) * 5, vx: rand(-15, 15), vy: rand(-15, 15), life: 0.35, max: 0.35, col: "#cbd5e1", sz: rand(2, 3.5), smoke: true });
+      let boom = k.life <= 0 || k.x < -30 || k.x > W + 30 || k.y < -30 || k.y > W + 30;
+      if (!boom) for (const r of B.robots) if (!r.dead && (r.x - k.x) ** 2 + (r.y - k.y) ** 2 < (r.r + 4) ** 2) { boom = true; break; }
+      if (boom) { k.dead = true; if (k.x > -10 && k.x < W + 10 && k.y > -10 && k.y < W + 10) explode(k.x, k.y, k.dmg, k.splash, k.napalm); }
+    }
+    B.rockets = B.rockets.filter((k) => !k.dead);
+    for (const f of B.fires) {
+      f.life -= dt;
+      if (!f.flashOnly) for (const r of B.robots) if (!r.dead && (r.x - f.x) ** 2 + (r.y - f.y) ** 2 < (f.r + r.r) ** 2) hurt(r, 14 * dt, "flame");
+    }
+    B.fires = B.fires.filter((f) => f.life > 0);
+    for (const b of B.bolts) b.life -= dt;
+    B.bolts = B.bolts.filter((b) => b.life > 0);
+    for (const p of B.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt; }
+    B.parts = B.parts.filter((p) => p.life > 0);
+    for (const t of B.texts) { t.y -= 22 * dt; t.life -= dt; }
+    B.texts = B.texts.filter((t) => t.life > 0);
+    B.robots = B.robots.filter((r) => !r.dead);
+    ui.left.textContent = B.queue.length + B.robots.length;
+    if (!B.over && !B.queue.length && !B.robots.length) { B.endT += dt; if (B.endT > 0.8) endBattle(true); }
+  }
+  function boltPath(x1, y1, x2, y2) {
+    const pts = [[x1, y1]], n = 5;
+    for (let i = 1; i < n; i++) { const t = i / n; pts.push([x1 + (x2 - x1) * t + rand(-6, 6), y1 + (y2 - y1) * t + rand(-6, 6)]); }
+    pts.push([x2, y2]);
+    return { pts, life: 0.14 };
+  }
+
+  function endBattle(win) {
+    B.over = true;
+    const w = S.wave;
+    if (win) {
+      const bonus = 4 + w * 2;
+      S.gears += bonus; B.earned += bonus; S.best = Math.max(S.best, w); S.wave++;
+      $("resTitle").textContent = `Dalga ${w} temizlendi!`; $("resTitle").className = "title good";
+      $("resGears").textContent = "+" + B.earned + " ⚙";
+      let txt = `Toplanan dişli ve <b>${bonus}⚙</b> dalga ödülü. Sıradaki dalgada robotlar <b>${nextDirsText(S.wave)}</b> gelecek.`;
+      if (NEW_ROBOT[S.wave]) txt += "<br>" + NEW_ROBOT[S.wave];
+      if (waveDirs(S.wave).length > waveDirs(w).length) txt += "<br>⚠ Yeni bir yönden de robot gelecek. O tarafa bakan silah ekle!";
+      $("resText").innerHTML = txt;
+      sfx.win();
+    } else {
+      $("resTitle").textContent = "Makine dağıldı!"; $("resTitle").className = "title bad";
+      $("resGears").textContent = "+" + B.earned + " ⚙";
+      const d = B.dmgDir.indexOf(Math.max(...B.dmgDir));
+      let txt = `Topladığın dişliler sende kaldı. En çok <b>${FROM[d]}</b> gelen robotlar zarar verdi: o yöne bakan silah ekle.`;
+      if (B.robots.some((r) => r.armor && !r.dead)) txt += "<br>💡 Zırhlı robotlara <b>lazer, alev ve şok</b> tam hasar verir.";
+      else if (A.used > A.cap) txt += "<br>💡 Enerji aşırı yüklü; <b>çekirdeği yükselt</b>.";
+      else txt += "<br>💡 Yan yana silahlar daha hızlı ateş eder; <b>Tarifler</b>'e göz at.";
+      $("resText").innerHTML = txt;
+      sfx.lose(); burst(MID, MID, "#94a3b8", 30, 160);
+    }
+    saveState();
+    setTimeout(() => show("result"), 700);
+  }
+  function backToBuild() {
+    mode = "build"; B = null; paused = false;
+    document.body.classList.remove("battle");
+    ui.pause.disabled = true; ui.speed.classList.add("hidden"); ui.leftWrap.classList.add("hidden");
+    show(null); refreshAll(); setInfo(partInfo(tool));
+    requestAnimationFrame(resize);
+  }
+  $("btnBack").addEventListener("click", backToBuild);
+  ui.fight.addEventListener("click", () => { ac(); startWave(); });
+  function pauseGame() { if (mode !== "battle" || !B || B.over) return; paused = true; show("pause"); }
+  function resumeGame() { paused = false; show(null); }
+  ui.pause.addEventListener("click", () => (paused ? resumeGame() : pauseGame()));
+  $("btnResume").addEventListener("click", resumeGame);
+  $("btnQuit").addEventListener("click", () => { saveState(); backToBuild(); });
+  ui.speed.addEventListener("click", () => { speed = speed === 1 ? 2 : 1; ui.speed.textContent = speed + "×"; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+
+  function setMute(m) { muted = m; store("silah.muted", m ? "1" : "0"); $("icoSound").style.display = m ? "none" : ""; $("icoMuted").style.display = m ? "" : "none"; $("btnMute").setAttribute("aria-label", m ? "Sesi aç" : "Sesi kapat"); }
+  $("btnMute").addEventListener("click", () => setMute(!muted));
+  setMute(muted);
+
+  // Menü
+  if (saved && (S.wave > 1 || S.gears > 0)) {
+    $("btnPlay").textContent = `Devam Et (Dalga ${S.wave})`;
+    $("btnNew").classList.remove("hidden");
+  }
+  $("btnPlay").addEventListener("click", () => { ac(); show(null); setInfo(partInfo(tool)); });
+  $("btnNew").addEventListener("click", () => {
+    if (Date.now() - newArm > 3000) { newArm = Date.now(); $("btnNew").textContent = "Emin misin? Tüm ilerleme silinir"; return; }
+    S = fresh(); saveState(); refreshAll(); show(null); setInfo(partInfo(tool));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "m" || e.key === "M") { setMute(!muted); return; }
+    if (e.key === "p" || e.key === "P" || e.key === "Escape") { if (mode === "battle") { paused ? resumeGame() : pauseGame(); } else if (!screens.recipe.classList.contains("hidden")) show(null); return; }
+    if (e.key === "Enter") {
+      if (!screens.menu.classList.contains("hidden")) { $("btnPlay").click(); e.preventDefault(); }
+      else if (!screens.result.classList.contains("hidden")) { backToBuild(); e.preventDefault(); }
+      else if (mode === "build" && !anyOverlay()) { startWave(); e.preventDefault(); }
+      return;
+    }
+    if ((e.key === "r" || e.key === "R") && mode === "build" && hover && !anyOverlay()) {
+      const c = cellAt(hover.x, hover.y);
+      if (c && c.t !== "core" && !PARTS[c.t].sym) { c.r = (c.r + 1) % 4; rotMem[c.t] = c.r; sfx.rotate(); changed(); }
+    }
+  });
+
+  // ---------- Çizim ----------
+  function drawBuild() {
+    const g = ctx;
+    g.fillStyle = "#0b1220"; g.fillRect(0, 0, W, W);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const px = BM + x * BS, py = BM + y * BS;
+      if (usable(x, y)) { g.fillStyle = (x + y) % 2 ? "#1a2537" : "#1d2a3e"; g.fillRect(px + 1, py + 1, BS - 2, BS - 2); }
+      else {
+        g.fillStyle = "#0e1624"; g.fillRect(px + 1, py + 1, BS - 2, BS - 2);
+        g.strokeStyle = "rgba(255,255,255,.035)"; g.lineWidth = 2; g.beginPath();
+        for (let k = -BS; k < BS; k += 12) { g.moveTo(px + k, py + BS); g.lineTo(px + k + BS, py); }
+        g.save(); g.beginPath(); g.rect(px + 1, py + 1, BS - 2, BS - 2); g.clip(); g.beginPath();
+        for (let k = -BS; k < BS; k += 12) { g.moveTo(px + k, py + BS); g.lineTo(px + k + BS, py); }
+        g.stroke(); g.restore();
+      }
+    }
+    // Sınır
+    const h = (S.size - 1) / 2;
+    g.strokeStyle = "rgba(56,189,248,.35)"; g.lineWidth = 2;
+    g.strokeRect(BM + (C - h) * BS, BM + (C - h) * BS, S.size * BS, S.size * BS);
+    // Parçalar
+    for (const c of A.cells) {
+      const cx = BM + c.x * BS + BS / 2, cy = BM + c.y * BS + BS / 2;
+      drawPart(g, c.t, c.r, cx, cy, BS, c.on, time);
+      if (!c.on && PARTS[c.t].en) {
+        g.fillStyle = "#ef4444"; g.beginPath(); g.arc(cx + BS * 0.33, cy - BS * 0.33, 8, 0, TAU); g.fill();
+        g.fillStyle = "#fff"; g.font = "bold 12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("!", cx + BS * 0.33, cy - BS * 0.33 + 1);
+      }
+    }
+    // Fare önizleme
+    if (hover && !anyOverlay() && usable(hover.x, hover.y) && !(hover.x === C && hover.y === C)) {
+      const cx = BM + hover.x * BS + BS / 2, cy = BM + hover.y * BS + BS / 2, cell = S.grid[hover.y][hover.x];
+      if (tool === "erase") { if (cell) { g.fillStyle = "rgba(239,68,68,.3)"; g.fillRect(cx - BS / 2, cy - BS / 2, BS, BS); } }
+      else if (!cell) { g.save(); g.globalAlpha = 0.4; drawPart(g, tool, autoRot(tool, hover.x, hover.y), cx, cy, BS, false, time); g.restore(); }
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; g.strokeRect(cx - BS / 2 + 1, cy - BS / 2 + 1, BS - 2, BS - 2);
+    }
+    // Sıradaki dalganın geleceği yönler
+    const pulse = reducedMotion ? 0.8 : 0.55 + 0.35 * Math.sin(time * 4);
+    g.fillStyle = `rgba(248,113,113,${pulse})`;
+    for (const d of waveDirs(S.wave)) {
+      for (const off of [-BS * 2, 0, BS * 2]) {
+        g.save();
+        const ax = d === 0 ? W - 12 : d === 2 ? 12 : MID + off, ay = d === 1 ? W - 12 : d === 3 ? 12 : MID + off;
+        g.translate(ax, ay); g.rotate(d * Math.PI / 2 + Math.PI);
+        g.beginPath(); g.moveTo(8, 0); g.lineTo(-4, -8); g.lineTo(-4, 8); g.closePath(); g.fill();
+        g.restore();
+      }
+    }
+  }
+  function drawRobot(g, r) {
+    const s = r.r, bob = reducedMotion ? 0 : Math.sin(r.bob) * (r.type === "tank" || r.type === "boss" ? 0.6 : 1.4);
+    const ex = clamp((MID - r.x) / 120, -1, 1) * s * 0.2, col = r.flash > 0 ? "#ffffff" : r.col;
+    g.save(); g.translate(r.x, r.y + bob);
+    g.lineWidth = 1.5; g.strokeStyle = "#0b1220";
+    if (r.type === "bot") {
+      g.fillStyle = "#334155"; g.fillRect(-s * 0.6, s * 0.6, s * 0.4, s * 0.5); g.fillRect(s * 0.2, s * 0.6, s * 0.4, s * 0.5);
+      rr(g, -s, -s * 0.85, s * 2, s * 1.6, s * 0.35); g.fillStyle = col; g.fill(); g.stroke();
+      rr(g, -s * 0.65, -s * 0.55, s * 1.3, s * 0.6, s * 0.2); g.fillStyle = "#0f172a"; g.fill();
+      g.fillStyle = "#22d3ee"; g.beginPath(); g.arc(ex - s * 0.25, -s * 0.25, s * 0.15, 0, TAU); g.arc(ex + s * 0.25, -s * 0.25, s * 0.15, 0, TAU); g.fill();
+      g.strokeStyle = "#475569"; g.beginPath(); g.moveTo(0, -s * 0.85); g.lineTo(0, -s * 1.3); g.stroke();
+      g.fillStyle = "#f43f5e"; g.beginPath(); g.arc(0, -s * 1.35, s * 0.17, 0, TAU); g.fill();
+    } else if (r.type === "fast") {
+      g.fillStyle = "#1f2937"; g.beginPath(); g.arc(0, s * 0.8, s * 0.45, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(0, 0, s, s * 0.85, 0, 0, TAU); g.fillStyle = col; g.fill(); g.stroke();
+      g.fillStyle = "#0f172a"; g.beginPath(); g.arc(ex, -s * 0.1, s * 0.42, 0, TAU); g.fill();
+      g.fillStyle = "#a3e635"; g.beginPath(); g.arc(ex * 1.4, -s * 0.1, s * 0.2, 0, TAU); g.fill();
+    } else if (r.type === "bomber") {
+      g.beginPath(); g.arc(0, 0, s, 0, TAU); g.fillStyle = col; g.fill(); g.stroke();
+      g.fillStyle = "#7f1d1d"; g.fillRect(-s * 0.3, -s * 1.2, s * 0.6, s * 0.35);
+      g.strokeStyle = "#fde68a"; g.beginPath(); g.moveTo(0, -s * 1.2); g.quadraticCurveTo(s * 0.4, -s * 1.6, s * 0.3, -s * 1.8); g.stroke();
+      if (Math.sin(time * 30 + r.bob) > -0.3) { g.fillStyle = "#facc15"; g.beginPath(); g.arc(s * 0.3, -s * 1.85, s * 0.22, 0, TAU); g.fill(); }
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(ex - s * 0.35, -s * 0.1, s * 0.22, 0, TAU); g.arc(ex + s * 0.35, -s * 0.1, s * 0.22, 0, TAU); g.fill();
+      g.fillStyle = "#111"; g.beginPath(); g.arc(ex * 1.3 - s * 0.35, -s * 0.05, s * 0.1, 0, TAU); g.arc(ex * 1.3 + s * 0.35, -s * 0.05, s * 0.1, 0, TAU); g.fill();
+      g.strokeStyle = "#111"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ex - s * 0.6, -s * 0.45); g.lineTo(ex - s * 0.15, -s * 0.3); g.moveTo(ex + s * 0.6, -s * 0.45); g.lineTo(ex + s * 0.15, -s * 0.3); g.stroke();
+    } else if (r.type === "tank") {
+      rr(g, -s * 1.1, s * 0.35, s * 2.2, s * 0.6, s * 0.3); g.fillStyle = "#1f2937"; g.fill();
+      g.fillStyle = "#475569"; for (let i = -2; i <= 2; i++) { g.beginPath(); g.arc(i * s * 0.42, s * 0.65, s * 0.14, 0, TAU); g.fill(); }
+      rr(g, -s, -s * 0.8, s * 2, s * 1.25, s * 0.25); g.fillStyle = col; g.fill(); g.stroke();
+      g.fillStyle = "#94a3b8"; g.fillRect(-s * 0.9, -s * 0.15, s * 1.8, s * 0.12);
+      rr(g, -s * 0.6, -s * 0.6, s * 1.2, s * 0.32, s * 0.12); g.fillStyle = "#0f172a"; g.fill();
+      g.fillStyle = "#fb923c"; g.fillRect(ex - s * 0.45, -s * 0.52, s * 0.3, s * 0.16); g.fillRect(ex + s * 0.15, -s * 0.52, s * 0.3, s * 0.16);
+    } else {
+      g.fillStyle = "#3b0764"; g.fillRect(-s * 0.7, s * 0.6, s * 0.45, s * 0.45); g.fillRect(s * 0.25, s * 0.6, s * 0.45, s * 0.45);
+      rr(g, -s, -s * 0.85, s * 2, s * 1.55, s * 0.3); g.fillStyle = col; g.fill(); g.lineWidth = 2.5; g.stroke();
+      g.fillStyle = "#e9d5ff"; g.beginPath(); g.moveTo(-s * 0.8, -s * 0.85); g.lineTo(-s * 0.55, -s * 1.3); g.lineTo(-s * 0.3, -s * 0.85); g.moveTo(s * 0.8, -s * 0.85); g.lineTo(s * 0.55, -s * 1.3); g.lineTo(s * 0.3, -s * 0.85); g.fill();
+      rr(g, -s * 0.7, -s * 0.55, s * 1.4, s * 0.55, s * 0.2); g.fillStyle = "#0f172a"; g.fill();
+      g.fillStyle = "#f43f5e"; g.beginPath(); g.arc(ex - s * 0.3, -s * 0.28, s * 0.14, 0, TAU); g.arc(ex + s * 0.3, -s * 0.28, s * 0.14, 0, TAU); g.fill();
+      g.fillStyle = "#e2e8f0"; for (let i = -2; i <= 2; i++) g.fillRect(i * s * 0.22 - s * 0.07, s * 0.2, s * 0.14, s * 0.18);
+    }
+    g.restore();
+    if (r.hp < r.max) {
+      const bw = Math.max(16, s * 2.2);
+      g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(r.x - bw / 2, r.y - s - 9, bw, 4);
+      g.fillStyle = r.armor ? "#cbd5e1" : "#4ade80"; g.fillRect(r.x - bw / 2, r.y - s - 9, bw * clamp(r.hp / r.max, 0, 1), 4);
+    }
+    if (r.slow) { g.strokeStyle = "rgba(248,113,113,.45)"; g.lineWidth = 1; g.beginPath(); g.arc(r.x, r.y, s + 3, 0, TAU); g.stroke(); }
+  }
+  function drawBattle() {
+    const g = ctx;
+    g.save();
+    if (shake > 0 && !reducedMotion) g.translate(rand(-3, 3) * shake * 6, rand(-3, 3) * shake * 6);
+    g.fillStyle = "#101826"; g.fillRect(-10, -10, W + 20, W + 20);
+    g.translate(MID, MID); g.scale(ZOOM, ZOOM); g.translate(-MID, -MID);
+    g.strokeStyle = "rgba(255,255,255,.04)"; g.lineWidth = 1; g.beginPath();
+    for (let k = MID - 192; k <= MID + 192; k += 24) { g.moveTo(k, MID - 192); g.lineTo(k, MID + 192); g.moveTo(MID - 192, k); g.lineTo(MID + 192, k); }
+    g.stroke();
+    for (const m of B.magnets) { g.strokeStyle = "rgba(248,113,113,.12)"; g.setLineDash([4, 6]); g.beginPath(); g.arc(m.x, m.y, 110, 0, TAU); g.stroke(); g.setLineDash([]); }
+    for (const f of B.fires) {
+      const a = clamp(f.life / (f.flashOnly ? 0.25 : 2.5), 0, 1);
+      const gr = g.createRadialGradient(f.x, f.y, 1, f.x, f.y, f.r);
+      gr.addColorStop(0, f.flashOnly ? `rgba(255,250,220,${a})` : `rgba(253,186,116,${0.65 * a})`); gr.addColorStop(1, "rgba(234,88,12,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, f.r, 0, TAU); g.fill();
+    }
+    // Makine
+    if (B.shield > 0) {
+      g.fillStyle = `rgba(56,189,248,${0.15 + 0.35 * B.shield / B.shieldMax})`;
+      for (const c of B.machine) g.fillRect(c.wx - CS / 2 - 3, c.wy - CS / 2 - 3, CS + 6, CS + 6);
+    }
+    for (const c of B.machine) drawPart(g, c.t, c.r, c.wx, c.wy, CS, c.on, time);
+    if (B.hitFlash > 0) { g.fillStyle = `rgba(239,68,68,${B.hitFlash * 3})`; for (const c of B.machine) g.fillRect(c.wx - CS / 2, c.wy - CS / 2, CS, CS); }
+    for (const r of B.robots) drawRobot(g, r);
+    // Işınlar
+    for (const w of B.weapons) {
+      if (!w.beam) continue;
+      const mx = w.x + Math.cos(w.a) * CS * 0.45, my = w.y + Math.sin(w.a) * CS * 0.45;
+      const beam = (x1, y1, x2, y2, wd) => { g.strokeStyle = "rgba(232,121,249,.35)"; g.lineWidth = wd * 2.6; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.strokeStyle = "#fdf4ff"; g.lineWidth = wd; g.stroke(); };
+      g.lineCap = "round";
+      beam(mx, my, w.beam.x, w.beam.y, 2.2);
+      if (w.beam.x2 != null) beam(w.beam.x, w.beam.y, w.beam.x2, w.beam.y2, 1.4);
+    }
+    for (const b of B.bullets) {
+      if (b.rail) { g.strokeStyle = "#67e8f9"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03); g.stroke(); }
+      else { g.fillStyle = "#fde047"; g.beginPath(); g.arc(b.x, b.y, 2.5, 0, TAU); g.fill(); }
+    }
+    for (const k of B.rockets) {
+      g.save(); g.translate(k.x, k.y); g.rotate(k.a);
+      g.fillStyle = "#a3e635"; g.fillRect(-5, -2, 8, 4); g.fillStyle = "#ef4444"; g.beginPath(); g.moveTo(3, -2); g.lineTo(6.5, 0); g.lineTo(3, 2); g.fill();
+      g.fillStyle = "#fb923c"; g.beginPath(); g.arc(-6, 0, 2, 0, TAU); g.fill();
+      g.restore();
+    }
+    for (const p of B.parts) {
+      const a = clamp(p.life / p.max, 0, 1);
+      if (p.flame) { const k = 1 - a; g.fillStyle = `rgba(${255},${Math.round(230 - 160 * k)},${Math.round(80 - 60 * k)},${0.85 * a})`; g.beginPath(); g.arc(p.x, p.y, p.sz * (1 + k * 1.4), 0, TAU); g.fill(); continue; }
+      g.globalAlpha = p.smoke ? a * 0.45 : a; g.fillStyle = p.col;
+      if (p.sq) g.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz); else { g.beginPath(); g.arc(p.x, p.y, p.sz * (p.smoke ? 1 + (1 - a) : 1), 0, TAU); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (const b of B.bolts) {
+      g.strokeStyle = "rgba(250,204,21,.4)"; g.lineWidth = 5; g.beginPath(); b.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+      g.strokeStyle = "#fefce8"; g.lineWidth = 1.8; g.stroke();
+    }
+    g.font = "bold 13px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (const t of B.texts) { g.globalAlpha = clamp(t.life / 0.9, 0, 1); g.fillStyle = "#fbbf24"; g.fillText(t.txt, t.x, t.y); }
+    g.globalAlpha = 1;
+    g.restore();
+    // Can çubuğu
+    const bw = 220, bx = MID - bw / 2, by = 10;
+    g.fillStyle = "rgba(0,0,0,.5)"; rr(g, bx - 4, by - 4, bw + 8, 20, 8); g.fill();
+    g.fillStyle = "#1f2937"; g.fillRect(bx, by, bw, 12);
+    g.fillStyle = B.hp / B.maxHp > 0.35 ? "#4ade80" : "#ef4444"; g.fillRect(bx, by, bw * clamp(B.hp / B.maxHp, 0, 1), 12);
+    if (B.shieldMax) { g.fillStyle = "#38bdf8"; g.fillRect(bx, by + 8, bw * clamp(B.shield / B.shieldMax, 0, 1), 4); }
+    g.fillStyle = "#fff"; g.font = "bold 11px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(`Makine ${Math.ceil(B.hp)}/${B.maxHp}`, MID, by + 6.5);
+  }
+
+  // ---------- Boyut ve döngü ----------
+  function resize() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const size = Math.max(140, Math.floor(Math.min(w, h)));
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.style.width = size + "px"; canvas.style.height = size + "px";
+    canvas.width = Math.round(size * dpr); canvas.height = Math.round(size * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / W, 0, 0);
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+  window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    shake = Math.max(0, shake - dt);
+    if (mode === "battle" && B) {
+      if (!paused && !B.over) { acc += dt * speed; while (acc >= STEP) { step(STEP); acc -= STEP; if (B.over) break; } }
+      else if (B.over) { for (const p of B.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; } B.parts = B.parts.filter((p) => p.life > 0); }
+      drawBattle();
+    } else drawBuild();
+    requestAnimationFrame(frame);
+  }
+
+  buildPalette();
+  refreshAll();
+  setInfo(partInfo(tool));
+  resize();
+  requestAnimationFrame(frame);
+  if (location.hash === "#dbg") window.__dbg = { get S() { return S; }, set S(v) { S = v; }, analyze, startWave, step: (n, dt = STEP) => { for (let i = 0; i < n && B && !B.over; i++) step(dt); return B; }, get B() { return B; }, refreshAll, backToBuild, wavePlan, show };
+})();
+</script>
+</body>
+</html>

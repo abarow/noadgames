@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fde2e4">
+  <title>Pasta Atölyesi</title>
+  <meta name="description" content="Katları diz, kremayı sür, süsle, mumları yak! Hayvan müşterilerin siparişlerini yetiştir ya da serbest pastanı yapıp galerine kaydet.">
+  <link rel="canonical" href="https://abarow.com/noadgames/pasta-atolyesi/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mini Oyunlar · abarow.com">
+  <meta property="og:title" content="Pasta Atölyesi · Mini Oyunlar">
+  <meta property="og:description" content="Katları diz, kremayı sür, süsle, mumları yak! Hayvan müşterilerin siparişlerini yetiştir ya da serbest pastanı yapıp galerine kaydet.">
+  <meta property="og:url" content="https://abarow.com/noadgames/pasta-atolyesi/">
+  <style>
+    :root { --bg:#fff4ef; --ink:#4a2c3a; --muted:#8f6b7a; --panel:#ffffff; --line:#f3d4dc; --accent:#ec4899; --accent2:#f59e0b; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; overscroll-behavior:none; }
+    body { margin:0; background:radial-gradient(circle at 20% 10%, #ffe4ec 0, transparent 45%), radial-gradient(circle at 90% 80%, #fff1c9 0, transparent 40%), var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    #app { position:fixed; inset:0; height:100dvh; display:flex; flex-direction:column; gap:8px; padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .hud { flex:none; width:100%; max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:6px; height:40px; }
+    .back { flex:none; display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border-radius:12px; background:#fff; color:var(--ink); text-decoration:none; font-weight:800; font-size:14px; white-space:nowrap; box-shadow:0 2px 0 var(--line); }
+    .lvl { flex:1; min-width:0; text-align:center; font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .lvl .st { color:var(--accent2); }
+    .actions { flex:none; display:flex; gap:4px; }
+    .icon-btn { width:36px; height:36px; display:grid; place-items:center; background:#fff; border:0; border-radius:12px; color:var(--ink); cursor:pointer; font:inherit; padding:0; box-shadow:0 2px 0 var(--line); }
+    .icon-btn:hover { background:#fff7fa; }
+    .icon-btn svg { width:20px; height:20px; }
+    button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+    .hidden { display:none !important; }
+    @media (max-width:420px) { .back span { display:none; } }
+    #main { flex:1 1 0; min-height:0; width:100%; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; gap:8px; }
+    #order { display:flex; align-items:center; gap:10px; background:#fff; border-radius:18px; padding:6px 10px; box-shadow:0 3px 0 var(--line); }
+    #order .who { flex:none; width:58px; height:58px; }
+    #order .bub { flex:1; min-width:0; display:flex; align-items:center; gap:8px; }
+    #order .bub p { margin:0; font-size:14px; font-weight:700; line-height:1.3; }
+    #order .bub small { display:block; color:var(--muted); font-weight:600; font-size:12.5px; }
+    #order .want { flex:none; width:70px; height:70px; background:#fff7fb; border-radius:14px; border:2px dashed var(--line); }
+    #order .serve { flex:none; border:0; border-radius:999px; padding:.6em 1.1em; font:inherit; font-weight:900; color:#fff; background:var(--accent); cursor:pointer; box-shadow:0 3px 0 #be185d; }
+    #cakeBox { min-height:0; display:flex; align-items:center; justify-content:center; position:relative; }
+    #cake { width:100%; height:100%; max-width:560px; display:block; touch-action:none; }
+    #tools { background:#fff; border-radius:20px; padding:8px; box-shadow:0 3px 0 var(--line); display:flex; flex-direction:column; gap:8px; min-height:0; }
+    .tabs { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+    .tab { flex:1 0 auto; border:0; border-radius:12px; padding:6px 10px; background:#fff1f5; color:var(--ink); font:inherit; font-weight:800; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:5px; justify-content:center; white-space:nowrap; }
+    .tab[aria-selected="true"] { background:var(--accent); color:#fff; }
+    .opts { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; overflow-y:auto; max-height:28vh; padding:2px; }
+    .opt { border:0; border-radius:14px; min-width:56px; height:56px; padding:4px 8px; background:#fff7fa; color:var(--ink); font:inherit; font-weight:800; font-size:12px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:inset 0 0 0 2px var(--line); }
+    .opt:hover { background:#ffeef4; }
+    .opt[aria-pressed="true"] { box-shadow:inset 0 0 0 3px var(--accent); background:#ffe4ef; }
+    .opt .sw { width:26px; height:26px; border-radius:50%; box-shadow:inset 0 -3px 0 rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.08); }
+    .opt svg { width:30px; height:30px; }
+    .opt.wide { min-width:90px; }
+    .grp-lbl { width:100%; text-align:center; font-size:12px; color:var(--muted); font-weight:800; margin-top:2px; }
+    input[type=text] { font:inherit; font-size:16px; padding:10px 12px; border-radius:12px; border:2px solid var(--line); width:min(320px, 100%); color:var(--ink); user-select:text; -webkit-user-select:text; }
+    @media (min-aspect-ratio: 5/4) {
+      #main { grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); grid-template-rows:auto minmax(0,1fr); grid-template-areas:"order order" "cake tools"; }
+      #order { grid-area:order; } #cakeBox { grid-area:cake; } #tools { grid-area:tools; }
+      .opts { max-height:none; flex:1; align-content:flex-start; }
+    }
+    @media (max-width:520px) { #order .q { display:none; } #order { gap:7px; padding:6px 8px; } #order .who { width:46px; height:46px; } #order .want { width:60px; height:60px; } #order .serve { padding:.55em .8em; font-size:13px; } }
+    @media (max-height:520px) { #order .who { width:44px; height:44px; } #order .want { width:52px; height:52px; } #order .bub p { font-size:13px; } .opt { height:46px; min-width:48px; } .hud { height:36px; } }
+    .toast { position:fixed; left:50%; top:58px; transform:translateX(-50%); background:#fff; color:var(--ink); box-shadow:0 6px 20px rgba(120,50,80,.2); font-weight:800; padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; white-space:nowrap; font-size:14px; }
+    .toast.show { opacity:1; }
+    .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:flex-start; justify-content:center; padding:16px; background:rgba(255,240,245,.85); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); animation:fade .2s ease-out; overflow-y:auto; touch-action:pan-y; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .card { max-width:480px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; margin:auto; background:#fff; border-radius:24px; padding:20px; box-shadow:0 8px 0 var(--line), 0 20px 40px rgba(120,50,80,.12); }
+    .title { margin:0; font-size:36px; font-weight:900; line-height:1.1; color:var(--accent); }
+    .sub { margin:-4px 0 0; color:var(--muted); font-size:14px; font-weight:600; }
+    .btn { border:0; border-radius:999px; padding:.7em 1.8em; font:inherit; font-weight:900; font-size:1.05em; color:#fff; background:var(--accent); cursor:pointer; box-shadow:0 4px 0 #be185d; }
+    .btn.secondary { background:#fff1f5; color:var(--ink); box-shadow:0 4px 0 var(--line); }
+    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .stars { font-size:44px; letter-spacing:4px; color:var(--accent2); }
+    .stars .off { color:#f1e4e8; }
+    .checks { list-style:none; margin:0; padding:0; display:grid; gap:4px; font-weight:700; font-size:14px; text-align:left; }
+    .gal { display:grid; grid-template-columns:repeat(auto-fill, minmax(90px,1fr)); gap:8px; width:100%; }
+    .gal div { position:relative; background:#fff7fb; border-radius:14px; box-shadow:inset 0 0 0 2px var(--line); }
+    .gal svg { width:100%; height:auto; display:block; }
+    .gal button { position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:50%; border:0; background:#fff; color:var(--ink); cursor:pointer; font-weight:900; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+    #menuCake { width:160px; height:160px; }
+    @media (prefers-reduced-motion: reduce) { .overlay { animation:none; } .flame { animation:none !important; } }
+    .flame { transform-box:fill-box; transform-origin:50% 100%; animation:flick .5s ease-in-out infinite alternate; }
+    @keyframes flick { from { transform:scale(1,1) rotate(-3deg); } to { transform:scale(.85,1.12) rotate(3deg); } }
+    .pop { animation:pop .35s ease-out; transform-box:fill-box; transform-origin:50% 50%; }
+    @keyframes pop { from { transform:scale(0); } 70% { transform:scale(1.2); } to { transform:scale(1); } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <a class="back" href="../index.html" title="Tüm oyunlar" aria-label="Tüm oyunlar">← <span>Oyunlar</span></a>
+    <div class="lvl" id="hudMid"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btnUndo" title="Geri al" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="icon-btn" id="btnSave" title="Galeriye kaydet ve indir" aria-label="Kaydet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+      <button class="icon-btn" id="btnMenu" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon-btn" id="btnMute" title="Ses" aria-label="Sesi kapat">
+        <svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="icoMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <section id="order" aria-live="polite"></section>
+    <div id="cakeBox"><svg id="cake" viewBox="0 30 300 270" role="img" aria-label="Pastan"></svg></div>
+    <section id="tools"><div class="tabs" id="tabs" role="tablist"></div><div class="opts" id="opts"></div></section>
+  </main>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <svg id="menuCake" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <h1 class="title">Pasta Atölyesi</h1>
+    <p class="sub">Katları diz, kremayı sür, süsle ve mumları yak!</p>
+    <div class="row"><button class="btn" id="btnOrders">🧾 Sipariş yap</button><button class="btn secondary" id="btnFree">🎨 Serbest pasta</button></div>
+    <p class="sub" id="menuStats"></p>
+    <div id="galWrap" style="width:100%"><p class="sub" style="margin:4px 0 8px">Galerim</p><div class="gal" id="gal"></div></div>
+  </div>
+</div>
+<div class="overlay hidden" id="result">
+  <div class="card" style="max-width:380px">
+    <h2 class="title" id="resTitle"></h2>
+    <div class="stars" id="resStars"></div>
+    <ul class="checks" id="resChecks"></ul>
+    <div class="row"><button class="btn" id="btnNext">Sıradaki müşteri</button><button class="btn secondary" id="btnFix">Düzelt</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- Veriler ---------- */
+const FLAVORS = { vanilya: { n: 'Vanilya', c: '#f6dfae', d: '#e2c285' }, cikolata: { n: 'Çikolata', c: '#8a5634', d: '#6a3f24' }, cilek: { n: 'Çilek', c: '#f7b2c4', d: '#e88fa6' }, fistik: { n: 'Fıstık', c: '#bcd98f', d: '#9cbf6c' }, limon: { n: 'Limon', c: '#fbe58a', d: '#e9cd5c' } };
+const CREAMS = { beyaz: { n: 'Beyaz', c: '#fffaf3' }, pembe: { n: 'Pembe', c: '#f9a8d4' }, kakao: { n: 'Kakao', c: '#5b3420' }, mavi: { n: 'Mavi', c: '#a5d8ff' }, sari: { n: 'Sarı', c: '#fde68a' }, nane: { n: 'Nane', c: '#a7f3d0' }, mor: { n: 'Mor', c: '#d8b4fe' } };
+const STYLES = { duz: 'Düz', dalga: 'Dalgalı', damla: 'Damlalı' };
+const TOPS = {
+  cilek: { n: 'Çilek', svg: (s) => `<g transform="scale(${s})"><path d="M0 -7C6 -7 8 -2 6 3 4 7 1 9 0 9-1 9-4 7-6 3-8-2-6-7 0-7z" fill="#ef4444"/><g fill="#fde68a"><circle cx="-3" cy="-1" r=".8"/><circle cx="2" cy="1" r=".8"/><circle cx="-1" cy="4" r=".8"/><circle cx="3" cy="-3" r=".8"/></g><path d="M-5 -7l3 2 2-4 2 4 3-2-2 3h-6z" fill="#22c55e"/></g>` },
+  kiraz: { n: 'Kiraz', svg: (s) => `<g transform="scale(${s})"><path d="M0 -2Q2 -10 7 -12" stroke="#15803d" stroke-width="1.5" fill="none"/><circle cx="0" cy="2" r="6" fill="#be123c"/><circle cx="-2" cy="0" r="1.8" fill="#fff" opacity=".6"/></g>` },
+  yaban: { n: 'Yaban mersini', svg: (s) => `<g transform="scale(${s})"><circle cx="-4" cy="2" r="4" fill="#3b4cca"/><circle cx="4" cy="2" r="4" fill="#2f3fb5"/><circle cx="0" cy="-3" r="4" fill="#4656d6"/><circle cx="0" cy="-4" r="1" fill="#1e2a80"/></g>` },
+  seker: { n: 'Şeker', svg: (s) => `<g transform="scale(${s})"><path d="M-9 -3l4 3-4 3zM9 -3l-4 3 4 3z" fill="#f472b6"/><ellipse cx="0" cy="0" rx="6" ry="5" fill="#f9a8d4"/><path d="M-3 -4l2 8M1 -4l2 8" stroke="#fff" stroke-width="1.5"/></g>` },
+  yildiz: { n: 'Yıldız', svg: (s) => `<g transform="scale(${s})"><path d="M0 -8l2.4 5 5.6.6-4.2 3.7 1.2 5.5L0 4l-5 2.8 1.2-5.5-4.2-3.7 5.6-.6z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/></g>` },
+  cicek: { n: 'Çiçek', svg: (s) => `<g transform="scale(${s})"><g fill="#fbcfe8"><circle cx="0" cy="-5" r="4"/><circle cx="5" cy="-1" r="4"/><circle cx="3" cy="5" r="4"/><circle cx="-3" cy="5" r="4"/><circle cx="-5" cy="-1" r="4"/></g><circle r="3" fill="#f59e0b"/></g>` },
+  kurabiye: { n: 'Kurabiye', svg: (s) => `<g transform="scale(${s})"><circle r="7" fill="#c68642"/><g fill="#5b3420"><circle cx="-3" cy="-2" r="1.3"/><circle cx="2" cy="-3" r="1.1"/><circle cx="3" cy="2" r="1.3"/><circle cx="-1" cy="3" r="1"/></g></g>` },
+};
+const SPRINK = { yok: null, renkli: ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899'], beyaz: ['#ffffff', '#fef3c7'], cikolata: ['#4a2c1a', '#6b3f24'] };
+const CANDLE_COLS = ['#60a5fa', '#f472b6', '#34d399', '#facc15', '#a78bfa'];
+const CUSTOMERS = [
+  { n: 'Tavşan Pıtpıt', c: '#f5f5f4', e: 'tavsan' }, { n: 'Ayı Pofuduk', c: '#a16207', e: 'ayi' }, { n: 'Kedi Mırmır', c: '#fb923c', e: 'kedi' },
+  { n: 'Kurbağa Vırak', c: '#4ade80', e: 'kurbaga' }, { n: 'Panda Bambu', c: '#f8fafc', e: 'panda' }, { n: 'Tilki Kuyruk', c: '#f97316', e: 'tilki' },
+];
+function animalSVG(cu) {
+  const c = cu.c, ears = {
+    tavsan: `<ellipse cx="38" cy="18" rx="7" ry="18" fill="${c}" stroke="#e7e5e4" stroke-width="2"/><ellipse cx="62" cy="18" rx="7" ry="18" fill="${c}" stroke="#e7e5e4" stroke-width="2"/><ellipse cx="38" cy="20" rx="3" ry="12" fill="#fbcfe8"/><ellipse cx="62" cy="20" rx="3" ry="12" fill="#fbcfe8"/>`,
+    ayi: `<circle cx="28" cy="30" r="11" fill="${c}"/><circle cx="72" cy="30" r="11" fill="${c}"/><circle cx="28" cy="30" r="5" fill="#713f12"/><circle cx="72" cy="30" r="5" fill="#713f12"/>`,
+    kedi: `<path d="M24 40L28 14 44 30z" fill="${c}"/><path d="M76 40L72 14 56 30z" fill="${c}"/>`,
+    kurbaga: `<circle cx="34" cy="30" r="11" fill="${c}"/><circle cx="66" cy="30" r="11" fill="${c}"/>`,
+    panda: `<circle cx="28" cy="30" r="10" fill="#1f2937"/><circle cx="72" cy="30" r="10" fill="#1f2937"/>`,
+    tilki: `<path d="M22 42L26 12 46 32z" fill="${c}"/><path d="M78 42L74 12 54 32z" fill="${c}"/><path d="M28 36L29 20 38 30z" fill="#fff"/><path d="M72 36L71 20 62 30z" fill="#fff"/>`,
+  }[cu.e];
+  const eyes = cu.e === 'kurbaga' ? `<circle cx="34" cy="30" r="6" fill="#fff"/><circle cx="66" cy="30" r="6" fill="#fff"/><circle cx="35" cy="31" r="3" fill="#111"/><circle cx="67" cy="31" r="3" fill="#111"/>`
+    : cu.e === 'panda' ? `<ellipse cx="38" cy="52" rx="8" ry="9" fill="#1f2937"/><ellipse cx="62" cy="52" rx="8" ry="9" fill="#1f2937"/><circle cx="39" cy="52" r="3" fill="#fff"/><circle cx="61" cy="52" r="3" fill="#fff"/>`
+    : `<circle cx="39" cy="52" r="4" fill="#1f2937"/><circle cx="61" cy="52" r="4" fill="#1f2937"/><circle cx="40" cy="51" r="1.4" fill="#fff"/><circle cx="62" cy="51" r="1.4" fill="#fff"/>`;
+  const muzzle = cu.e === 'tilki' ? `<path d="M36 60Q50 80 64 60Q50 66 36 60z" fill="#fff"/>` : cu.e === 'ayi' ? `<ellipse cx="50" cy="64" rx="12" ry="9" fill="#fde68a"/>` : '';
+  return `<svg viewBox="0 0 100 100">${ears}<circle cx="50" cy="56" r="32" fill="${c}" ${cu.e === 'tavsan' || cu.e === 'panda' ? 'stroke="#e7e5e4" stroke-width="2"' : ''}/>${muzzle}${eyes}<ellipse cx="50" cy="62" rx="4" ry="3" fill="#7c2d12"/><path d="M44 68Q50 74 56 68" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="64" rx="5" ry="3" fill="#f9a8d4" opacity=".7"/><ellipse cx="70" cy="64" rx="5" ry="3" fill="#f9a8d4" opacity=".7"/></svg>`;
+}
+
+/* ---------- Pasta çizimi ---------- */
+function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function topSurface(st) { const n = st.layers, w = 220 - (n - 1) * 40, y = 262 - n * 52; return { cx: 150, cy: y, rx: w / 2, ry: w * 0.16 }; }
+function cakeSVG(st, opts = {}) {
+  const n = st.layers, F = FLAVORS[st.flavor], C = st.cream ? CREAMS[st.cream] : null;
+  let s = `<defs><radialGradient id="plg${opts.id || ''}" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e8f0"/></radialGradient></defs>`;
+  s += `<ellipse cx="150" cy="268" rx="138" ry="26" fill="rgba(0,0,0,.08)"/><ellipse cx="150" cy="262" rx="132" ry="24" fill="url(#plg${opts.id || ''})" stroke="#cbd5e1" stroke-width="2"/>`;
+  if (st.text) s += `<text x="150" y="282" text-anchor="middle" font-family="'Comic Sans MS','Chalkboard SE',system-ui,sans-serif" font-weight="800" font-size="13" fill="#be185d">${esc(st.text)}</text>`;
+  for (let i = 0; i < n; i++) {
+    const w = 220 - i * 40, x = 150 - w / 2, yb = 262 - i * 52, yt = yb - 52, ry = w * 0.16;
+    s += `<path d="M${x} ${yt}V${yb}A${w / 2} ${ry} 0 0 0 ${x + w} ${yb}V${yt}z" fill="${F.c}"/>`;
+    s += `<path d="M${x} ${yt + 30}V${yb}A${w / 2} ${ry} 0 0 0 ${x + w} ${yb}V${yt + 30}A${w / 2} ${ry} 0 0 1 ${x} ${yt + 30}z" fill="${F.d}" opacity=".35"/>`;
+    s += `<path d="M${x + 8} ${yt + 6}V${yb - 4}" stroke="#fff" stroke-width="5" opacity=".18" stroke-linecap="round"/>`;
+    // dolgu çizgisi
+    s += `<path d="M${x} ${yt + 28}A${w / 2} ${ry} 0 0 0 ${x + w} ${yt + 28}" fill="none" stroke="${C ? C.c : '#fff8e7'}" stroke-width="4" opacity=".9"/>`;
+    if (C) {
+      // üst krema yüzeyi ve kenar
+      const style = st.style || 'duz';
+      if (style === 'damla') {
+        let d = `M${x - 2} ${yt}`; const k = Math.round(w / 18);
+        for (let j = 0; j <= k; j++) { const px = x - 2 + (w + 4) * j / k, ang = Math.PI * (1 - j / k), py = yt + Math.sin(ang) * ry; const drop = 8 + ((i * 7 + j * 13) % 5) * 4; d += ` L${px} ${py + drop} q4 6 8 0`; }
+        d += ` L${x + w + 2} ${yt} Z`;
+        s += `<path d="${d}" fill="${C.c}"/>`;
+      } else if (style === 'dalga') {
+        const k = Math.round(w / 16); let d = '';
+        for (let j = 0; j <= k; j++) { const ang = Math.PI * (1 - j / k), px = 150 + Math.cos(ang) * (w / 2 + 1), py = yt + Math.sin(ang) * ry; d += `<circle cx="${px}" cy="${py + 2}" r="7.5" fill="${C.c}"/>`; }
+        s += d;
+      } else {
+        s += `<path d="M${x - 1} ${yt}V${yt + 10}A${w / 2 + 1} ${ry} 0 0 0 ${x + w + 1} ${yt + 10}V${yt}z" fill="${C.c}"/>`;
+      }
+      s += `<ellipse cx="150" cy="${yt}" rx="${w / 2 + 1}" ry="${ry}" fill="${C.c}"/>`;
+      s += `<ellipse cx="${150 - w * 0.15}" cy="${yt - ry * 0.3}" rx="${w * 0.22}" ry="${ry * 0.3}" fill="#fff" opacity=".25"/>`;
+    } else {
+      s += `<ellipse cx="150" cy="${yt}" rx="${w / 2}" ry="${ry}" fill="${F.c}" stroke="${F.d}" stroke-width="1.5"/>`;
+    }
+  }
+  const T = topSurface(st);
+  // serpme
+  if (st.sprinkle && SPRINK[st.sprinkle]) {
+    const cols = SPRINK[st.sprinkle], r = rng(st.seed || 7);
+    for (let k = 0; k < 46; k++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.9; const px = T.cx + Math.cos(a) * T.rx * d, py = T.cy + Math.sin(a) * T.ry * d; s += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="5" height="2" rx="1" fill="${cols[k % cols.length]}" transform="rotate(${Math.floor(r() * 180)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`; }
+  }
+  // süsler (arkadan öne)
+  const tops = (st.tops || []).slice().sort((a, b) => a.v - b.v);
+  for (const t of tops) { const px = T.cx + t.u * T.rx * 0.85, py = T.cy + t.v * T.ry * 0.8 - 4; s += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" ${t.fresh && !opts.static ? 'class="pop"' : ''}>${TOPS[t.k].svg(1.25)}</g>`; }
+  // mumlar
+  const nC = st.candles || 0;
+  for (let k = 0; k < nC; k++) {
+    const u = nC === 1 ? 0 : -0.6 + 1.2 * k / (nC - 1), px = T.cx + u * T.rx * 0.8, py = T.cy - T.ry * 0.25 * Math.cos(u * 1.4);
+    const col = CANDLE_COLS[(st.candleCol || 0) % CANDLE_COLS.length];
+    s += `<rect x="${px - 4}" y="${py - 38}" width="8" height="38" rx="3" fill="${col}"/><path d="M${px - 4} ${py - 30}l8 -4M${px - 4} ${py - 20}l8 -4M${px - 4} ${py - 10}l8 -4" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M${px} ${py - 38}v-4" stroke="#334155" stroke-width="1.5"/>`;
+    if (st.lit !== false) s += `<g class="${opts.static ? '' : 'flame'}"><path d="M${px} ${py - 58}C${px + 7} ${py - 50} ${px + 5} ${py - 42} ${px} ${py - 42}C${px - 5} ${py - 42} ${px - 7} ${py - 50} ${px} ${py - 58}z" fill="#fbbf24"/><path d="M${px} ${py - 52}C${px + 3} ${py - 48} ${px + 2} ${py - 44} ${px} ${py - 44}C${px - 2} ${py - 44} ${px - 3} ${py - 48} ${px} ${py - 52}z" fill="#fff7ed"/></g>`;
+  }
+  return s;
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Durum ---------- */
+const blank = () => ({ layers: 1, flavor: 'vanilya', cream: null, style: 'duz', sprinkle: 'yok', tops: [], candles: 0, candleCol: 0, text: '', seed: 1 + (Math.random() * 1e6 | 0) });
+let cake = blank(), hist = [], mode = 'order', order = null, tab = 0, served = store.get('pasta.served', 0), totalStars = store.get('pasta.best', 0);
+function pushHist() { hist.push(JSON.stringify(cake)); if (hist.length > 60) hist.shift(); }
+function change(fn) { pushHist(); for (const t of cake.tops) t.fresh = false; fn(); render(); }
+function newOrder() {
+  const fl = Object.keys(FLAVORS), cr = Object.keys(CREAMS), tp = Object.keys(TOPS);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  order = { cust: pick(CUSTOMERS), layers: 1 + (Math.random() * 3 | 0), flavor: pick(fl), cream: pick(cr), top: pick(tp), candles: Math.random() < 0.7 ? 1 + (Math.random() * 5 | 0) : 0 };
+  const ex = blank(); Object.assign(ex, { layers: order.layers, flavor: order.flavor, cream: order.cream, candles: order.candles, tops: [-0.5, 0, 0.5].map((u, k) => ({ k: order.top, u, v: k === 1 ? 0.35 : -0.1 })), lit: true });
+  order.ex = ex;
+  cake = blank(); hist = [];
+}
+const TABS = [
+  { n: 'Kat', i: '🍰' }, { n: 'Krema', i: '🧁' }, { n: 'Süs', i: '🍓' }, { n: 'Mum', i: '🕯️' }, { n: 'Yazı', i: '✏️' },
+];
+
+/* ---------- Arayüz ---------- */
+function render() {
+  $('cake').innerHTML = cakeSVG(cake);
+  renderTabs(); renderOpts(); renderOrder(); hud();
+}
+function hud() {
+  $('hudMid').innerHTML = mode === 'order' ? `🧾 Sipariş ${served + 1} · <span class="st">★ ${totalStars}</span>` : '🎨 Serbest pasta';
+  $('btnUndo').disabled = !hist.length;
+}
+function renderOrder() {
+  const o = $('order');
+  if (mode !== 'order' || !order) { o.innerHTML = `<div class="bub"><p>Hayalindeki pastayı yap!<small>Bitince ⬇ ile galerine kaydet ve indir.</small></p></div>`; return; }
+  const t = TOPS[order.top].n.toLowerCase();
+  o.innerHTML = `<div class="who">${animalSVG(order.cust)}</div><div class="bub"><p>${order.cust.n}<span class="q">: “Bana bunun gibi bir pasta yapar mısın?”</span><small>${order.layers} kat ${FLAVORS[order.flavor].n.toLowerCase()}, ${CREAMS[order.cream].n.toLowerCase()} krema, en az 3 ${t}${order.candles ? `, ${order.candles} mum` : ', mumsuz'}</small></p></div><svg class="want" viewBox="0 0 300 300" aria-label="İstenen pasta">${cakeSVG(order.ex, { id: 'w', static: true })}</svg><button class="serve" id="btnServe">Teslim et</button>`;
+  $('btnServe').onclick = serve;
+}
+function renderTabs() {
+  const el = $('tabs'); if (el.children.length !== TABS.length) { el.innerHTML = TABS.map((t, i) => `<button class="tab" role="tab" data-i="${i}">${t.i} ${t.n}</button>`).join(''); }
+  [...el.children].forEach((b, i) => b.setAttribute('aria-selected', i === tab));
+}
+function optBtn(label, inner, pressed, on, wide) { const b = document.createElement('button'); b.className = 'opt' + (wide ? ' wide' : ''); b.innerHTML = inner + (label ? `<span>${label}</span>` : ''); b.setAttribute('aria-pressed', !!pressed); b.setAttribute('aria-label', label || ''); b.onclick = () => { ac(); on(); }; return b; }
+const lbl = (t) => { const d = document.createElement('div'); d.className = 'grp-lbl'; d.textContent = t; return d; };
+function renderOpts() {
+  const el = $('opts'); el.innerHTML = '';
+  if (tab === 0) {
+    el.appendChild(lbl('Kaç kat?'));
+    for (let n = 1; n <= 3; n++) el.appendChild(optBtn(`${n} kat`, `<svg viewBox="0 0 30 30">${[...Array(n)].map((_, k) => `<rect x="${5 + k * 3}" y="${24 - (k + 1) * 6}" width="${20 - k * 6}" height="6" rx="2" fill="#f6b5c9" stroke="#be185d" stroke-width="1"/>`).join('')}</svg>`, cake.layers === n, () => change(() => { cake.layers = n; sClick(); })));
+    el.appendChild(lbl('Hamur'));
+    for (const [k, f] of Object.entries(FLAVORS)) el.appendChild(optBtn(f.n, `<i class="sw" style="background:${f.c}"></i>`, cake.flavor === k, () => change(() => { cake.flavor = k; sClick(); })));
+  } else if (tab === 1) {
+    el.appendChild(lbl('Krema rengi'));
+    el.appendChild(optBtn('Kremasız', `<i class="sw" style="background:repeating-linear-gradient(45deg,#fff 0 4px,#f1e4e8 4px 8px)"></i>`, !cake.cream, () => change(() => { cake.cream = null; sClick(); })));
+    for (const [k, c] of Object.entries(CREAMS)) el.appendChild(optBtn(c.n, `<i class="sw" style="background:${c.c}"></i>`, cake.cream === k, () => change(() => { cake.cream = k; sSquish(); })));
+    el.appendChild(lbl('Krema şekli'));
+    for (const [k, n] of Object.entries(STYLES)) el.appendChild(optBtn(n, '', cake.style === k, () => change(() => { cake.style = k; sSquish(); if (!cake.cream) cake.cream = 'beyaz'; }), true));
+    el.appendChild(lbl('Serpme şeker'));
+    for (const k of Object.keys(SPRINK)) el.appendChild(optBtn({ yok: 'Yok', renkli: 'Renkli', beyaz: 'Beyaz', cikolata: 'Çikolata' }[k], SPRINK[k] ? `<i class="sw" style="background:conic-gradient(${SPRINK[k].map((c, i, a) => `${c} ${i / a.length * 100}% ${(i + 1) / a.length * 100}%`).join(',')})"></i>` : '<i class="sw" style="background:#fff"></i>', cake.sprinkle === k, () => change(() => { cake.sprinkle = k; cake.seed = 1 + (Math.random() * 1e6 | 0); sSprinkle(); })));
+  } else if (tab === 2) {
+    el.appendChild(lbl('Dokun, pastanın üstüne eklensin'));
+    for (const [k, t] of Object.entries(TOPS)) {
+      const cnt = cake.tops.filter((x) => x.k === k).length;
+      el.appendChild(optBtn(t.n + (cnt ? ` ×${cnt}` : ''), `<svg viewBox="-12 -12 24 24">${t.svg(1)}</svg>`, cnt > 0, () => addTop(k)));
+    }
+    el.appendChild(optBtn('Son süsü kaldır', '↩', false, () => { if (!cake.tops.length) return; change(() => { cake.tops.pop(); sClick(); }); }, true));
+    el.appendChild(optBtn('Hepsini kaldır', '🧹', false, () => { if (!cake.tops.length) return; change(() => { cake.tops = []; sClick(); }); }, true));
+  } else if (tab === 3) {
+    el.appendChild(lbl('Kaç mum?'));
+    for (let n = 0; n <= 6; n++) el.appendChild(optBtn(n ? String(n) : 'Yok', '', cake.candles === n, () => change(() => { cake.candles = n; cake.lit = true; sClick(); })));
+    el.appendChild(lbl('Mum rengi'));
+    CANDLE_COLS.forEach((c, i) => el.appendChild(optBtn('', `<i class="sw" style="background:${c}"></i>`, cake.candleCol === i, () => change(() => { cake.candleCol = i; sClick(); }))));
+    if (cake.candles) el.appendChild(optBtn(cake.lit === false ? 'Mumları yak' : 'Mumları üfle', cake.lit === false ? '🔥' : '💨', false, () => change(() => { cake.lit = cake.lit === false; cake.lit ? sClick() : sBlow(); }), true));
+  } else {
+    el.appendChild(lbl('Tabağa ne yazalım?'));
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 22; inp.placeholder = 'İyi ki doğdun!'; inp.value = cake.text || '';
+    inp.addEventListener('input', () => { cake.text = inp.value; $('cake').innerHTML = cakeSVG(cake); });
+    inp.addEventListener('focus', pushHist, { once: true });
+    el.appendChild(inp);
+    for (const t of ['İyi ki doğdun!', 'Seni seviyorum', 'Tebrikler!', 'Afiyet olsun']) el.appendChild(optBtn(t, '', cake.text === t, () => change(() => { cake.text = t; sClick(); }), true));
+  }
+}
+function addTop(k) {
+  if (cake.tops.length >= 16) { toast('Pastada yer kalmadı!'); return; }
+  change(() => {
+    // boş bir yer bul
+    let best = null, bd = -1;
+    for (let tr = 0; tr < 24; tr++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 0.95; const u = Math.cos(a) * d, v = Math.sin(a) * d; let md = 9; for (const t of cake.tops) md = Math.min(md, Math.hypot(t.u - u, (t.v - v) * 0.6)); if (md > bd) { bd = md; best = { u, v }; } }
+    cake.tops.push({ k, u: best.u, v: best.v, fresh: true }); sPlop();
+  });
+}
+
+/* ---------- Teslim ve puan ---------- */
+function serve() {
+  if (!order) return;
+  const checks = [
+    [cake.layers === order.layers, `${order.layers} kat`],
+    [cake.flavor === order.flavor, `${FLAVORS[order.flavor].n} hamur`],
+    [cake.cream === order.cream, `${CREAMS[order.cream].n} krema`],
+    [cake.tops.filter((t) => t.k === order.top).length >= 3, `En az 3 ${TOPS[order.top].n.toLowerCase()}`],
+    [(cake.candles || 0) === order.candles, order.candles ? `${order.candles} mum` : 'Mumsuz'],
+  ];
+  const ok = checks.filter((c) => c[0]).length, stars = ok === 5 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0;
+  $('resTitle').textContent = stars === 3 ? 'Bayıldı! 😍' : stars === 2 ? 'Çok beğendi! 😊' : stars === 1 ? 'Fena değil 🙂' : 'Hmm… 🤔';
+  $('resStars').innerHTML = '★'.repeat(stars) + `<span class="off">${'★'.repeat(3 - stars)}</span>`;
+  $('resChecks').innerHTML = checks.map(([g, t]) => `<li>${g ? '✅' : '❌'} ${t}</li>`).join('');
+  $('btnFix').classList.toggle('hidden', stars === 3);
+  $('btnNext').onclick = () => {
+    served++; totalStars += stars; store.set('pasta.served', served); store.set('pasta.best', totalStars);
+    $('result').classList.add('hidden'); newOrder(); tab = 0; render();
+  };
+  $('result').classList.remove('hidden');
+  stars >= 2 ? sYay() : sClick();
+}
+
+/* ---------- Galeri ve indirme ---------- */
+function saveCake() {
+  const gal = store.get('pasta.gal', []);
+  const c = JSON.parse(JSON.stringify(cake)); for (const t of c.tops) delete t.fresh;
+  gal.unshift(c); store.set('pasta.gal', gal.slice(0, 24));
+  // PNG indir
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="900" height="900"><rect width="300" height="300" fill="#fff4ef"/>${cakeSVG(c, { static: true, id: 'd' })}</svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = 900; cv.height = 900; cv.getContext('2d').drawImage(img, 0, 0, 900, 900);
+    cv.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pastam.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); });
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  toast('💾 Galeriye kaydedildi ve indirildi'); sYay();
+}
+function renderMenu() {
+  $('menuCake').innerHTML = cakeSVG({ layers: 3, flavor: 'cilek', cream: 'beyaz', style: 'damla', sprinkle: 'renkli', seed: 5, tops: [{ k: 'cilek', u: -0.5, v: 0 }, { k: 'cilek', u: 0.5, v: 0 }, { k: 'kiraz', u: 0, v: 0.4 }], candles: 3, candleCol: 1, text: '' }, { id: 'm' });
+  $('menuStats').textContent = served ? `${served} sipariş teslim ettin · toplam ★ ${totalStars}` : '';
+  const gal = store.get('pasta.gal', []), g = $('gal');
+  $('galWrap').classList.toggle('hidden', !gal.length);
+  g.innerHTML = '';
+  gal.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.innerHTML = `<svg viewBox="0 0 300 300">${cakeSVG(c, { static: true, id: 'g' + i })}</svg><button aria-label="Sil">×</button>`;
+    d.querySelector('svg').onclick = () => { mode = 'free'; cake = Object.assign(blank(), c); hist = []; $('menu').classList.add('hidden'); render(); };
+    d.querySelector('button').onclick = (e) => { e.stopPropagation(); const a = store.get('pasta.gal', []); a.splice(i, 1); store.set('pasta.gal', a); renderMenu(); };
+    g.appendChild(d);
+  });
+}
+
+/* ---------- Ses ---------- */
+let actx = null, muted = store.get('pasta.mute', false);
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, d = 0.1, type = 'sine', v = 0.12, when = 0, f2) { if (muted) return; const c = ac(); if (!c) return; const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+const sClick = () => tone(700, 0.06, 'triangle', 0.1);
+const sPlop = () => tone(500, 0.12, 'sine', 0.14, 0, 900);
+const sSquish = () => tone(300, 0.18, 'sine', 0.1, 0, 180);
+const sSprinkle = () => { for (let k = 0; k < 6; k++) tone(2000 + Math.random() * 1500, 0.03, 'sine', 0.05, k * 0.03); };
+const sBlow = () => tone(400, 0.3, 'sawtooth', 0.03, 0, 200);
+const sYay = () => [523, 659, 784, 1046].forEach((f, k) => tone(f, 0.25, 'triangle', 0.12, k * 0.09));
+
+/* ---------- Bağlantılar ---------- */
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600); }
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = +b.dataset.i; sClick(); renderTabs(); renderOpts(); });
+$('btnUndo').onclick = () => { if (!hist.length) return; cake = JSON.parse(hist.pop()); render(); sClick(); };
+$('btnSave').onclick = () => { ac(); saveCake(); };
+$('btnMenu').onclick = () => { renderMenu(); $('menu').classList.remove('hidden'); };
+$('btnOrders').onclick = () => { ac(); mode = 'order'; newOrder(); tab = 0; $('menu').classList.add('hidden'); render(); };
+$('btnFree').onclick = () => { ac(); mode = 'free'; order = null; cake = blank(); hist = []; tab = 0; $('menu').classList.add('hidden'); render(); };
+$('btnFix').onclick = () => $('result').classList.add('hidden');
+$('cake').addEventListener('click', () => { if (cake.candles && cake.lit !== false) { change(() => { cake.lit = false; sBlow(); toast('💨 Fuuu! Dilek tut!'); }); } });
+function setMute(m) { muted = m; store.set('pasta.mute', m); $('icoSound').style.display = m ? 'none' : ''; $('icoMuted').style.display = m ? '' : 'none'; $('btnMute').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); }
+$('btnMute').onclick = () => setMute(!muted);
+document.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key === 'Escape') { if ($('menu').classList.contains('hidden')) { renderMenu(); $('menu').classList.remove('hidden'); } else $('menu').classList.add('hidden'); } });
+setMute(muted);
+newOrder(); render(); renderMenu();
+window.__pa = { get cake() { return cake; }, set cake(v) { cake = v; render(); }, get order() { return order; }, serve, addTop, render };
+})();
+</script>
+</body>
+</html>
